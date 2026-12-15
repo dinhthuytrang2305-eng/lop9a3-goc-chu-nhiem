@@ -1,0 +1,225 @@
+// Kiểm thử firestore.rules trên Firebase Emulator.
+// Chạy: cd tests && npm install && npx firebase emulators:exec --project demo-lop9a3 --only firestore "node --test rules.test.mjs"
+import { test, before, after, beforeEach } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import {
+  doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, serverTimestamp, writeBatch, addDoc
+} from 'firebase/firestore';
+
+const ADMIN = 'gmail-cua-co@gmail.com';
+let env;
+const ctx = {};
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-lop9a3-rules',
+    firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8080 }
+  });
+});
+after(async () => { await env?.cleanup(); });
+
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (c) => {
+    const db = c.firestore();
+    const set = (p, data) => setDoc(doc(db, p), data);
+    await set('users/s1', { role: 'student', studentId: 'A', status: 'active', displayName: 'An' });
+    await set('users/s2', { role: 'student', studentId: 'B', status: 'active', displayName: 'Bình' });
+    await set('users/lead', { role: 'student', studentId: 'C', status: 'active', displayName: 'Chi', officer: 'to_truong' });
+    await set('users/p1', { role: 'parent', studentId: 'A', status: 'active', displayName: 'PH An' });
+    await set('users/locked', { role: 'student', studentId: 'D', status: 'locked', displayName: 'Dũng' });
+    await set('students/A', { name: 'Nguyễn An', group: 1 });
+    await set('students/B', { name: 'Trần Bình', group: 2 });
+    await set('students/C', { name: 'Lê Chi', group: 1 });
+    await set('students/D', { name: 'Phạm Dũng', group: 2 });
+    await set('studentPrivate/A', { dob: '2011-03-02' });
+    await set('studentPrivate/B', { dob: '2011-05-06' });
+    await set('criteria/c1', { name: 'Phát biểu', points: 2 });
+    await set('scores/x1', { studentId: 'A', group: 1, points: -2, status: 'approved', createdBy: 'admin' });
+    await set('scores/x2', { studentId: 'B', group: 2, points: -3, status: 'approved', createdBy: 'admin' });
+    await set('settings/app', { className: '9A3' });
+    await set('adminData/skkn', { title: 'SKKN' });
+    await set('journal/j1', { studentId: 'A', content: 'riêng tư' });
+    await set('loginCodes/hs01', { email: 'hs01@lop9a3.invalid' });
+    await set('announcements/a1', { title: 'HS', audience: 'students', readBy: {} });
+    await set('announcements/a2', { title: 'PH', audience: 'parents', readBy: {} });
+    await set('letters/named1', { mode: 'named', uid: 's1', studentId: 'A', topic: 'hoc_tap', level: 'tam_su', flagged: false, status: 'new', preview: 'x', lastFrom: 'student', teacherUnread: true, studentUnread: false });
+    await set('letters/SECRETCODE12', { mode: 'anon', topic: 'ban_be', level: 'tam_su', flagged: false, status: 'new', preview: 'x', lastFrom: 'student', teacherUnread: true, studentUnread: false });
+    await set('letters/named1/messages/m1', { from: 'student', text: 'Em chào cô' });
+    await set('moods/A_2026-12-01', { uid: 's1', studentId: 'A', date: '2026-12-01', mood: 2, note: '' });
+    await set('attendance/2026-12-01_sang_A', { studentId: 'A', date: '2026-12-01', status: 'K' });
+    await set('attendance/2026-12-01_sang_B', { studentId: 'B', date: '2026-12-01', status: 'P' });
+    await set('polls/p1', { question: '?', options: ['x', 'y'], open: true, counts: { a: 0, b: 0, c: 0, d: 0, e: 0, f: 0 }, total: 0, voters: {} });
+    await set('goodDeeds/g1', { nomineeId: 'B', content: 'Giúp bạn', status: 'approved', hearts: {}, heartCount: 0 });
+    await set('slots/t1', { date: '2026-12-20', time: '10:00', taken: false });
+    await set('contactBook/cb1', { studentId: 'A', content: 'Con tiến bộ' });
+    await set('photos/ph1', { albumId: 'al', status: 'approved', uploadedBy: 'admin', hearts: {}, heartCount: 0 });
+    await set('photos/ph2', { albumId: 'al', status: 'pending', uploadedBy: 's2', hearts: {}, heartCount: 0 });
+  });
+  ctx.anon = env.unauthenticatedContext().firestore();
+  ctx.admin = env.authenticatedContext('admin', { email: ADMIN, email_verified: true }).firestore();
+  ctx.fakeAdmin = env.authenticatedContext('fake', { email: ADMIN, email_verified: false }).firestore();
+  ctx.s1 = env.authenticatedContext('s1').firestore();
+  ctx.s2 = env.authenticatedContext('s2').firestore();
+  ctx.lead = env.authenticatedContext('lead').firestore();
+  ctx.p1 = env.authenticatedContext('p1').firestore();
+  ctx.locked = env.authenticatedContext('locked').firestore();
+  ctx.stranger = env.authenticatedContext('nobody').firestore();
+});
+
+test('Chưa đăng nhập: chỉ tra được mã đăng nhập', async () => {
+  await assertSucceeds(getDoc(doc(ctx.anon, 'loginCodes/hs01')));
+  await assertFails(getDocs(collection(ctx.anon, 'loginCodes')));
+  await assertFails(getDoc(doc(ctx.anon, 'students/A')));
+  await assertFails(getDoc(doc(ctx.anon, 'settings/app')));
+});
+
+test('Admin: cần email đúng VÀ đã xác minh', async () => {
+  await assertSucceeds(getDoc(doc(ctx.admin, 'journal/j1')));
+  await assertSucceeds(setDoc(doc(ctx.admin, 'students/E'), { name: 'Mới', group: 3 }));
+  await assertFails(getDoc(doc(ctx.fakeAdmin, 'journal/j1')));
+  await assertFails(getDoc(doc(ctx.stranger, 'students/A')));
+});
+
+test('Tài khoản bị khóa: không đọc/ghi được gì', async () => {
+  await assertFails(getDoc(doc(ctx.locked, 'users/locked')));
+  await assertFails(getDoc(doc(ctx.locked, 'students/A')));
+  await assertFails(getDoc(doc(ctx.locked, 'settings/app')));
+  await assertFails(setDoc(doc(ctx.locked, 'moods/D_2026-12-02'), { uid: 'locked', studentId: 'D', date: '2026-12-02', mood: 3, note: '', at: serverTimestamp() }));
+});
+
+test('Học sinh: dữ liệu chung + của mình, không xem của bạn, không sửa điểm', async () => {
+  await assertSucceeds(getDoc(doc(ctx.s1, 'users/s1')));
+  await assertFails(getDoc(doc(ctx.s1, 'users/s2')));
+  await assertSucceeds(getDoc(doc(ctx.s1, 'students/B')));
+  await assertSucceeds(getDoc(doc(ctx.s1, 'studentPrivate/A')));
+  await assertFails(getDoc(doc(ctx.s1, 'studentPrivate/B')));
+  await assertSucceeds(getDocs(query(collection(ctx.s1, 'scores'), where('studentId', '==', 'A'))));
+  await assertFails(getDocs(query(collection(ctx.s1, 'scores'), where('studentId', '==', 'B'))));
+  await assertFails(updateDoc(doc(ctx.s1, 'scores/x1'), { points: 10 }));
+  await assertFails(deleteDoc(doc(ctx.s1, 'scores/x1')));
+  await assertFails(getDoc(doc(ctx.s1, 'journal/j1')));
+  await assertFails(getDoc(doc(ctx.s1, 'adminData/skkn')));
+  await assertFails(setDoc(doc(ctx.s1, 'students/A'), { name: 'Hack', group: 1 }));
+  await assertSucceeds(getDocs(query(collection(ctx.s1, 'attendance'), where('studentId', '==', 'A'))));
+  await assertFails(getDoc(doc(ctx.s1, 'attendance/2026-12-01_sang_B')));
+});
+
+test('Cán sự: nhập điểm chờ duyệt cho tổ mình', async () => {
+  const entry = (sid, group, extra = {}) => ({
+    studentId: sid, group, criterionId: 'c1', criterionName: 'Phát biểu', points: 2, note: '', week: '2026-11-30', date: '2026-12-01',
+    status: 'pending', createdBy: 'lead', createdByName: 'Chi', createdAt: serverTimestamp(), ...extra
+  });
+  await assertSucceeds(addDoc(collection(ctx.lead, 'scores'), entry('A', 1)));
+  await assertFails(addDoc(collection(ctx.lead, 'scores'), entry('B', 2)));           // tổ khác
+  await assertFails(addDoc(collection(ctx.lead, 'scores'), entry('A', 1, { status: 'approved' })));
+  await assertFails(addDoc(collection(ctx.lead, 'scores'), entry('A', 1, { points: 50 }))); // sai điểm tiêu chí
+  await assertFails(addDoc(collection(ctx.s1, 'scores'), { ...entry('A', 1), createdBy: 's1' })); // không phải cán sự
+  await assertSucceeds(getDocs(query(collection(ctx.lead, 'scores'), where('createdBy', '==', 'lead'))));
+});
+
+test('Phụ huynh: chỉ dữ liệu của con', async () => {
+  await assertSucceeds(getDoc(doc(ctx.p1, 'studentPrivate/A')));
+  await assertFails(getDoc(doc(ctx.p1, 'studentPrivate/B')));
+  await assertSucceeds(getDocs(query(collection(ctx.p1, 'scores'), where('studentId', '==', 'A'))));
+  await assertFails(getDocs(query(collection(ctx.p1, 'scores'), where('studentId', '==', 'B'))));
+  await assertFails(getDoc(doc(ctx.p1, 'moods/A_2026-12-01')));
+  await assertFails(getDoc(doc(ctx.p1, 'letters/named1')));
+  await assertSucceeds(updateDoc(doc(ctx.p1, 'contactBook/cb1'), { parentReply: 'Cảm ơn cô', parentReplyAt: serverTimestamp(), parentName: 'PH An' }));
+  await assertFails(updateDoc(doc(ctx.p1, 'contactBook/cb1'), { content: 'sửa' }));
+  const leave = (sid) => ({ studentId: sid, studentName: 'An', parentUid: 'p1', parentName: 'PH An', fromDate: '2026-12-03', toDate: '2026-12-03', session: 'ca_ngay', reason: 'Ốm', status: 'pending', createdAt: serverTimestamp() });
+  await assertSucceeds(addDoc(collection(ctx.p1, 'leaveRequests'), leave('A')));
+  await assertFails(addDoc(collection(ctx.p1, 'leaveRequests'), leave('B')));
+});
+
+test('Bảng tin: đúng đối tượng, đánh dấu đã đọc cho chính mình', async () => {
+  await assertSucceeds(getDoc(doc(ctx.s1, 'announcements/a1')));
+  await assertFails(getDoc(doc(ctx.s1, 'announcements/a2')));
+  await assertSucceeds(getDoc(doc(ctx.p1, 'announcements/a2')));
+  await assertSucceeds(getDocs(query(collection(ctx.s1, 'announcements'), where('audience', 'in', ['all', 'students']))));
+  await assertSucceeds(updateDoc(doc(ctx.s1, 'announcements/a1'), { 'readBy.s1': 'student' }));
+  await assertFails(updateDoc(doc(ctx.s1, 'announcements/a1'), { 'readBy.s2': 'student' }));
+  await assertFails(updateDoc(doc(ctx.s1, 'announcements/a1'), { title: 'sửa' }));
+});
+
+test('Khi em cần: chỉ GVCN và người gửi; ẩn danh không lưu uid', async () => {
+  const base = { topic: 'ban_be', level: 'khan_cap', flagged: true, status: 'new', preview: 'Em buồn', createdAt: serverTimestamp(), lastAt: serverTimestamp(), lastFrom: 'student', teacherUnread: true, studentUnread: false };
+  await assertSucceeds(setDoc(doc(ctx.s1, 'letters/n2'), { ...base, mode: 'named', uid: 's1', studentId: 'A', name: 'An' }));
+  await assertFails(setDoc(doc(ctx.s1, 'letters/n3'), { ...base, mode: 'named', uid: 's2', studentId: 'B', name: 'Bình' }));
+  await assertSucceeds(setDoc(doc(ctx.s1, 'letters/ANONCODE0001'), { ...base, mode: 'anon' }));
+  await assertFails(setDoc(doc(ctx.s1, 'letters/ANONCODE0002'), { ...base, mode: 'anon', uid: 's1' }));
+  await assertFails(setDoc(doc(ctx.s1, 'letters/n4'), { ...base, mode: 'named', uid: 's1', studentId: 'A', name: 'An', text: 'x'.repeat(10) }));
+  await assertSucceeds(getDoc(doc(ctx.s1, 'letters/named1')));
+  await assertFails(getDoc(doc(ctx.s2, 'letters/named1')));
+  await assertFails(getDoc(doc(ctx.lead, 'letters/named1')));
+  await assertFails(getDocs(collection(ctx.s2, 'letters/named1/messages')));
+  await assertSucceeds(getDocs(collection(ctx.s1, 'letters/named1/messages')));
+  await assertSucceeds(getDoc(doc(ctx.s2, 'letters/SECRETCODE12')));       // biết mã bí mật
+  await assertFails(getDocs(query(collection(ctx.s2, 'letters'), where('mode', '==', 'anon'))));
+  await assertFails(getDocs(collection(ctx.s2, 'letters')));
+  await assertSucceeds(getDocs(query(collection(ctx.s1, 'letters'), where('uid', '==', 's1'))));
+  await assertFails(getDoc(doc(ctx.p1, 'letters/named1')));
+  await assertSucceeds(addDoc(collection(ctx.s1, 'letters/named1/messages'), { from: 'student', text: 'Cô ơi', at: serverTimestamp() }));
+  await assertFails(addDoc(collection(ctx.s1, 'letters/named1/messages'), { from: 'teacher', text: 'Giả cô', at: serverTimestamp() }));
+  await assertFails(addDoc(collection(ctx.s1, 'letters/named1/messages'), { from: 'student', text: 'x'.repeat(5001), at: serverTimestamp() }));
+  await assertSucceeds(addDoc(collection(ctx.admin, 'letters/named1/messages'), { from: 'teacher', text: 'Cô đây', at: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(ctx.s1, 'letters/named1'), { lastAt: serverTimestamp(), lastFrom: 'student', teacherUnread: true, studentUnread: false, preview: 'mới', flagged: false }));
+  await assertFails(updateDoc(doc(ctx.s1, 'letters/named1'), { status: 'closed' }));
+});
+
+test('Cảm xúc: chỉ GVCN và chính em', async () => {
+  const m = { uid: 's1', studentId: 'A', date: '2026-12-02', mood: 4, note: 'Vui', at: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(ctx.s1, 'moods/A_2026-12-02'), m));
+  await assertFails(setDoc(doc(ctx.s1, 'moods/B_2026-12-02'), { ...m, studentId: 'B' }));
+  await assertFails(setDoc(doc(ctx.s1, 'moods/A_2026-12-03'), { ...m, date: '2026-12-03', mood: 9 }));
+  await assertSucceeds(getDoc(doc(ctx.s1, 'moods/A_2026-12-01')));
+  await assertFails(getDoc(doc(ctx.s2, 'moods/A_2026-12-01')));
+  await assertSucceeds(getDocs(collection(ctx.admin, 'moods')));
+});
+
+test('Bình chọn ẩn danh: mỗi em một phiếu, chỉ cộng 1', async () => {
+  const ok = { 'counts.a': 1, total: 1, 'voters.s1': true };
+  await assertFails(updateDoc(doc(ctx.s1, 'polls/p1'), { 'counts.a': 2, total: 1, 'voters.s1': true }));
+  await assertFails(updateDoc(doc(ctx.s1, 'polls/p1'), { 'counts.a': 1, total: 1, 'voters.s2': true }));
+  await assertSucceeds(updateDoc(doc(ctx.s1, 'polls/p1'), ok));
+  await assertFails(updateDoc(doc(ctx.s1, 'polls/p1'), { 'counts.b': 1, total: 2, 'voters.s1': true }));
+  await assertFails(getDoc(doc(ctx.p1, 'polls/p1')));
+});
+
+test('Gương tốt: đề cử chờ duyệt, thả tim đúng cách', async () => {
+  await assertSucceeds(addDoc(collection(ctx.s1, 'goodDeeds'), { nomineeId: 'B', nomineeName: 'Bình', content: 'Nhặt được của rơi', nominatedBy: 's1', nominatorName: 'An', status: 'pending', createdAt: serverTimestamp(), hearts: {}, heartCount: 0 }));
+  await assertFails(addDoc(collection(ctx.s1, 'goodDeeds'), { nomineeId: 'B', nomineeName: 'Bình', content: 'x', nominatedBy: 's1', nominatorName: 'An', status: 'approved', createdAt: serverTimestamp(), hearts: {}, heartCount: 0 }));
+  await assertSucceeds(updateDoc(doc(ctx.s1, 'goodDeeds/g1'), { 'hearts.s1': true, heartCount: 1 }));
+  await assertFails(updateDoc(doc(ctx.s2, 'goodDeeds/g1'), { 'hearts.s2': true, heartCount: 5 }));
+});
+
+test('Đặt lịch gặp: khung giờ không lộ người đặt', async () => {
+  const b = writeBatch(ctx.s1);
+  b.set(doc(ctx.s1, 'bookings/t1'), { slotId: 't1', uid: 's1', studentId: 'A', name: 'An', note: '', createdAt: serverTimestamp() });
+  b.update(doc(ctx.s1, 'slots/t1'), { taken: true });
+  await assertSucceeds(b.commit());
+  await assertFails(getDoc(doc(ctx.s2, 'bookings/t1')));
+  const b2 = writeBatch(ctx.s2);
+  b2.update(doc(ctx.s2, 'slots/t1'), { taken: false });
+  await assertFails(b2.commit());
+  const b3 = writeBatch(ctx.s1);
+  b3.delete(doc(ctx.s1, 'bookings/t1'));
+  b3.update(doc(ctx.s1, 'slots/t1'), { taken: false });
+  await assertSucceeds(b3.commit());
+});
+
+test('Hướng nghiệp & ảnh', async () => {
+  await assertSucceeds(setDoc(doc(ctx.s1, 'career/A'), { uid: 's1', studentId: 'A', name: 'An', dreamJob: 'Bác sĩ', tasks: [], updatedAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(ctx.s1, 'career/B'), { uid: 's1', studentId: 'B', updatedAt: serverTimestamp() }));
+  await assertSucceeds(getDoc(doc(ctx.p1, 'career/A')));
+  await assertSucceeds(getDoc(doc(ctx.s1, 'photos/ph1')));
+  await assertFails(getDoc(doc(ctx.s1, 'photos/ph2')));
+  await assertSucceeds(getDoc(doc(ctx.s2, 'photos/ph2')));
+  const img = 'data:image/jpeg;base64,' + 'A'.repeat(1000);
+  await assertSucceeds(setDoc(doc(ctx.s1, 'photoData/new1'), { data: img, uploadedBy: 's1' }));
+  await assertFails(setDoc(doc(ctx.s1, 'photoData/new2'), { data: 'data:image/jpeg;base64,' + 'A'.repeat(930000), uploadedBy: 's1' }));
+  await assertFails(setDoc(doc(ctx.s1, 'photoData/new3'), { data: 'javascript:alert(1)', uploadedBy: 's1' }));
+  await assertSucceeds(addDoc(collection(ctx.s1, 'photos/ph1/comments'), { uid: 's1', name: 'An', text: 'Đẹp quá', at: serverTimestamp() }));
+  await assertFails(addDoc(collection(ctx.s1, 'photos/ph2/comments'), { uid: 's1', name: 'An', text: 'x', at: serverTimestamp() }));
+});

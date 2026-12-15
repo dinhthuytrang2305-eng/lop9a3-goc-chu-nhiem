@@ -1,0 +1,311 @@
+rules_version = '2';
+
+// =====================================================================
+//  LỚP 9A3 – GÓC CHỦ NHIỆM · Quy tắc bảo mật Cloud Firestore
+//  ⚠️ CẦN SỬA: thay gmail-cua-co@gmail.com ở hàm isAdmin() bằng Gmail của cô
+//     (trùng với ADMIN_EMAIL trong js/config.js), rồi Publish.
+//  Nguyên tắc: mặc định TỪ CHỐI tất cả, chỉ mở quyền theo từng collection.
+// =====================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Hàm dùng chung ----------
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.get('email', '') == 'gmail-cua-co@gmail.com'
+        && request.auth.token.get('email_verified', false) == true;
+    }
+    function userPath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function me() { return get(userPath()).data; }
+    // Tài khoản HS/PH chỉ có hiệu lực khi có hồ sơ users/{uid} và status == 'active'.
+    function active() { return signedIn() && exists(userPath()) && me().status == 'active'; }
+    function isStudent() { return active() && me().role == 'student'; }
+    function isParent() { return active() && me().role == 'parent'; }
+    function isMember() { return isAdmin() || isStudent() || isParent(); }
+    function myStudentId() { return me().studentId; }
+    // Học sinh đó, hoặc phụ huynh của học sinh đó.
+    function ownsStudent(sid) { return (isStudent() || isParent()) && myStudentId() == sid; }
+    function studentDoc(sid) { return get(/databases/$(database)/documents/students/$(sid)).data; }
+    function d() { return request.resource.data; }
+    function old() { return resource.data; }
+    function keysOnly(keys) { return d().keys().hasOnly(keys); }
+    function changedOnly(keys) { return d().diff(old()).affectedKeys().hasOnly(keys); }
+    function str(v, max) { return v is string && v.size() <= max; }
+    function text(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    function isDateKey(v) { return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+    function now(t) { return t == request.time; }
+    // Thả tim: chỉ thêm/bớt đúng uid của mình và cập nhật bộ đếm tương ứng.
+    function heartToggle() {
+      return changedOnly(['hearts', 'heartCount'])
+        && d().hearts.diff(old().hearts).affectedKeys().hasOnly([request.auth.uid])
+        && (!(request.auth.uid in d().hearts) || d().hearts[request.auth.uid] == true)
+        && d().heartCount == old().heartCount + ((request.auth.uid in d().hearts) ? 1 : -1);
+    }
+
+    // ---------- Mặc định: từ chối ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Tài khoản ----------
+    match /users/{uid} {
+      // Người dùng chỉ đọc được hồ sơ của chính mình khi tài khoản còn hoạt động.
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == uid && resource.data.status == 'active');
+      allow list, write: if isAdmin();
+    }
+    // Bảng tra mã đăng nhập → email ảo (cần đọc trước khi đăng nhập; không liệt kê được).
+    match /loginCodes/{code} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow write: if isAdmin() && keysOnly(['email']) && str(d().email, 120);
+      allow delete: if isAdmin();
+    }
+    // Mật khẩu ban đầu để in lại phiếu – chỉ GVCN.
+    match /accountSlips/{code} { allow read, write: if isAdmin(); }
+
+    // ---------- Cài đặt & nội dung chung ----------
+    match /settings/{docId} { allow read: if isMember(); allow write: if isAdmin(); }
+    match /content/{docId} { allow read: if isMember(); allow write: if isAdmin(); }
+    match /adminData/{docId} { allow read, write: if isAdmin(); }
+    match /boards/{docId} { allow read: if isMember(); allow write: if isAdmin(); }
+    match /criteria/{id} { allow read: if isMember(); allow write: if isAdmin(); }
+    match /events/{id} { allow read: if isMember(); allow write: if isAdmin(); }
+    match /duty/{id} { allow read: if isMember(); allow write: if isAdmin(); }
+    match /articles/{id} { allow read: if isMember(); allow write: if isAdmin(); }
+    match /albums/{id} { allow read: if isMember(); allow write: if isAdmin(); }
+
+    // ---------- Học sinh ----------
+    // Thông tin chung (họ tên, tổ, chức vụ, ngày/tháng sinh) – cả lớp xem được.
+    match /students/{sid} { allow read: if isMember(); allow write: if isAdmin(); }
+    // Thông tin riêng (ngày sinh đầy đủ, phụ huynh, sở thích…) – GVCN, chính em, phụ huynh em.
+    match /studentPrivate/{sid} { allow read: if isAdmin() || ownsStudent(sid); allow write: if isAdmin(); }
+    // Ghi chú riêng & nhật ký chủ nhiệm – chỉ GVCN.
+    match /adminNotes/{sid} { allow read, write: if isAdmin(); }
+    match /journal/{id} { allow read, write: if isAdmin(); }
+
+    // ---------- Thi đua ----------
+    function officerKind() { return me().get('officer', ''); }
+    function validOfficerScore() {
+      return keysOnly(['studentId', 'group', 'criterionId', 'criterionName', 'points', 'note', 'week', 'date', 'status', 'createdBy', 'createdByName', 'createdAt'])
+        && d().status == 'pending' && d().createdBy == request.auth.uid && now(d().createdAt)
+        && d().studentId is string && d().group is int && isDateKey(d().week) && isDateKey(d().date)
+        && str(d().note, 300) && str(d().criterionName, 100) && str(d().createdByName, 100)
+        && d().points == get(/databases/$(database)/documents/criteria/$(d().criterionId)).data.points
+        && studentDoc(d().studentId).group == d().group
+        && (officerKind() == 'lop_truong'
+            || (officerKind() == 'to_truong' && studentDoc(myStudentId()).group == d().group));
+    }
+    match /scores/{id} {
+      // Chi tiết điểm từng em: GVCN, chính em, phụ huynh em; cán sự xem điểm mình đã nhập.
+      allow read: if isAdmin() || ownsStudent(resource.data.studentId)
+        || (isStudent() && resource.data.createdBy == request.auth.uid);
+      allow create: if isAdmin() || (isStudent() && validOfficerScore());
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (isStudent() && resource.data.createdBy == request.auth.uid && resource.data.status == 'pending');
+    }
+
+    // ---------- Chuyên cần ----------
+    match /attendance/{id} { allow read: if isAdmin() || ownsStudent(resource.data.studentId); allow write: if isAdmin(); }
+    match /attendanceSessions/{id} { allow read, write: if isAdmin(); }
+    match /leaveRequests/{id} {
+      allow read: if isAdmin() || (isParent() && resource.data.studentId == myStudentId());
+      allow create: if isParent()
+        && keysOnly(['studentId', 'studentName', 'parentUid', 'parentName', 'fromDate', 'toDate', 'session', 'reason', 'status', 'createdAt'])
+        && d().studentId == myStudentId() && d().parentUid == request.auth.uid && d().status == 'pending'
+        && isDateKey(d().fromDate) && isDateKey(d().toDate) && d().toDate >= d().fromDate
+        && d().session in ['ca_ngay', 'sang', 'chieu'] && text(d().reason, 1000)
+        && str(d().studentName, 100) && str(d().parentName, 100) && now(d().createdAt);
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (isParent() && resource.data.parentUid == request.auth.uid && resource.data.status == 'pending');
+    }
+
+    // ---------- Bảng tin ----------
+    function canSeeAnnouncement() {
+      return isAdmin()
+        || (isStudent() && resource.data.audience in ['all', 'students'])
+        || (isParent() && resource.data.audience in ['all', 'parents']);
+    }
+    match /announcements/{id} {
+      allow read: if canSeeAnnouncement();
+      allow create, delete: if isAdmin();
+      // HS/PH chỉ được đánh dấu "đã đọc" cho chính mình.
+      allow update: if isAdmin() || (canSeeAnnouncement() && (isStudent() || isParent())
+        && changedOnly(['readBy'])
+        && d().readBy.diff(old().readBy).affectedKeys().hasOnly([request.auth.uid])
+        && d().readBy[request.auth.uid] == me().role);
+    }
+
+    // ---------- Sổ liên lạc ----------
+    match /contactBook/{id} {
+      allow read: if isAdmin() || (isParent() && resource.data.studentId == myStudentId());
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isParent() && resource.data.studentId == myStudentId()
+        && changedOnly(['parentReply', 'parentReplyAt', 'parentName'])
+        && text(d().parentReply, 2000) && str(d().parentName, 100) && now(d().parentReplyAt));
+    }
+
+    // ---------- Góc học sinh ----------
+    match /suggestions/{id} {
+      allow read: if isAdmin() || (active() && resource.data.uid == request.auth.uid);
+      allow create: if (isStudent() || isParent())
+        && keysOnly(['uid', 'role', 'authorName', 'category', 'text', 'status', 'createdAt'])
+        && d().uid == request.auth.uid && d().role == me().role && d().status == 'new'
+        && text(d().text, 2000) && str(d().authorName, 100) && str(d().category, 40) && now(d().createdAt);
+      allow update, delete: if isAdmin();
+    }
+    match /goodDeeds/{id} {
+      allow read: if isAdmin() || (isMember() && resource.data.status == 'approved')
+        || (isStudent() && resource.data.get('nominatedBy', '') == request.auth.uid);
+      allow create: if isStudent()
+        && keysOnly(['nomineeId', 'nomineeName', 'content', 'nominatedBy', 'nominatorName', 'status', 'createdAt', 'hearts', 'heartCount'])
+        && d().nominatedBy == request.auth.uid && d().status == 'pending' && d().hearts == {} && d().heartCount == 0
+        && text(d().content, 1000) && str(d().nomineeName, 100) && str(d().nominatorName, 100) && now(d().createdAt);
+      allow update: if isAdmin() || (isMember() && old().status == 'approved' && heartToggle());
+      allow delete: if isAdmin();
+    }
+    // Bình chọn ẩn danh: chỉ lưu tổng số phiếu từng phương án + danh sách đã bỏ phiếu (không lưu ai chọn gì).
+    function validVote() {
+      let n = d().counts; let o = old().counts;
+      return changedOnly(['counts', 'voters', 'total'])
+        && !(request.auth.uid in old().voters)
+        && d().voters.diff(old().voters).addedKeys().hasOnly([request.auth.uid])
+        && d().voters.diff(old().voters).changedKeys().size() == 0
+        && d().voters.diff(old().voters).removedKeys().size() == 0
+        && d().voters[request.auth.uid] == true
+        && d().total == old().total + 1
+        && n.keys().hasOnly(['a', 'b', 'c', 'd', 'e', 'f']) && n.keys().hasAll(['a', 'b', 'c', 'd', 'e', 'f'])
+        && n.a >= o.a && n.b >= o.b && n.c >= o.c && n.d >= o.d && n.e >= o.e && n.f >= o.f
+        && n.a + n.b + n.c + n.d + n.e + n.f == o.a + o.b + o.c + o.d + o.e + o.f + 1;
+    }
+    match /polls/{id} {
+      allow read: if isAdmin() || isStudent();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isStudent() && old().open == true && validVote());
+    }
+
+    // ---------- "Khi em cần" (bảo mật cao nhất: chỉ GVCN và người gửi) ----------
+    function validLetter() {
+      let base = ['mode', 'topic', 'level', 'flagged', 'status', 'preview', 'createdAt', 'lastAt', 'lastFrom', 'teacherUnread', 'studentUnread'];
+      return d().topic in ['hoc_tap', 'ban_be', 'gia_dinh', 'ban_than', 'bat_nat', 'khac']
+        && d().level in ['tam_su', 'gap_som', 'khan_cap']
+        && d().flagged is bool && d().status == 'new' && str(d().preview, 200)
+        && now(d().createdAt) && now(d().lastAt) && d().lastFrom == 'student'
+        && d().teacherUnread == true && d().studentUnread == false
+        && ((d().mode == 'named' && keysOnly(base.concat(['uid', 'studentId', 'name']))
+              && d().uid == request.auth.uid && d().studentId == myStudentId() && str(d().name, 100))
+            // Ẩn danh: KHÔNG được lưu uid/mã học sinh/tên.
+            || (d().mode == 'anon' && keysOnly(base)));
+    }
+    function studentLetterUpdate() {
+      return changedOnly(['lastAt', 'lastFrom', 'teacherUnread', 'studentUnread', 'flagged', 'preview'])
+        && d().studentUnread == false
+        && d().flagged is bool && (d().flagged == true || old().flagged == false)
+        && (d().lastAt == old().lastAt || (now(d().lastAt) && d().lastFrom == 'student' && d().teacherUnread == true))
+        && (d().lastFrom == old().lastFrom || d().lastFrom == 'student')
+        && (d().teacherUnread == old().teacherUnread || d().teacherUnread == true)
+        && str(d().preview, 200);
+    }
+    match /letters/{letterId} {
+      // Thư có tên: chỉ người gửi liệt kê/đọc được. Thư ẩn danh: chỉ đọc được khi biết đúng mã thư bí mật (= mã tài liệu).
+      allow list: if isAdmin() || (isStudent() && resource.data.uid == request.auth.uid);
+      allow get: if isAdmin() || (isStudent() && (resource.data.mode == 'anon' || resource.data.get('uid', '') == request.auth.uid));
+      allow create: if isStudent() && validLetter();
+      allow update: if isAdmin()
+        || (isStudent() && (old().mode == 'anon' || old().get('uid', '') == request.auth.uid) && studentLetterUpdate());
+      allow delete: if isAdmin();
+
+      match /messages/{msgId} {
+        function letter() { return get(/databases/$(database)/documents/letters/$(letterId)).data; }
+        function canAccess() { return isStudent() && (letter().mode == 'anon' || letter().get('uid', '') == request.auth.uid); }
+        allow read: if isAdmin() || canAccess();
+        allow create: if keysOnly(['from', 'text', 'at']) && text(d().text, 5000) && now(d().at)
+          && ((isAdmin() && d().from == 'teacher') || (canAccess() && d().from == 'student'));
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    // ---------- Tư vấn tâm lí ----------
+    // Cảm xúc từng em: chỉ GVCN và chính em.
+    match /moods/{moodId} {
+      allow read: if isAdmin() || (isStudent() && resource.data.uid == request.auth.uid);
+      allow create, update: if isStudent()
+        && keysOnly(['uid', 'studentId', 'date', 'mood', 'note', 'at'])
+        && moodId == myStudentId() + '_' + d().date
+        && d().uid == request.auth.uid && d().studentId == myStudentId() && isDateKey(d().date)
+        && d().mood is int && d().mood >= 1 && d().mood <= 5 && str(d().note, 150) && now(d().at);
+      allow delete: if isAdmin();
+    }
+    // Khung giờ gặp: không lưu ai đặt (thông tin người đặt nằm ở bookings, chỉ GVCN và người đặt xem).
+    match /slots/{slotId} {
+      function bookingPath() { return /databases/$(database)/documents/bookings/$(slotId); }
+      allow read: if isAdmin() || isStudent();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isStudent() && changedOnly(['taken']) && (
+        (old().taken == false && d().taken == true && getAfter(bookingPath()).data.uid == request.auth.uid)
+        || (old().taken == true && d().taken == false && get(bookingPath()).data.uid == request.auth.uid && !existsAfter(bookingPath()))));
+    }
+    match /bookings/{slotId} {
+      function slotPath() { return /databases/$(database)/documents/slots/$(slotId); }
+      allow read: if isAdmin() || (isStudent() && resource.data.uid == request.auth.uid);
+      allow create: if isStudent()
+        && keysOnly(['slotId', 'uid', 'studentId', 'name', 'note', 'createdAt'])
+        && d().slotId == slotId && d().uid == request.auth.uid && d().studentId == myStudentId()
+        && str(d().name, 100) && str(d().note, 300) && now(d().createdAt)
+        && get(slotPath()).data.taken == false && getAfter(slotPath()).data.taken == true;
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (isStudent() && resource.data.uid == request.auth.uid && getAfter(slotPath()).data.taken == false);
+    }
+
+    // ---------- Hướng nghiệp ----------
+    match /career/{sid} {
+      allow read: if isAdmin() || ownsStudent(sid);
+      allow create, update: if isStudent() && sid == myStudentId()
+        && keysOnly(['uid', 'studentId', 'name', 'riasec', 'riasecTop', 'riasecAt', 'targetScore', 'dreamSchool', 'tasks', 'dreamJob', 'dreamReason', 'updatedAt'])
+        && d().uid == request.auth.uid && d().studentId == sid && now(d().updatedAt)
+        && str(d().get('name', ''), 100)
+        && (d().get('riasec', {}) is map) && str(d().get('riasecTop', ''), 6)
+        && (d().get('targetScore', 0) == null || d().get('targetScore', 0) is number)
+        && str(d().get('dreamSchool', ''), 150) && str(d().get('dreamJob', ''), 100) && str(d().get('dreamReason', ''), 500)
+        && d().get('tasks', []) is list && d().get('tasks', []).size() <= 40;
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Góc ảnh lớp (ảnh nén base64, không dùng Cloud Storage) ----------
+    function photoPath(pid) { return /databases/$(database)/documents/photos/$(pid); }
+    function validPhotoMeta() {
+      return keysOnly(['albumId', 'thumb', 'url', 'caption', 'status', 'uploadedBy', 'uploaderName', 'createdAt', 'hearts', 'heartCount', 'hasFull', 'w', 'h', 'isSample'])
+        && d().albumId is string && str(d().caption, 200) && str(d().uploaderName, 100)
+        && d().uploadedBy == request.auth.uid && d().hearts == {} && d().heartCount == 0 && d().hasFull is bool
+        && str(d().get('thumb', ''), 80000) && str(d().get('url', ''), 500) && now(d().createdAt);
+    }
+    match /photos/{pid} {
+      allow read: if isAdmin() || (isMember() && resource.data.status == 'approved')
+        || (active() && resource.data.uploadedBy == request.auth.uid);
+      allow create: if (isAdmin() && d().status in ['approved', 'pending'])
+        || (isStudent() && validPhotoMeta() && d().status == 'pending');
+      allow update: if isAdmin() || (isMember() && old().status == 'approved' && heartToggle());
+      allow delete: if isAdmin() || (isStudent() && resource.data.uploadedBy == request.auth.uid && resource.data.status == 'pending');
+
+      match /comments/{cid} {
+        allow read: if isAdmin() || (isMember() && get(photoPath(pid)).data.status == 'approved');
+        allow create: if (isAdmin() || (isMember() && get(photoPath(pid)).data.status == 'approved'))
+          && keysOnly(['uid', 'name', 'text', 'at']) && d().uid == request.auth.uid
+          && text(d().text, 300) && str(d().name, 100) && now(d().at);
+        allow delete: if isAdmin() || (active() && resource.data.uid == request.auth.uid);
+      }
+    }
+    // Ảnh gốc (mỗi ảnh một document, ≤ 900KB).
+    match /photoData/{pid} {
+      allow read: if isAdmin() || (isMember() && get(photoPath(pid)).data.status == 'approved')
+        || (active() && resource.data.uploadedBy == request.auth.uid);
+      allow create: if (isAdmin() || isStudent())
+        && keysOnly(['data', 'uploadedBy', 'isSample'])
+        && d().uploadedBy == request.auth.uid
+        && d().data is string && d().data.size() <= 921600
+        && d().data.matches('^data:image/(jpeg|png|webp|svg[+]xml);base64,[A-Za-z0-9+/=]+$');
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (isStudent() && resource.data.uploadedBy == request.auth.uid && get(photoPath(pid)).data.status == 'pending');
+    }
+  }
+}
