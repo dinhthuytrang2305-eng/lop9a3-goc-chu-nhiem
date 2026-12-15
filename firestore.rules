@@ -157,6 +157,7 @@ service cloud.firestore {
     match /goodDeeds/{id} {
       allow read: if isAdmin() || (isMember() && resource.data.status == 'approved')
         || (isStudent() && resource.data.get('nominatedBy', '') == request.auth.uid);
+      allow create: if isAdmin();
       allow create: if isStudent()
         && keysOnly(['nomineeId', 'nomineeName', 'content', 'nominatedBy', 'nominatorName', 'status', 'createdAt', 'hearts', 'heartCount'])
         && d().nominatedBy == request.auth.uid && d().status == 'pending' && d().hearts == {} && d().heartCount == 0
@@ -211,6 +212,8 @@ service cloud.firestore {
       allow list: if isAdmin() || (isStudent() && resource.data.uid == request.auth.uid);
       allow get: if isAdmin() || (isStudent() && (resource.data.mode == 'anon' || resource.data.get('uid', '') == request.auth.uid));
       allow create: if isStudent() && validLetter();
+      // Thư mẫu (nút "Tạo dữ liệu mẫu") – chỉ GVCN, luôn gắn cờ isSample.
+      allow create: if isAdmin() && d().get('isSample', false) == true;
       allow update: if isAdmin()
         || (isStudent() && (old().mode == 'anon' || old().get('uid', '') == request.auth.uid) && studentLetterUpdate());
       allow delete: if isAdmin();
@@ -220,7 +223,7 @@ service cloud.firestore {
         function canAccess() { return isStudent() && (letter().mode == 'anon' || letter().get('uid', '') == request.auth.uid); }
         allow read: if isAdmin() || canAccess();
         allow create: if keysOnly(['from', 'text', 'at']) && text(d().text, 5000) && now(d().at)
-          && ((isAdmin() && d().from == 'teacher') || (canAccess() && d().from == 'student'));
+          && ((isAdmin() && (d().from == 'teacher' || letter().get('isSample', false) == true)) || (canAccess() && d().from == 'student'));
         allow update, delete: if isAdmin();
       }
     }
@@ -234,6 +237,7 @@ service cloud.firestore {
         && moodId == myStudentId() + '_' + d().date
         && d().uid == request.auth.uid && d().studentId == myStudentId() && isDateKey(d().date)
         && d().mood is int && d().mood >= 1 && d().mood <= 5 && str(d().note, 150) && now(d().at);
+      allow create, update: if isAdmin() && d().get('isSample', false) == true;
       allow delete: if isAdmin();
     }
     // Khung giờ gặp: không lưu ai đặt (thông tin người đặt nằm ở bookings, chỉ GVCN và người đặt xem).
@@ -268,6 +272,7 @@ service cloud.firestore {
         && (d().get('targetScore', 0) == null || d().get('targetScore', 0) is number)
         && str(d().get('dreamSchool', ''), 150) && str(d().get('dreamJob', ''), 100) && str(d().get('dreamReason', ''), 500)
         && d().get('tasks', []) is list && d().get('tasks', []).size() <= 40;
+      allow create, update: if isAdmin() && d().get('isSample', false) == true;
       allow delete: if isAdmin();
     }
 

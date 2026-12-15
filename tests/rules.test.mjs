@@ -223,3 +223,19 @@ test('Hướng nghiệp & ảnh', async () => {
   await assertSucceeds(addDoc(collection(ctx.s1, 'photos/ph1/comments'), { uid: 's1', name: 'An', text: 'Đẹp quá', at: serverTimestamp() }));
   await assertFails(addDoc(collection(ctx.s1, 'photos/ph2/comments'), { uid: 's1', name: 'An', text: 'x', at: serverTimestamp() }));
 });
+
+test('Dữ liệu mẫu & gương tốt do GVCN tạo', async () => {
+  // GVCN ghi trực tiếp gương tốt đã duyệt
+  await assertSucceeds(addDoc(collection(ctx.admin, 'goodDeeds'), { nomineeId: 'A', nomineeName: 'An', content: 'Giúp bạn', status: 'approved', createdAt: serverTimestamp(), hearts: {}, heartCount: 0 }));
+  // Thư mẫu: chỉ khi có cờ isSample; học sinh không tự gắn cờ isSample được
+  await assertSucceeds(setDoc(doc(ctx.admin, 'letters/sample1'), { mode: 'anon', topic: 'ban_be', level: 'tam_su', flagged: false, status: 'new', preview: 'x', isSample: true }));
+  await assertFails(setDoc(doc(ctx.admin, 'letters/real1'), { mode: 'anon', topic: 'ban_be', level: 'tam_su', flagged: false, status: 'new', preview: 'x' }));
+  await assertSucceeds(addDoc(collection(ctx.admin, 'letters/sample1/messages'), { from: 'student', text: 'thư mẫu', at: serverTimestamp() }));
+  await assertFails(addDoc(collection(ctx.admin, 'letters/named1/messages'), { from: 'student', text: 'giả mạo', at: serverTimestamp() }));
+  await assertFails(setDoc(doc(ctx.s1, 'letters/s1fake'), { mode: 'anon', topic: 'ban_be', level: 'tam_su', flagged: false, status: 'new', preview: 'x', createdAt: serverTimestamp(), lastAt: serverTimestamp(), lastFrom: 'student', teacherUnread: true, studentUnread: false, isSample: true }));
+  // Cảm xúc / hướng nghiệp mẫu
+  await assertSucceeds(setDoc(doc(ctx.admin, 'moods/B_2026-12-02'), { uid: 'x', studentId: 'B', date: '2026-12-02', mood: 4, note: '', at: serverTimestamp(), isSample: true }));
+  await assertFails(setDoc(doc(ctx.admin, 'moods/B_2026-12-03'), { uid: 'x', studentId: 'B', date: '2026-12-03', mood: 4, note: '', at: serverTimestamp() }));
+  await assertSucceeds(setDoc(doc(ctx.admin, 'career/B'), { studentId: 'B', riasec: { R: 3 }, isSample: true }));
+  await assertFails(setDoc(doc(ctx.s2, 'career/B'), { uid: 's2', studentId: 'B', name: 'B', updatedAt: serverTimestamp(), isSample: true }));
+});
