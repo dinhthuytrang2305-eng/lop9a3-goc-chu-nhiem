@@ -1,0 +1,296 @@
+// Điểm khởi động ứng dụng: xác thực, khung giao diện theo vai trò, điều hướng bằng hash (#/...).
+import { auth, ready, onAuthStateChanged, signOut, getDoc, getCountFromServer, query, where } from './firebase.js';
+import { ADMIN_EMAIL, APP_TITLE } from './config.js';
+import { html, setHTML, $, $$, on, icons, loadingBlock, errorBlock, toast, avatar, friendlyError } from './modules/ui.js';
+import { state, ref, col, getSettings, ROLE_LABEL, OFFICER_LABEL } from './modules/store.js';
+
+const ALL = ['admin', 'student', 'parent'];
+/** Danh mục chức năng. roles: ai được vào; private: ẩn khi trình chiếu. */
+export const NAV = [
+  { section: 'Tổng quan', items: [
+    { path: '/', label: 'Trang chủ', emoji: '🏠', roles: ALL, mod: 'home' }
+  ] },
+  { section: 'Thi đua', items: [
+    { path: '/thi-dua', label: 'Thi đua nề nếp', emoji: '🏆', roles: ALL, mod: 'competition' },
+    { path: '/vinh-danh', label: 'Vinh danh', emoji: '🌟', roles: ALL, mod: 'honors' }
+  ] },
+  { section: 'Học sinh', items: [
+    { path: '/hoc-sinh', label: 'Hồ sơ học sinh', emoji: '🧑‍🎓', roles: ['admin'], mod: 'students' },
+    { path: '/ho-so', label: 'Hồ sơ của em', labelParent: 'Tình hình của con', emoji: '🧑‍🎓', roles: ['student', 'parent'], mod: 'students' },
+    { path: '/diem-danh', label: 'Điểm danh', emoji: '✅', roles: ['admin'], mod: 'attendance' },
+    { path: '/chuyen-can', label: 'Chuyên cần', emoji: '📅', roles: ['student', 'parent'], mod: 'attendance' },
+    { path: '/nhat-ky', label: 'Nhật ký chủ nhiệm', emoji: '📓', roles: ['admin'], mod: 'journal', private: true }
+  ] },
+  { section: 'Kết nối', items: [
+    { path: '/bang-tin', label: 'Bảng tin', emoji: '📢', roles: ALL, mod: 'announcements' },
+    { path: '/lich', label: 'Lịch lớp', emoji: '🗓️', roles: ALL, mod: 'calendar' },
+    { path: '/so-lien-lac', label: 'Sổ liên lạc', emoji: '📒', roles: ['admin', 'parent'], mod: 'contactbook', private: true },
+    { path: '/xin-phep', label: 'Đơn xin phép', emoji: '📝', roles: ['admin', 'parent'], mod: 'leave', private: true }
+  ] },
+  { section: 'Góc học sinh', items: [
+    { path: '/lop-minh', label: 'Lớp mình', emoji: '🏫', roles: ALL, mod: 'classinfo' },
+    { path: '/gop-y', label: 'Hộp thư góp ý', emoji: '💡', roles: ALL, mod: 'suggestions', private: true },
+    { path: '/guong-tot', label: 'Gương tốt việc tốt', emoji: '🌻', roles: ALL, mod: 'gooddeeds' },
+    { path: '/binh-chon', label: 'Bình chọn', emoji: '🗳️', roles: ['admin', 'student'], mod: 'polls' }
+  ] },
+  { section: 'Chăm sóc', items: [
+    { path: '/khi-em-can', label: 'Khi em cần', emoji: '💌', roles: ['admin', 'student'], mod: 'letters', private: true },
+    { path: '/tam-li', label: 'Tư vấn tâm lí', emoji: '🌈', roles: ALL, mod: 'wellbeing' }
+  ] },
+  { section: 'Hướng nghiệp', items: [
+    { path: '/huong-nghiep', label: 'Hướng nghiệp', emoji: '🧭', roles: ALL, mod: 'career' }
+  ] },
+  { section: 'Kỉ niệm', items: [
+    { path: '/anh', label: 'Góc ảnh lớp', emoji: '📸', roles: ALL, mod: 'gallery' }
+  ] },
+  { section: 'Quản trị', items: [
+    { path: '/thong-ke', label: 'Thống kê & minh chứng', emoji: '📊', roles: ['admin'], mod: 'stats' },
+    { path: '/sang-kien', label: 'Giới thiệu sáng kiến', emoji: '🎓', roles: ['admin'], mod: 'skkn' },
+    { path: '/tai-khoan', label: 'Tài khoản', emoji: '🔑', roles: ['admin'], mod: 'accounts', private: true },
+    { path: '/du-lieu', label: 'Dữ liệu', emoji: '💾', roles: ['admin'], mod: 'data' },
+    { path: '/cai-dat', label: 'Cài đặt lớp', emoji: '⚙️', roles: ['admin'], mod: 'settings' }
+  ] }
+];
+const PRIMARY = {
+  admin: ['/', '/thi-dua', '/diem-danh', '/khi-em-can'],
+  student: ['/', '/thi-dua', '/khi-em-can', '/bang-tin'],
+  parent: ['/', '/ho-so', '/bang-tin', '/so-lien-lac']
+};
+const allItems = () => NAV.flatMap((s) => s.items);
+const itemLabel = (it) => (state.user?.role === 'parent' && it.labelParent) || it.label;
+const allowed = (it) => it.roles.includes(state.user?.role);
+
+// ---------- Giao diện sáng/tối & trình chiếu ----------
+const root = document.documentElement;
+function applyTheme(t) {
+  root.dataset.theme = t;
+  $('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0f1729' : '#2563eb');
+}
+applyTheme(localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+export const isPresenting = () => document.body.classList.contains('present');
+function setPresent(onOff) {
+  document.body.classList.toggle('present', onOff);
+  sessionStorage.setItem('present', onOff ? '1' : '');
+  if (onOff) toast('Đã bật chế độ trình chiếu: chữ to, thông tin riêng tư được ẩn.', 'info');
+  route();
+}
+
+// ---------- Khung ứng dụng ----------
+const appEl = $('#app');
+let cleanups = [];
+let navToken = 0;
+
+function navLink(it, cls = 'nav-link') {
+  return html`<a class="${cls}" href="#${it.path}" data-path="${it.path}"><span class="nav-emoji" aria-hidden="true">${it.emoji}</span><span class="nav-text">${itemLabel(it)}</span><span class="nav-badge" data-badge="${it.path}" hidden></span></a>`;
+}
+function renderShell() {
+  const u = state.user;
+  const s = state.settings;
+  const sections = NAV.map((sec) => ({ ...sec, items: sec.items.filter(allowed) })).filter((sec) => sec.items.length);
+  const primary = PRIMARY[u.role].map((p) => allItems().find((i) => i.path === p)).filter(Boolean);
+  setHTML(appEl, html`
+    <a class="skip" href="#view" onclick="event.preventDefault();document.getElementById('view').focus()">Bỏ qua tới nội dung</a>
+    <aside class="sidebar" aria-label="Điều hướng chính">
+      <div class="brand"><span class="brand-logo" aria-hidden="true">🏫</span><div><b data-classname>Lớp ${s.className}</b><small>Góc chủ nhiệm</small></div></div>
+      <nav class="side-nav">${sections.map((sec) => html`<div class="nav-sec"><div class="nav-sec-title">${sec.section}</div>${sec.items.map((it) => navLink(it))}</div>`)}</nav>
+      <div class="side-foot">${userChip()}<button class="btn btn-sm btn-danger-ghost" data-act="logout">${icons.logout} Đăng xuất</button></div>
+    </aside>
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-title"><span class="mobile-brand" aria-hidden="true">🏫</span><h1 id="pageTitle">${APP_TITLE}</h1></div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btnPresent" title="Chế độ trình chiếu" aria-label="Chế độ trình chiếu">${icons.present}</button>
+          <button class="icon-btn" id="btnTheme" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện sáng/tối">${root.dataset.theme === 'dark' ? icons.sun : icons.moon}</button>
+          <button class="icon-btn user-btn" id="btnUser" aria-label="Tài khoản">${avatar(u.displayName, 'sm')}</button>
+        </div>
+      </header>
+      <main id="view" tabindex="-1"></main>
+    </div>
+    <nav class="bottom-nav" aria-label="Điều hướng nhanh">
+      ${primary.map((it) => navLink(it, 'bn-link'))}
+      <button class="bn-link" id="btnMore" aria-haspopup="dialog"><span class="nav-emoji" aria-hidden="true">☰</span><span class="nav-text">Thêm</span><span class="nav-badge" data-badge="more" hidden></span></button>
+    </nav>
+    <div class="more-sheet" id="moreSheet" hidden>
+      <div class="more-panel" role="dialog" aria-label="Tất cả chức năng">
+        <div class="more-head">${userChip()}<button class="icon-btn" data-close-more aria-label="Đóng">${icons.close}</button></div>
+        ${sections.map((sec) => html`<div class="more-sec"><div class="nav-sec-title">${sec.section}</div><div class="more-grid">${sec.items.map((it) => navLink(it, 'more-link'))}</div></div>`)}
+        <div class="more-actions">
+          <button class="btn" data-act="present">${icons.present} Trình chiếu</button>
+          <button class="btn" data-act="theme">${icons.moon} Sáng/tối</button>
+          <button class="btn btn-danger-ghost" data-act="logout">${icons.logout} Đăng xuất</button>
+        </div>
+      </div>
+    </div>
+    <button class="present-exit" id="presentExit">✕ Thoát trình chiếu</button>
+  `);
+  const sheet = $('#moreSheet');
+  const toggleTheme = () => {
+    const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', t); applyTheme(t);
+    $('#btnTheme').innerHTML = String(t === 'dark' ? icons.sun : icons.moon);
+    window.dispatchEvent(new CustomEvent('app:theme'));
+  };
+  $('#btnTheme').onclick = toggleTheme;
+  $('#btnPresent').onclick = () => setPresent(!isPresenting());
+  $('#presentExit').onclick = () => setPresent(false);
+  $('#btnMore').onclick = () => { sheet.hidden = false; };
+  sheet.addEventListener('click', (e) => {
+    if (e.target === sheet || e.target.closest('[data-close-more]') || e.target.closest('a')) sheet.hidden = true;
+  });
+  on(appEl, 'click', '[data-act]', (e, t) => {
+    if (!t.closest('#moreSheet') && !t.closest('.user-menu') && !t.closest('.side-foot')) return;
+    const act = t.dataset.act;
+    if (act === 'logout') logout();
+    if (act === 'present') { sheet.hidden = true; setPresent(!isPresenting()); }
+    if (act === 'theme') toggleTheme();
+  });
+  $('#btnUser').onclick = (e) => {
+    e.stopPropagation();
+    const ex = $('.user-menu'); if (ex) { ex.remove(); return; }
+    const m = document.createElement('div');
+    m.className = 'user-menu';
+    setHTML(m, html`${userChip()}<button class="btn btn-danger-ghost" data-act="logout">${icons.logout} Đăng xuất</button>`);
+    $('.topbar').append(m);
+    m.querySelector('[data-act="logout"]').onclick = logout;
+    setTimeout(() => document.addEventListener('click', function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('click', off); } }), 0);
+  };
+}
+function userChip() {
+  const u = state.user;
+  const extra = u.officer ? ` · ${OFFICER_LABEL[u.officer]}` : '';
+  return html`<div class="user-chip">${avatar(u.displayName)}<div><b>${u.displayName}</b><small>${ROLE_LABEL[u.role]}${extra}</small></div></div>`;
+}
+async function logout() {
+  cleanups.forEach((f) => { try { f(); } catch { /* bỏ qua */ } });
+  cleanups = [];
+  await signOut(auth);
+  location.hash = '#/';
+}
+
+// ---------- Điều hướng ----------
+export function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
+async function route() {
+  if (!state.user) return;
+  const token = ++navToken;
+  cleanups.forEach((f) => { try { f(); } catch { /* bỏ qua */ } });
+  cleanups = [];
+  const hash = decodeURI(location.hash.replace(/^#/, '')) || '/';
+  const [pathPart, qs = ''] = hash.split('?');
+  const segs = pathPart.split('/').filter(Boolean);
+  const base = '/' + (segs[0] || '');
+  const item = allItems().find((i) => i.path === base && allowed(i));
+  const view = $('#view');
+  if (!view) return;
+  $$('[data-path]').forEach((a) => a.classList.toggle('active', a.dataset.path === base));
+  $('#moreSheet') && ($('#moreSheet').hidden = true);
+  window.scrollTo(0, 0);
+  if (!item) {
+    setHTML(view, html`<div class="page"><div class="empty"><div class="empty-emoji">🧭</div><p>Không tìm thấy trang này hoặc bạn không có quyền xem.</p><a class="btn btn-primary" href="#/">Về trang chủ</a></div></div>`);
+    return;
+  }
+  $('#pageTitle').textContent = itemLabel(item);
+  document.title = `${itemLabel(item)} · ${APP_TITLE}`;
+  if (isPresenting() && item.private) {
+    setHTML(view, html`<div class="page"><div class="empty"><div class="empty-emoji">🔒</div><p>Trang này chứa thông tin riêng tư nên được ẩn khi trình chiếu.</p><button class="btn" id="exitP">Thoát chế độ trình chiếu</button></div></div>`);
+    $('#exitP').onclick = () => setPresent(false);
+    return;
+  }
+  setHTML(view, loadingBlock());
+  try {
+    const mod = await import(`./modules/${item.mod}.js`);
+    if (token !== navToken) return;
+    view.innerHTML = '';
+    const ctx = {
+      el: view, path: base, params: segs.slice(1), query: new URLSearchParams(qs), user: state.user,
+      role: state.user.role, isAdmin: state.user.role === 'admin', settings: state.settings,
+      item, cleanup: (fn) => cleanups.push(fn), rerender: () => route(), go,
+      alive: () => token === navToken
+    };
+    await mod.render(ctx);
+  } catch (err) {
+    console.error(err);
+    if (token === navToken) setHTML(view, html`<div class="page">${errorBlock(err)}</div>`);
+  }
+  if (state.user.role === 'admin') refreshBadges();
+}
+window.addEventListener('hashchange', route);
+window.addEventListener('app:settings', () => { $$('[data-classname]').forEach((b) => { b.textContent = `Lớp ${state.settings.className}`; }); document.title = `Lớp ${state.settings.className} – Góc chủ nhiệm`; });
+window.addEventListener('app:badges', () => state.user?.role === 'admin' && refreshBadges());
+
+/** Số việc cần xử lý của GVCN hiển thị trên menu. */
+async function refreshBadges() {
+  const counts = {};
+  const tasks = [
+    ['/khi-em-can', query(col('letters'), where('teacherUnread', '==', true))],
+    ['/thi-dua', query(col('scores'), where('status', '==', 'pending'))],
+    ['/gop-y', query(col('suggestions'), where('status', '==', 'new'))],
+    ['/xin-phep', query(col('leaveRequests'), where('status', '==', 'pending'))],
+    ['/guong-tot', query(col('goodDeeds'), where('status', '==', 'pending'))],
+    ['/anh', query(col('photos'), where('status', '==', 'pending'))]
+  ];
+  await Promise.all(tasks.map(async ([p, q]) => {
+    try { counts[p] = (await getCountFromServer(q)).data().count; } catch { counts[p] = 0; }
+  }));
+  let moreTotal = 0;
+  const primary = PRIMARY.admin;
+  for (const [p, n] of Object.entries(counts)) {
+    $$(`[data-badge="${p}"]`).forEach((b) => { b.hidden = !n; b.textContent = n > 99 ? '99+' : n; });
+    if (!primary.includes(p)) moreTotal += n;
+  }
+  $$('[data-badge="more"]').forEach((b) => { b.hidden = !moreTotal; b.textContent = moreTotal > 99 ? '99+' : moreTotal; });
+}
+
+// ---------- Xác thực ----------
+async function resolveProfile(fbUser) {
+  const email = (fbUser.email || '').toLowerCase();
+  if (email && email === ADMIN_EMAIL.toLowerCase()) {
+    if (!fbUser.emailVerified) throw new Error('Email Google của cô chưa được xác minh.');
+    return { uid: fbUser.uid, role: 'admin', displayName: fbUser.displayName || 'GVCN', email };
+  }
+  if (fbUser.providerData.some((p) => p.providerId === 'google.com')) {
+    throw new Error(`Tài khoản Google ${fbUser.email} không phải tài khoản GVCN của lớp. Học sinh và phụ huynh hãy đăng nhập bằng mã và mật khẩu được cô cấp.`);
+  }
+  let snap;
+  try { snap = await getDoc(ref('users', fbUser.uid)); } catch (e) {
+    if (e.code === 'permission-denied') throw new Error('Tài khoản này đã bị khóa hoặc không còn hiệu lực. Em/Quý phụ huynh hãy liên hệ GVCN.');
+    throw e;
+  }
+  if (!snap.exists()) throw new Error('Tài khoản chưa được kích hoạt. Hãy liên hệ GVCN.');
+  const d = snap.data();
+  if (d.status !== 'active') throw new Error('Tài khoản này đã bị khóa. Hãy liên hệ GVCN.');
+  return { uid: fbUser.uid, role: d.role, displayName: d.displayName || d.loginCode, studentId: d.studentId, officer: d.officer || '', loginCode: d.loginCode };
+}
+
+async function boot() {
+  const bootEl = $('#boot');
+  if (!ready) {
+    bootEl?.remove();
+    const { renderSetup } = await import('./modules/auth.js');
+    renderSetup(appEl);
+    return;
+  }
+  if (sessionStorage.getItem('present')) document.body.classList.add('present');
+  onAuthStateChanged(auth, async (fbUser) => {
+    bootEl?.remove();
+    if (!fbUser) {
+      state.user = null;
+      document.body.classList.remove('present');
+      const { renderLogin } = await import('./modules/auth.js');
+      renderLogin(appEl);
+      return;
+    }
+    setHTML(appEl, html`<div class="boot-inline">${loadingBlock('Đang mở lớp học…')}</div>`);
+    try {
+      state.user = await resolveProfile(fbUser);
+      await getSettings(true);
+      renderShell();
+      route();
+    } catch (err) {
+      console.warn(err);
+      const msg = err.message && !err.code ? err.message : friendlyError(err);
+      await signOut(auth);
+      sessionStorage.setItem('loginError', msg);
+    }
+  });
+}
+boot();

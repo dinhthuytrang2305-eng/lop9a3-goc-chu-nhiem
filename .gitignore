@@ -2,5 +2,5 @@ node_modules/
 .firebase/
 *.log
 .DS_Store
-tests/node_modules/
+tests/node_modules
 tests/screenshots/
