@@ -37,7 +37,7 @@ Web quản lí lớp chủ nhiệm THCS dành cho **giáo viên chủ nhiệm (G
 | **Góc học sinh** | Hộp thư góp ý; Gương tốt việc tốt (đề cử → duyệt → thả tim); Bình chọn **ẩn danh**; Lớp mình: trực nhật, nội quy, ban cán sự, sinh nhật (chỉ ngày/tháng). |
 | **Khi em cần** | Thư tâm sự theo chủ đề và mức độ. Gửi **có tên** (trò chuyện hai chiều) hoặc **ẩn danh** (nhận mã thư bí mật để quay lại xem cô trả lời). **Năm cánh cửa**: 📡 *Gửi tín hiệu* (một chạm, không phải viết), ✉️ viết thư (có câu gợi ý mở lời và ô "Em mong cô…"), 📅 gặp trực tiếp, 🔋 tự bình tĩnh lại, 🆘 em không an toàn. Em thấy thư đang ở bước nào: *đã gửi → cô đã đọc → cô đã trả lời*. Nút **🚪 Thoát nhanh** chuyển ngay sang trang khác khi có người nhìn vào. Cô có câu mở lời soạn sẵn để trả lời nhanh. **Chỉ GVCN và người gửi đọc được**, cán sự lớp cũng không. Thư khẩn cấp hoặc có từ ngữ đáng lo được gắn **cờ đỏ** cho GVCN và hiện khung **"Em không một mình"** (111 – Tổng đài quốc gia bảo vệ trẻ em, miễn phí 24/7; 115 – cấp cứu; tìm người lớn tin cậy). |
 | **Tư vấn tâm lí** | 🌱 **Vườn cảm xúc**: mỗi lần ghi cảm xúc là một cây trong vườn của em. 🔋 **Trạm sạc**: chọn cảm giác lúc này, web gợi ý trong 8 công cụ 1–5 phút (thở hộp, thả neo 5-4-3-2-1, thả thuyền giấy, đổi góc nhìn, hũ điều vui, gỡ rối 5 phút, giãn cơ, thẻ bình an). 🎭 **Nếu là em…**: 8 tình huống gần với lớp 9 (nhóm chat nói xấu, bị rủ hút thuốc lá điện tử, bạn nói không muốn sống…), mỗi cách xử lí cho thấy điều xảy ra tiếp và câu nói mẫu. Nhiệt kế cảm xúc hằng ngày, biểu đồ cảm xúc cả lớp, cảnh báo khi một em buồn/lo lắng nhiều ngày liền; bài viết tự chăm sóc (áp lực thi cử, giấc ngủ, cơn giận, bắt nạt & bắt nạt qua mạng, an toàn trên mạng) – GVCN sửa được; bài thở 4-4-4-4; đặt lịch gặp tư vấn; danh bạ hỗ trợ. *Web không thay thế chuyên gia tâm lí.* |
-| **Hướng nghiệp** | 🛂 **Hộ chiếu nghề nghiệp**: 8 con dấu cho 8 việc khám phá. Trắc nghiệm Holland RIASEC (36 câu, từng câu một) → 3 nhóm nổi bật, biểu đồ radar, nghề hợp sở thích. 🃏 **45 thẻ nghề** vuốt để chọn, có việc thử ngay trong tuần. 🎬 **Thử một ngày** trong 6 nghề. 🧭 **La bàn chọn đường** (8 câu) và các con đường sau lớp 9 (THPT, trung học nghề, GDTX, trung cấp/học nghề) – GVCN sửa được. 🎙️ **Phóng viên nghề nghiệp**: phỏng vấn một người lớn. 💌 **Thư gửi em của ngày mai**, tới ngày hẹn mới mở. GVCN xem được hộ chiếu cả lớp, nghề được thích nhất và các bài phỏng vấn. Link tuyển sinh **chính thức của Sở GD&ĐT** do GVCN dán (web không ghi cứng ngày, chỉ tiêu). Đếm ngược thi vào 10 theo ngày GVCN đặt. Kế hoạch học tập cá nhân. "Ước mơ của em" + bảng tổng hợp cho GVCN. |
+| **Hướng nghiệp** | 🛂 **Hộ chiếu nghề nghiệp**: 8 con dấu cho 8 việc khám phá. Trắc nghiệm Holland RIASEC (36 câu, từng câu một) → 3 nhóm nổi bật, biểu đồ radar, nghề hợp sở thích. 🃏 **45 thẻ nghề** vuốt để chọn, có việc thử ngay trong tuần. 🎬 **Thử một ngày** trong 6 nghề. 🧭 **La bàn chọn đường** (8 câu) và các con đường sau lớp 9 (THPT, trung học nghề, GDTX, trung cấp/học nghề) – GVCN sửa được. 🎒 **Chọn môn lớp 10**: trắc nghiệm 3 bước (sở thích, sức học, hướng ngành) xếp hạng 9 môn lựa chọn của THPT, gợi ý bộ môn, cho em thử ghép tổ hợp để thấy ngành nào mở ra hay hẹp lại, so với tổ hợp của từng trường do GVCN nhập. 🎙️ **Phóng viên nghề nghiệp**: phỏng vấn một người lớn. 💌 **Thư gửi em của ngày mai**, tới ngày hẹn mới mở. GVCN xem được hộ chiếu cả lớp, nghề được thích nhất và các bài phỏng vấn. Link tuyển sinh **chính thức của Sở GD&ĐT** do GVCN dán (web không ghi cứng ngày, chỉ tiêu). Đếm ngược thi vào 10 theo ngày GVCN đặt. Kế hoạch học tập cá nhân. "Ước mơ của em" + bảng tổng hợp cho GVCN. |
 | **Góc ảnh & video** | Album; GVCN đăng thẳng, học sinh gửi chờ duyệt; xem lưới, phóng to, thả tim, bình luận ngắn, trình chiếu ảnh. **Video** dán bằng link YouTube hoặc Google Drive, xem ngay trong web. Chỉ thành viên lớp vào xem được. |
 | **Thống kê & minh chứng SKKN** | Biểu đồ theo tháng: điểm thi đua TB, số thư "Khi em cần" + thời gian phản hồi TB, tỉ lệ học sinh đọc thông báo, chỉ số cảm xúc lớp, tỉ lệ hoàn thành trắc nghiệm hướng nghiệp. So sánh **trước – sau** theo khoảng ngày chọn. Xuất CSV, in báo cáo. Trang **Giới thiệu sáng kiến** (tên, mục tiêu, biện pháp – GVCN tự nhập). |
 | **Dữ liệu** | Nhập/xuất CSV (UTF-8 có BOM, mở được bằng Excel) cho danh sách học sinh, điểm thi đua. **Tạo dữ liệu mẫu** (40 học sinh ảo, 4 tổ, 8 tuần thi đua…) và **Xóa dữ liệu mẫu**. Sao lưu / khôi phục toàn bộ bằng tệp JSON. |
@@ -59,6 +59,7 @@ js/firebase.js          Nạp Firebase (Auth + Firestore) từ CDN gstatic
 js/app.js               Khởi động, đăng nhập, khung giao diện, điều hướng
 js/modules/*.js         Mỗi chức năng một file (competition.js, letters.js, career.js, gallery.js…)
   careers-data.js       Nội dung thẻ nghề, Thử một ngày, la bàn – sửa chữ ở đây
+  subjects-data.js      Chọn môn lớp 10: câu hỏi, cách tính, ngành và tổ hợp – sửa chữ ở đây
   care-data.js          Nội dung trạm sạc, tình huống Nếu là em, tín hiệu, câu mở lời – sửa chữ ở đây
 firestore.rules         ⚠️ Quy tắc bảo mật – dán vào Firebase Console
 firebase.json           Cấu hình emulator (chỉ dùng khi chạy thử trên máy)
@@ -191,7 +192,7 @@ Kí hiệu: **Đ** = đọc, **G** = ghi (tạo/sửa/xóa), **–** = không c�
 | Thư **"Khi em cần"** và tin nhắn (`letters`, `letters/*/messages`) | Đ, trả lời, G | Tạo; Đ/G thư của **mình** (thư ẩn danh: chỉ mở được khi có mã thư bí mật); tin nhắn ≤ 5000 kí tự |
 | **Cảm xúc từng em** (`moods`) | Đ, xóa | Tạo/sửa, Đ của **mình** |
 | Khung giờ tư vấn (`slots`), lượt đặt (`bookings`) | Đ, G | Đ khung giờ; đặt/hủy lượt của **mình** |
-| Hướng nghiệp: trắc nghiệm, kế hoạch, ước mơ, thẻ nghề, bài phỏng vấn (`career`) | Đ, xóa | Đ, G của **mình** |
+| Hướng nghiệp: trắc nghiệm, chọn môn lớp 10, kế hoạch, ước mơ, thẻ nghề, bài phỏng vấn (`career`) | Đ, xóa | Đ, G của **mình** |
 | **Sổ tay riêng**: hũ điều vui, thẻ bình an, thư gửi ngày mai (`rieng`) | Xóa (**không đọc được**) | Đ, G của **mình** |
 | Ảnh: thông tin, ảnh gốc, bình luận (`photos`, `photoData`, `photos/*/comments`) | Đ, G, duyệt | Đ ảnh đã duyệt; gửi ảnh **chờ duyệt** (ảnh gốc ≤ 900KB, đúng định dạng ảnh); thả tim; bình luận (≤ 300 kí tự), xóa bình luận của mình |
 | Tài khoản (`users`) | Đ, G | Đ hồ sơ của **mình** |
@@ -255,6 +256,12 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 
 **Tiết sinh hoạt hướng nghiệp:** mở **🧭 Hướng nghiệp → Hộ chiếu** để xem nghề được lớp thích nhất (chọn khách mời, nơi tham quan) và em nào chưa bắt đầu. Chiếu một câu chuyện ở **🎬 Thử một ngày** hoặc một tình huống ở **🌈 Tư vấn tâm lí → 🎭 Nếu là em…** cho cả lớp cùng chọn.
 
+**Tư vấn chọn môn lớp 10:** mở **🧭 Hướng nghiệp → 🎒 Chọn môn lớp 10**.
+- Bấm **＋ Thêm tổ hợp** để nhập các tổ hợp môn mà trường THPT gần lớp mình công bố. Web xếp tổ hợp hợp nhất cho từng em.
+- Bảng **Từng em** cho biết hướng ngành, bộ môn web gợi ý và bộ môn em đã chốt. Nên hỏi chuyện riêng những em chốt khác xa gợi ý.
+- Ô **Quy định chọn môn** đang để *chọn 4 trong 9 môn* (Thông tư 13/2022). Tháng 12/2026 Bộ GD&ĐT đang lấy ý kiến dự thảo thay đổi; khi có quyết định chính thức cô chỉ cần chọn lại ở ô này, bài các em đã làm được tính lại ngay.
+- Bấm **👀 Làm thử như học sinh** để xem bài trắc nghiệm, không lưu kết quả.
+
 **Minh chứng SKKN:** **📊 Thống kê & minh chứng** → chọn khoảng **trước** và **sau** khi áp dụng biện pháp → **So sánh** → **Xuất CSV** hoặc **In báo cáo**. **🎓 Giới thiệu sáng kiến**: nhập tên, mục tiêu, biện pháp.
 
 **Hằng tháng:** **💾 Dữ liệu → Sao lưu (JSON)**, cất tệp ở nơi an toàn.
@@ -268,7 +275,7 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 5. **💌 Khi em cần**: chọn một cánh cửa. Không muốn viết thì **📡 Gửi tín hiệu** (có ghi tên em). Muốn kể thì viết thư cho cô, có sẵn câu mở lời. Gửi **có tên** để trò chuyện với cô, hoặc **ẩn danh**: hãy **chép lại mã thư bí mật** để quay lại đọc lời cô. Chỉ cô và em đọc được thư.
 6. **Nếu em đang gặp nguy hiểm hoặc có ý định làm hại bản thân: gọi ngay 111 (miễn phí, 24/7) hoặc 115, và nói với một người lớn em tin tưởng.**
 7. **🌈 Tư vấn tâm lí → 🔋 Trạm sạc**: khi thấy lo, buồn, giận hay cạn pin, chọn cảm giác của em rồi làm thử một cách 1–5 phút. **🎭 Nếu là em…**: tập xử lí chuyện khó trước khi nó xảy ra.
-8. **🧭 Hướng nghiệp → 🛂 Hộ chiếu**: làm từng chặng để đủ 8 con dấu, từ trắc nghiệm Holland, lật thẻ nghề, thử một ngày, la bàn chọn đường tới phỏng vấn một người lớn, ước mơ, kế hoạch và thư gửi chính em.
+8. **🧭 Hướng nghiệp → 🛂 Hộ chiếu**: làm từng chặng để đủ 8 con dấu, từ trắc nghiệm Holland, lật thẻ nghề, thử một ngày, la bàn chọn đường tới phỏng vấn một người lớn, ước mơ, kế hoạch và thư gửi chính em. Định học THPT thì làm thêm **🎒 Chọn môn lớp 10**, thử ghép vài tổ hợp rồi bấm **💾 Lưu bộ môn này**.
 9. Các mục khác: **Góc ảnh & video** (gửi ảnh từ máy, gửi video bằng link – cô duyệt rồi mới hiện), **Gương tốt**, **Góp ý**, **Bình chọn** (ẩn danh), **Tư vấn tâm lí** (bài viết, đặt lịch gặp).
 10. Quên mật khẩu: báo cô để cô cấp phiếu mới. **Không cho bạn mượn tài khoản.**
 
