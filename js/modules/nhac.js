@@ -73,6 +73,8 @@ function step() {
   play(list[(i + 1) % list.length].id);
 }
 const pause = () => audio?.pause();
+/** Tạm dừng nhạc nền (khi mở video) để không lẫn tiếng. */
+export const pauseMusic = pause;
 /** Đăng xuất: tắt hẳn, không để nhạc của người trước phát tiếp trên máy dùng chung. */
 export function stopMusic() {
   if (!audio) return;

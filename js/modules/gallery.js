@@ -1,9 +1,12 @@
 // 4.10 Góc ảnh lớp – không dùng Cloud Storage: ảnh được nén ngay trên trình duyệt (cạnh dài ≤ 1280px, JPEG ~0.7, < 300KB)
 // rồi lưu base64 vào Firestore (ảnh nhỏ trong photos/{id}, ảnh lớn trong photoData/{id}); hoặc dán link Google Drive.
+// Video: chỉ lưu link YouTube / Google Drive (xem video.js).
 import { db, doc, collection, addDoc, getDoc, getDocs, updateDoc, deleteDoc, writeBatch, where, onSnapshot, query, orderBy, serverTimestamp, increment, deleteField } from '../firebase.js';
 import { html, setHTML, $, $$, on, toast, showError, confirmDelete, formDialog, emptyState, modal, icons, timeAgo, toDate, fmtDate, todayKey, esc, raw, sleep } from './ui.js';
 import { state, list, getOne, ref } from './store.js';
 import { burst, originOf } from './fx.js';
+import { readVideoLink, videoOf } from './video.js';
+import { pauseMusic } from './nhac.js';
 
 const FULL_EDGE = 1280; const FULL_MAX = 300 * 1024; const THUMB_EDGE = 360; const THUMB_MAX_CHARS = 78000;
 
@@ -52,7 +55,12 @@ export function driveImage(url, size = 1600) {
   if (/drive\.google\.com|docs\.google\.com/.test(url) && m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w${size}`;
   return url;
 }
-const thumbSrc = (p) => p.thumb || (p.url ? driveImage(p.url, 400) : '');
+const thumbSrc = (p) => p.thumb || videoOf(p)?.thumb || (p.url ? driveImage(p.url, 400) : '');
+/** Ảnh nhỏ của một mục; video có thêm nút ▶. Video chưa có hình xem trước thì chỉ hiện nền và nút ▶. */
+const tileInner = (p) => html`${thumbSrc(p) ? html`<img src="${thumbSrc(p)}" alt="${p.caption || ''}" loading="lazy">` : ''}${videoOf(p) ? html`<span class="ph-play" aria-hidden="true">${icons.play}</span>` : ''}`;
+const hideBroken = (el) => el.addEventListener('error', (e) => { if (e.target.matches?.('.photo img, .album-cover img')) e.target.hidden = true; }, true);
+/** "3 ảnh, 2 video" */
+const countText = (n, v) => [n - v > 0 || !v ? `${n - v} ảnh` : '', v ? `${v} video` : ''].filter(Boolean).join(', ');
 
 // ---------- Trang ----------
 export async function render(ctx) {
@@ -72,16 +80,18 @@ async function viewAlbums(ctx) {
   albums.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const myPending = mine.filter((p) => p.status === 'pending');
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>🖼️ Góc ảnh lớp</h2><p>Kỷ niệm của lớp ${state.settings.className} – chỉ thành viên lớp xem được.</p></div>
+    <div class="page-head"><div><h2>🖼️ Góc ảnh & video</h2><p>Kỷ niệm của lớp ${state.settings.className} – chỉ thành viên lớp vào xem được.</p></div>
       <div class="row">${isAdmin ? html`<a class="btn" href="#/anh/cho-duyet">⏳ Chờ duyệt ${pending.length ? html`<span class="badge" style="position:static">${pending.length}</span>` : ''}</a><button class="btn btn-primary" data-act="new-album">＋ Album mới</button>` : ''}
-      ${role === 'student' && albums.length ? html`<button class="btn btn-primary" data-act="upload">📤 Gửi ảnh</button>` : ''}</div></div>
-    ${myPending.length ? html`<p class="note blue">⏳ Em có ${myPending.length} ảnh đang chờ cô duyệt.</p>` : ''}
+      ${role === 'student' && albums.length ? html`<button class="btn btn-primary" data-act="upload">📤 Gửi ảnh</button><button class="btn" data-act="video">🎬 Gửi video</button>` : ''}</div></div>
+    ${myPending.length ? html`<p class="note blue">⏳ Em có ${countText(myPending.length, myPending.filter(videoOf).length)} đang chờ cô duyệt.</p>` : ''}
     ${albums.length ? html`<div class="album-grid">${albums.map((a) => html`<a class="album-card" href="#/anh/${a.id}"><div class="album-cover">${a.cover ? html`<img src="${a.cover}" alt="" loading="lazy">` : (a.emoji || '📷')}</div>
-      <div class="album-info"><b>${a.emoji || '📷'} ${a.title}</b><div class="small muted">${a.date ? fmtDate(a.date) + ' · ' : ''}${a.count || 0} ảnh</div></div></a>`)}</div>`
+      <div class="album-info"><b>${a.emoji || '📷'} ${a.title}</b><div class="small muted">${a.date ? fmtDate(a.date) + ' · ' : ''}${countText(a.count || 0, a.videos || 0)}</div></div></a>`)}</div>`
       : html`<div class="card">${emptyState('🖼️', 'Chưa có album nào.', isAdmin ? 'Bấm “Album mới” để tạo album đầu tiên.' : 'Cô sẽ sớm đăng ảnh của lớp.')}</div>`}
   </div>`);
+  hideBroken(el);
   on(el, 'click', '[data-act="new-album"]', () => editAlbum(ctx));
   on(el, 'click', '[data-act="upload"]', () => uploadDialog(ctx, albums, null));
+  on(el, 'click', '[data-act="video"]', () => uploadDialog(ctx, albums, null, 'video'));
 }
 
 async function editAlbum(ctx, a = null) {
@@ -93,7 +103,7 @@ async function editAlbum(ctx, a = null) {
   if (!v) return;
   try {
     if (a) await updateDoc(ref('albums', a.id), v);
-    else await addDoc(collection(db, 'albums'), { ...v, cover: '', coverId: '', count: 0, createdAt: serverTimestamp() });
+    else await addDoc(collection(db, 'albums'), { ...v, cover: '', coverId: '', count: 0, videos: 0, createdAt: serverTimestamp() });
     toast('Đã lưu album.'); ctx.rerender();
   } catch (err) { showError(err); }
 }
@@ -114,26 +124,27 @@ async function viewAlbum(ctx, albumId) {
   if (!album) { setHTML(el, html`<div class="page"><div class="card">${emptyState('🔍', 'Không tìm thấy album.')}<a class="btn" href="#/anh">← Về Góc ảnh</a></div></div>`); return; }
   let photos = (await loadAlbumPhotos(ctx, albumId)).sort((a, b) => (toDate(a.createdAt)?.getTime() || 0) - (toDate(b.createdAt)?.getTime() || 0));
   const draw = () => {
-    const approved = photos.filter((p) => p.status === 'approved');
+    const pics = photos.filter((p) => p.status === 'approved' && !videoOf(p));
     setHTML(el, html`<div class="page">
       <div class="page-head"><div><a class="small" href="#/anh">← Tất cả album</a><h2>${album.emoji || '📷'} ${album.title}</h2><p>${album.date ? fmtDate(album.date) : ''}${album.desc ? ' · ' + album.desc : ''}</p></div>
-        <div class="row" style="flex-wrap:wrap">${approved.length ? html`<button class="btn" data-act="slideshow">${icons.play} Trình chiếu</button>` : ''}
-          ${role === 'student' || isAdmin ? html`<button class="btn btn-primary" data-act="upload">📤 ${isAdmin ? 'Thêm ảnh' : 'Gửi ảnh'}</button>` : ''}
+        <div class="row" style="flex-wrap:wrap">${pics.length ? html`<button class="btn" data-act="slideshow">${icons.play} Trình chiếu</button>` : ''}
+          ${role === 'student' || isAdmin ? html`<button class="btn btn-primary" data-act="upload">📤 ${isAdmin ? 'Thêm ảnh' : 'Gửi ảnh'}</button><button class="btn" data-act="video">🎬 ${isAdmin ? 'Thêm video' : 'Gửi video'}</button>` : ''}
           ${isAdmin ? html`<button class="btn" data-act="edit">✏️ Sửa</button><button class="btn btn-danger-ghost" data-act="del">🗑️ Xóa album</button>` : ''}</div></div>
-      ${photos.length ? html`<div class="photo-grid">${photos.map((p, i) => html`<button class="photo" data-open="${i}" aria-label="${p.caption || 'Xem ảnh'}">
-        ${thumbSrc(p) ? html`<img src="${thumbSrc(p)}" alt="${p.caption || ''}" loading="lazy">` : ''}
+      ${photos.length ? html`<div class="photo-grid">${photos.map((p, i) => html`<button class="photo" data-open="${i}" aria-label="${videoOf(p) ? 'Xem video' : 'Xem ảnh'}${p.caption ? ': ' + p.caption : ''}">
+        ${tileInner(p)}
         ${p.status !== 'approved' ? html`<span class="chip chip-orange ph-pending">⏳ Chờ duyệt</span>` : ''}
         <span class="ph-meta"><span>${p.caption || ''}</span>${p.status === 'approved' ? html`<span>❤️ ${p.heartCount || 0}</span>` : ''}</span></button>`)}</div>`
-        : html`<div class="card">${emptyState('📷', 'Album chưa có ảnh nào.')}</div>`}
+        : html`<div class="card">${emptyState('📷', 'Album chưa có ảnh hay video nào.')}</div>`}
     </div>`);
   };
-  draw();
+  hideBroken(el); draw();
   on(el, 'click', '[data-open]', (e, t) => lightbox(ctx, photos, Number(t.dataset.open), { album, onChange: (p) => { photos = photos.map((x) => (x.id === p.id ? p : x)); draw(); }, onDelete: (id) => { photos = photos.filter((x) => x.id !== id); draw(); } }));
-  on(el, 'click', '[data-act="slideshow"]', () => { const ok = photos.filter((p) => p.status === 'approved'); lightbox(ctx, ok, 0, { album, autoplay: true }); });
+  on(el, 'click', '[data-act="slideshow"]', () => { const ok = photos.filter((p) => p.status === 'approved' && !videoOf(p)); lightbox(ctx, ok, 0, { album, autoplay: true }); });
   on(el, 'click', '[data-act="upload"]', () => uploadDialog(ctx, [album], album.id));
+  on(el, 'click', '[data-act="video"]', () => uploadDialog(ctx, [album], album.id, 'video'));
   on(el, 'click', '[data-act="edit"]', () => editAlbum(ctx, album));
   on(el, 'click', '[data-act="del"]', async () => {
-    if (!(await confirmDelete(`album “${album.title}” và toàn bộ ${photos.length} ảnh trong đó`))) return;
+    if (!(await confirmDelete(`album “${album.title}” và toàn bộ ${countText(photos.length, photos.filter(videoOf).length)} trong đó`))) return;
     try {
       for (const p of photos) await deletePhoto(p, false);
       await deleteDoc(ref('albums', album.id));
@@ -143,30 +154,50 @@ async function viewAlbum(ctx, albumId) {
 }
 
 // ---------- Tải ảnh lên ----------
-function uploadDialog(ctx, albums, albumId) {
+function uploadDialog(ctx, albums, albumId, start = 'file') {
   const { isAdmin, user } = ctx;
   const m = modal({
-    title: isAdmin ? '📤 Thêm ảnh' : '📤 Gửi ảnh cho lớp', wide: true,
+    title: isAdmin ? '📤 Thêm ảnh, video' : '📤 Gửi ảnh, video cho lớp', wide: true,
     body: html`<div class="stack">
       ${albums.length > 1 || !albumId ? html`<div class="field"><label for="upAlbum">Album</label><select id="upAlbum">${albums.map((a) => html`<option value="${a.id}" ${a.id === albumId ? 'selected' : ''}>${a.emoji || '📷'} ${a.title}</option>`)}</select></div>` : ''}
-      <div class="seg" role="tablist"><button class="seg-btn active" data-src="file" type="button">🖼️ Ảnh từ máy</button><button class="seg-btn" data-src="drive" type="button">🔗 Link Google Drive</button></div>
+      <div class="seg" role="tablist"><button class="seg-btn" data-src="file" type="button">🖼️ Ảnh từ máy</button><button class="seg-btn" data-src="drive" type="button">🔗 Link ảnh</button><button class="seg-btn" data-src="video" type="button">🎬 Video</button></div>
       <div data-pane="file"><div class="field"><label for="upFiles">Chọn ảnh (tối đa 10 ảnh mỗi lần)</label><input id="upFiles" type="file" accept="image/*" multiple></div>
         <p class="small muted">Ảnh được tự động thu nhỏ (cạnh dài tối đa 1280px, dưới 300KB) trước khi lưu – không tốn dung lượng điện thoại của các bạn khi xem.</p>
         <div id="upPreview" class="photo-grid"></div></div>
       <div data-pane="drive" hidden><div class="field"><label for="upLink">Link ảnh Google Drive</label><input id="upLink" type="url" placeholder="https://drive.google.com/file/d/…/view" maxlength="500"></div>
         <p class="small muted">Trong Google Drive: chuột phải vào ảnh → Chia sẻ → “Bất kỳ ai có đường liên kết” → Sao chép đường liên kết.</p></div>
+      <div data-pane="video" hidden><div class="field"><label for="upVideo">Link video YouTube hoặc Google Drive</label><input id="upVideo" type="url" inputmode="url" autocomplete="off" placeholder="Dán link vào đây" maxlength="500"></div>
+        <div id="vdPreview" aria-live="polite"></div>
+        <details class="vd-help"><summary>Cách lấy link video từ điện thoại hoặc máy tính</summary>
+          <p><b>Google Drive</b> (nên dùng): tải video lên Drive → bấm ⋮ hoặc chuột phải vào video → <b>Chia sẻ</b> → đổi quyền thành <b>“Bất kỳ ai có đường liên kết”</b> → <b>Sao chép đường liên kết</b>. Video mới tải lên cần chờ vài phút mới xem được.</p>
+          <p><b>YouTube</b>: đăng video ở chế độ <b>“Không công khai”</b> (không chọn “Riêng tư” vì các bạn sẽ không xem được) → <b>Chia sẻ</b> → <b>Sao chép đường liên kết</b>.</p>
+          <p class="small muted">🔒 Ai có đường link đều mở được video, kể cả người ngoài lớp. Đừng gửi link ra ngoài, và chỉ đăng khi các bạn trong video đồng ý.</p></details></div>
       <div class="field"><label for="upCap">Chú thích (không bắt buộc)</label><input id="upCap" maxlength="200" placeholder="VD: Cả lớp cổ vũ tiết mục múa"></div>
-      ${isAdmin ? '' : html`<p class="note blue">Ảnh của em sẽ hiện cho cả lớp sau khi cô duyệt. Chỉ gửi ảnh phù hợp, có sự đồng ý của các bạn trong ảnh nhé.</p>`}
+      ${isAdmin ? '' : html`<p class="note blue">Ảnh, video của em sẽ hiện cho cả lớp sau khi cô duyệt. Chỉ gửi nội dung phù hợp, có sự đồng ý của các bạn trong đó nhé.</p>`}
       <p class="form-err" id="upErr" hidden></p>
-      <div class="row" style="justify-content:flex-end"><button class="btn" data-close type="button">Hủy</button><button class="btn btn-primary" id="upGo" type="button">${isAdmin ? 'Đăng ảnh' : 'Gửi cô duyệt'}</button></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn" data-close type="button">Hủy</button><button class="btn btn-primary" id="upGo" type="button"></button></div>
     </div>`
   });
-  let src = 'file'; let prepared = [];
+  let src = start; let prepared = [];
   const box = m.body;
-  on(box, 'click', '[data-src]', (e, t) => {
-    src = t.dataset.src;
-    $$('[data-src]', box).forEach((b) => b.classList.toggle('active', b === t));
-    $$('[data-pane]', box).forEach((p) => { p.hidden = p.dataset.pane !== src; });
+  const goText = () => (!isAdmin ? 'Gửi cô duyệt' : src === 'video' ? 'Đăng video' : 'Đăng ảnh');
+  const setSrc = (v) => {
+    src = v; $('#upErr', box).hidden = true; $('#upGo', box).textContent = goText();
+    $$('[data-src]', box).forEach((b) => b.classList.toggle('active', b.dataset.src === v));
+    $$('[data-pane]', box).forEach((p) => { p.hidden = p.dataset.pane !== v; });
+  };
+  setSrc(start);
+  on(box, 'click', '[data-src]', (e, t) => setSrc(t.dataset.src));
+  if (start === 'video') setTimeout(() => $('#upVideo', box)?.focus(), 60);
+  // Xem trước video ngay khi dán link, để biết link đã chia sẻ đúng chưa.
+  $('#upVideo', box).addEventListener('input', (e) => {
+    const pv = $('#vdPreview', box); const v = readVideoLink(e.target.value); $('#upErr', box).hidden = true;
+    if (v.error) { setHTML(pv, e.target.value.trim() ? html`<p class="note">${v.error}</p>` : ''); return; }
+    const info = videoOf(v);
+    setHTML(pv, html`<div class="vd-found"><div class="photo"><img src="${info.thumb}" alt=""><span class="ph-play" aria-hidden="true">${icons.play}</span></div><p data-vd="msg">✅ Đã nhận video ${info.site}.</p></div>`);
+    const warn = () => { const p = $('[data-vd="msg"]', pv); if (p) p.textContent = `⚠️ Đã nhận link ${info.site} nhưng chưa thấy hình xem trước. ${info.site === 'YouTube' ? 'Hãy kiểm tra video không ở chế độ “Riêng tư”.' : 'Hãy kiểm tra video đã chia sẻ “Bất kỳ ai có đường liên kết”, hoặc chờ vài phút để Drive xử lí xong.'} Vẫn đăng được, nhưng nên mở thử sau khi đăng.`; };
+    const im = $('img', pv); im.onerror = () => { im.hidden = true; warn(); };
+    im.onload = () => { if (info.site === 'YouTube' && im.naturalWidth <= 120) warn(); }; // YouTube trả hình xám 120px khi không có video
   });
   $('#upFiles', box).addEventListener('change', async (e) => {
     const files = [...e.target.files].slice(0, 10);
@@ -185,9 +216,14 @@ function uploadDialog(ctx, albums, albumId) {
     const status = isAdmin ? 'approved' : 'pending';
     const base = { albumId: aid, caption, status, uploadedBy: user.uid, uploaderName: user.displayName, createdAt: serverTimestamp(), hearts: {}, heartCount: 0 };
     const items = [];
-    if (src === 'drive') {
+    if (src === 'video') {
+      const v = readVideoLink($('#upVideo', box).value);
+      if (v.error) { err.textContent = v.error; err.hidden = false; return; }
+      items.push({ meta: { ...base, thumb: '', url: v.url, hasFull: false, w: v.w, h: v.h } });
+    } else if (src === 'drive') {
       const link = $('#upLink', box).value.trim();
       if (!/^https:\/\//.test(link)) { err.textContent = 'Em hãy dán đường link bắt đầu bằng https://'; err.hidden = false; return; }
+      if (videoOf({ url: link })) { $('#upVideo', box).value = link; setSrc('video'); $('#upVideo', box).dispatchEvent(new Event('input')); toast('Đây là link video, web đã chuyển sang mục Video. Bấm nút gửi thêm lần nữa nhé.', 'info'); return; }
       items.push({ meta: { ...base, thumb: '', url: link, hasFull: false, w: 0, h: 0 } });
     } else {
       if (!prepared.length) { err.textContent = 'Hãy chọn ít nhất một ảnh.'; err.hidden = false; return; }
@@ -202,18 +238,19 @@ function uploadDialog(ctx, albums, albumId) {
         b.set(pRef, it.meta);
         if (it.full) b.set(doc(db, 'photoData', pRef.id), { data: it.full, uploadedBy: user.uid });
         await b.commit();
-        if (!firstId) { firstId = pRef.id; firstThumb = it.meta.thumb || driveImage(it.meta.url, 400); }
+        if (!firstId) { firstId = pRef.id; firstThumb = thumbSrc(it.meta); }
       }
-      if (isAdmin) await bumpAlbum(aid, items.length, firstId, firstThumb);
-      toast(isAdmin ? `Đã đăng ${items.length} ảnh.` : `Đã gửi ${items.length} ảnh. Cô sẽ duyệt sớm nhé!`);
+      const vids = src === 'video' ? items.length : 0; const what = countText(items.length, vids);
+      if (isAdmin) await bumpAlbum(aid, items.length, firstId, firstThumb, vids);
+      toast(isAdmin ? `Đã đăng ${what}.` : `Đã gửi ${what}. Cô sẽ duyệt sớm nhé!`);
       m.close(); if (!isAdmin) window.dispatchEvent(new Event('app:badges')); ctx.rerender();
     } catch (e2) { showError(e2); btn.disabled = false; btn.textContent = 'Thử lại'; }
   };
 }
-async function bumpAlbum(albumId, n, photoId, thumb) {
+async function bumpAlbum(albumId, n, photoId, thumb, videos = 0) {
   const a = await getOne('albums', albumId);
   if (!a) return;
-  const patch = { count: increment(n) };
+  const patch = { count: increment(n), ...(videos ? { videos: increment(videos) } : {}) };
   if (!a.cover && thumb) { patch.cover = thumb; patch.coverId = photoId; }
   await updateDoc(ref('albums', albumId), patch);
 }
@@ -226,7 +263,7 @@ async function deletePhoto(p, fixAlbum = true) {
   await b.commit();
   if (fixAlbum && p.status === 'approved' && state.user.role === 'admin') {
     const a = await getOne('albums', p.albumId);
-    if (a) await updateDoc(ref('albums', a.id), { count: increment(-1), ...(a.coverId === p.id ? { cover: '', coverId: '' } : {}) });
+    if (a) await updateDoc(ref('albums', a.id), { count: increment(-1), ...(videoOf(p) ? { videos: increment(-1) } : {}), ...(a.coverId === p.id ? { cover: '', coverId: '' } : {}) });
   }
 }
 
@@ -241,11 +278,18 @@ function lightbox(ctx, photos, start, { album, autoplay = false, onChange, onDel
   document.body.append(lb);
   const prevFocus = document.activeElement;
   const close = () => { clearInterval(timer); unsub?.(); lb.remove(); document.removeEventListener('keydown', key); window.removeEventListener('hashchange', close); prevFocus?.focus?.(); };
-  const key = (e) => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); };
+  const key = (e) => {
+    if (document.querySelector('.modal-back') || (e.key !== 'Escape' && e.target.matches?.('input'))) return; // đang hỏi xác nhận hoặc đang gõ bình luận
+    if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1);
+  };
   document.addEventListener('keydown', key);
   window.addEventListener('hashchange', close);
   const go = (d) => { i = (i + d + photos.length) % photos.length; draw(); };
+  const pics = () => photos.filter((p) => !videoOf(p)).length;
+  // Trình chiếu chỉ chạy qua ảnh, bỏ qua video.
+  const nextPic = () => { for (let k = 1; k <= photos.length; k++) { const j = (i + k) % photos.length; if (!videoOf(photos[j])) { i = j; break; } } draw(); };
   async function fullSrc(p) {
+    if (videoOf(p)) return thumbSrc(p);
     if (!p.hasFull) return p.url ? driveImage(p.url, 1600) : p.thumb;
     if (fullCache.has(p.id)) return fullCache.get(p.id);
     try { const s = await getDoc(doc(db, 'photoData', p.id)); const v = s.exists() ? s.data().data : p.thumb; fullCache.set(p.id, v); return v; } catch { return p.thumb; }
@@ -253,15 +297,17 @@ function lightbox(ctx, photos, start, { album, autoplay = false, onChange, onDel
   function draw() {
     const p = photos[i];
     const liked = !!p.hearts?.[user.uid];
-    const ok = p.status === 'approved';
+    const ok = p.status === 'approved'; const vid = videoOf(p); const what = vid ? 'video' : 'ảnh';
+    if (vid) pauseMusic();
     setHTML(lb, html`<div class="lb-top"><div class="small">${album ? `${album.emoji || '📷'} ${album.title} · ` : ''}${i + 1}/${photos.length}</div>
-      <div class="row">${photos.length > 1 ? html`<button class="icon-btn" data-lb="play" aria-label="${timer ? 'Dừng trình chiếu' : 'Trình chiếu'}">${timer ? icons.pause : icons.play}</button>` : ''}
-      ${isAdmin || (p.uploadedBy === user.uid && !ok) ? html`<button class="icon-btn" data-lb="del" aria-label="Xóa ảnh">${icons.trash}</button>` : ''}
+      <div class="row">${pics() > 1 || timer ? html`<button class="icon-btn" data-lb="play" aria-label="${timer ? 'Dừng trình chiếu' : 'Trình chiếu'}">${timer ? icons.pause : icons.play}</button>` : ''}
+      ${isAdmin || (p.uploadedBy === user.uid && !ok) ? html`<button class="icon-btn" data-lb="del" aria-label="Xóa ${what}">${icons.trash}</button>` : ''}
       <button class="icon-btn" data-lb="close" aria-label="Đóng">${icons.close}</button></div></div>
-      <div class="lb-stage"><img id="lbImg" src="${thumbSrc(p)}" alt="${p.caption || 'Ảnh lớp'}">
-        ${photos.length > 1 ? html`<button class="icon-btn lb-nav lb-prev" data-lb="prev" aria-label="Ảnh trước">${icons.left}</button><button class="icon-btn lb-nav lb-next" data-lb="next" aria-label="Ảnh sau">${icons.right}</button>` : ''}</div>
+      <div class="lb-stage ${vid ? 'has-video' : ''}">${vid ? html`<div class="lb-video ${vid.tall ? 'tall' : ''}"><iframe src="${vid.embed}" title="${p.caption || 'Video của lớp'}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
+        : html`<img id="lbImg" src="${thumbSrc(p)}" alt="${p.caption || 'Ảnh lớp'}">`}
+        ${photos.length > 1 ? html`<button class="icon-btn lb-nav lb-prev" data-lb="prev" aria-label="Mục trước">${icons.left}</button><button class="icon-btn lb-nav lb-next" data-lb="next" aria-label="Mục sau">${icons.right}</button>` : ''}</div>
       <div class="lb-bottom ${timer ? 'hide-when-play' : ''}">
-        <div class="row-between"><div><b>${p.caption || ''}</b><div class="small" style="opacity:.8">📷 ${p.uploaderName || ''} · ${timeAgo(p.createdAt)}</div></div>
+        <div class="row-between"><div><b>${p.caption || ''}</b><div class="small" style="opacity:.8">${vid ? '🎬' : '📷'} ${p.uploaderName || ''} · ${timeAgo(p.createdAt)}${vid ? html` · <a href="${vid.open}" target="_blank" rel="noopener">Không xem được? Mở ở ${vid.site} ↗</a>` : ''}</div></div>
           ${ok ? html`<button class="btn heart-btn ${liked ? 'on' : ''}" data-lb="heart" aria-pressed="${String(liked)}">${liked ? icons.heartFill : icons.heart} ${p.heartCount || 0}</button>` : html`<span class="chip chip-orange">⏳ Chờ duyệt</span>`}</div>
         ${ok && !timer ? html`<div id="lbComments" class="stack" style="gap:2px;margin-top:8px"></div>
           <form class="chat-box" id="lbForm" style="margin-top:6px"><input id="lbText" maxlength="300" placeholder="Viết bình luận ngắn…" aria-label="Bình luận"><button class="btn" type="submit">${icons.send}</button></form>` : ''}
@@ -275,7 +321,7 @@ function lightbox(ctx, photos, start, { album, autoplay = false, onChange, onDel
       }, () => {});
     }
     // tải trước ảnh kế tiếp
-    if (photos.length > 1) fullSrc(photos[(i + 1) % photos.length]);
+    if (photos.length > 1 && !videoOf(photos[(i + 1) % photos.length])) fullSrc(photos[(i + 1) % photos.length]);
   }
   lb.addEventListener('click', async (e) => {
     const t = e.target.closest('[data-lb],[data-delc]'); if (!t) return;
@@ -283,17 +329,21 @@ function lightbox(ctx, photos, start, { album, autoplay = false, onChange, onDel
     if (a === 'close') close();
     else if (a === 'next') go(1);
     else if (a === 'prev') go(-1);
-    else if (a === 'play') { if (timer) { clearInterval(timer); timer = null; } else { timer = setInterval(() => go(1), 4000); } draw(); }
+    else if (a === 'play') { if (timer) { clearInterval(timer); timer = null; draw(); } else { timer = setInterval(nextPic, 4000); if (videoOf(p)) nextPic(); else draw(); } }
     else if (a === 'heart') {
       const liked = !!p.hearts?.[user.uid]; const at = originOf(t);
       try {
         await updateDoc(ref('photos', p.id), { [`hearts.${user.uid}`]: liked ? deleteField() : true, heartCount: increment(liked ? -1 : 1) });
         const hearts = { ...(p.hearts || {}) }; if (liked) delete hearts[user.uid]; else hearts[user.uid] = true;
-        photos[i] = { ...p, hearts, heartCount: (p.heartCount || 0) + (liked ? -1 : 1) }; onChange?.(photos[i]); draw(); if (!liked) burst(at, ['❤️', '💖', '💛']);
+        photos[i] = { ...p, hearts, heartCount: (p.heartCount || 0) + (liked ? -1 : 1) }; onChange?.(photos[i]);
+        // chỉ vẽ lại nút tim, để video đang xem không bị chạy lại từ đầu
+        t.classList.toggle('on', !liked); t.setAttribute('aria-pressed', String(!liked)); setHTML(t, html`${liked ? icons.heart : icons.heartFill} ${photos[i].heartCount}`);
+        if (!liked) burst(at, ['❤️', '💖', '💛']);
       } catch (err) { showError(err); }
     } else if (a === 'del') {
-      if (!(await confirmDelete('ảnh này'))) return;
-      try { await deletePhoto(p); onDelete?.(p.id); photos.splice(i, 1); toast('Đã xóa ảnh.'); if (!photos.length) close(); else { i = i % photos.length; draw(); } } catch (err) { showError(err); }
+      const what = videoOf(p) ? 'video' : 'ảnh';
+      if (!(await confirmDelete(`${what} này`))) return;
+      try { await deletePhoto(p); photos = photos.filter((x) => x.id !== p.id); onDelete?.(p.id); toast(`Đã xóa ${what}.`); if (!photos.length) close(); else { i = i % photos.length; draw(); } } catch (err) { showError(err); }
     } else if (t.dataset.delc) {
       try { await deleteDoc(doc(db, 'photos', p.id, 'comments', t.dataset.delc)); } catch (err) { showError(err); }
     }
@@ -307,36 +357,39 @@ function lightbox(ctx, photos, start, { album, autoplay = false, onChange, onDel
   let x0 = null;
   lb.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
   lb.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); x0 = null; });
-  if (autoplay && photos.length > 1) timer = setInterval(() => go(1), 4000);
+  if (autoplay && pics() > 1) timer = setInterval(nextPic, 4000);
   draw();
   $('[data-lb="close"]', lb)?.focus();
 }
 
-// ---------- GVCN duyệt ảnh ----------
+// ---------- GVCN duyệt ảnh, video ----------
 async function viewPending(ctx) {
   const { el } = ctx;
   const [pending, albums] = await Promise.all([list('photos', where('status', '==', 'pending')), list('albums')]);
   const albumName = (id) => albums.find((a) => a.id === id)?.title || '(album đã xóa)';
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><a class="small" href="#/anh">← Góc ảnh</a><h2>⏳ Ảnh chờ duyệt (${pending.length})</h2><p>Ảnh học sinh gửi – chỉ hiện cho cả lớp sau khi cô duyệt.</p></div>
+    <div class="page-head"><div><a class="small" href="#/anh">← Góc ảnh</a><h2>⏳ Ảnh, video chờ duyệt (${pending.length})</h2><p>Bấm vào ảnh hoặc video để xem kĩ trước khi duyệt. Cả lớp chỉ thấy sau khi cô duyệt.</p></div>
       ${pending.length ? html`<button class="btn btn-primary" data-act="all">✅ Duyệt tất cả</button>` : ''}</div>
-    ${pending.length ? html`<div class="grid">${pending.map((p) => html`<div class="card" data-pid="${p.id}"><div class="photo" style="cursor:default">${thumbSrc(p) ? html`<img src="${thumbSrc(p)}" alt="">` : ''}</div>
-      <p style="margin:8px 0 2px"><b>${p.caption || '(không chú thích)'}</b></p><p class="small muted" style="margin:0">📷 ${p.uploaderName} · ${albumName(p.albumId)} · ${timeAgo(p.createdAt)}</p>
+    ${pending.length ? html`<div class="album-grid">${pending.map((p) => html`<div class="card" data-pid="${p.id}"><button class="photo" style="width:100%" data-view="${p.id}" aria-label="${videoOf(p) ? 'Xem video' : 'Xem ảnh'}${p.caption ? ': ' + p.caption : ''}">${tileInner(p)}</button>
+      <p style="margin:8px 0 2px"><b>${p.caption || '(không chú thích)'}</b></p><p class="small muted" style="margin:0">${videoOf(p) ? '🎬 Video' : '📷 Ảnh'} · ${p.uploaderName} · ${albumName(p.albumId)} · ${timeAgo(p.createdAt)}</p>
       <div class="row" style="margin-top:8px"><button class="btn btn-sm btn-primary" data-ok="${p.id}">✅ Duyệt</button><button class="btn btn-sm btn-danger-ghost" data-no="${p.id}">✕ Không đăng</button></div></div>`)}</div>`
-      : html`<div class="card">${emptyState('✅', 'Không có ảnh nào chờ duyệt.')}</div>`}
+      : html`<div class="card">${emptyState('✅', 'Không có ảnh, video nào chờ duyệt.')}</div>`}
   </div>`);
   const approve = async (ids) => {
     for (const id of ids) {
       const p = pending.find((x) => x.id === id);
       await updateDoc(ref('photos', id), { status: 'approved' });
-      await bumpAlbum(p.albumId, 1, p.id, p.thumb || (p.url ? driveImage(p.url, 400) : ''));
+      await bumpAlbum(p.albumId, 1, p.id, thumbSrc(p), videoOf(p) ? 1 : 0);
     }
   };
-  on(el, 'click', '[data-ok]', async (e, t) => { t.disabled = true; try { await approve([t.dataset.ok]); toast('Đã duyệt ảnh.'); window.dispatchEvent(new Event('app:badges')); ctx.rerender(); } catch (err) { showError(err); t.disabled = false; } });
-  on(el, 'click', '[data-act="all"]', async (e, t) => { t.disabled = true; try { await approve(pending.map((p) => p.id)); toast(`Đã duyệt ${pending.length} ảnh.`); window.dispatchEvent(new Event('app:badges')); ctx.rerender(); } catch (err) { showError(err); t.disabled = false; } });
+  hideBroken(el);
+  on(el, 'click', '[data-view]', (e, t) => lightbox(ctx, [pending.find((x) => x.id === t.dataset.view)], 0, { onDelete: () => { window.dispatchEvent(new Event('app:badges')); ctx.rerender(); } }));
+  on(el, 'click', '[data-ok]', async (e, t) => { t.disabled = true; try { await approve([t.dataset.ok]); toast('Đã duyệt.'); window.dispatchEvent(new Event('app:badges')); ctx.rerender(); } catch (err) { showError(err); t.disabled = false; } });
+  on(el, 'click', '[data-act="all"]', async (e, t) => { t.disabled = true; try { await approve(pending.map((p) => p.id)); toast(`Đã duyệt ${countText(pending.length, pending.filter(videoOf).length)}.`); window.dispatchEvent(new Event('app:badges')); ctx.rerender(); } catch (err) { showError(err); t.disabled = false; } });
   on(el, 'click', '[data-no]', async (e, t) => {
-    if (!(await confirmDelete('ảnh này (không đăng)'))) return;
-    try { await deletePhoto(pending.find((x) => x.id === t.dataset.no), false); toast('Đã gỡ ảnh.'); window.dispatchEvent(new Event('app:badges')); ctx.rerender(); } catch (err) { showError(err); }
+    const p = pending.find((x) => x.id === t.dataset.no); const what = videoOf(p) ? 'video' : 'ảnh';
+    if (!(await confirmDelete(`${what} này (không đăng)`))) return;
+    try { await deletePhoto(p, false); toast(`Đã gỡ ${what}.`); window.dispatchEvent(new Event('app:badges')); ctx.rerender(); } catch (err) { showError(err); }
   });
 }
 export { esc, raw, sleep, query };

@@ -5,7 +5,7 @@ Web quản lí lớp chủ nhiệm THCS dành cho **giáo viên chủ nhiệm (G
 - Chạy hoàn toàn trên trình duyệt: HTML/CSS/JavaScript thuần (ES modules), không cần cài đặt hay build.
 - Đăng tải miễn phí bằng **GitHub Pages**.
 - Dữ liệu lưu trên **Firebase** gói **Spark (miễn phí)**: chỉ dùng *Authentication* và *Cloud Firestore*. Không dùng Cloud Storage, Cloud Functions hay dịch vụ nào cần gói trả phí (Blaze).
-- Ảnh lớp được nén ngay trên máy (cạnh dài ≤ 1280px, JPEG ~0,7, < 300KB) rồi lưu vào Firestore, mỗi ảnh một tài liệu. Cô cũng có thể dán link ảnh Google Drive thay cho tải ảnh lên.
+- Ảnh lớp được nén ngay trên máy (cạnh dài ≤ 1280px, JPEG ~0,7, < 300KB) rồi lưu vào Firestore, mỗi ảnh một tài liệu. Cô cũng có thể dán link ảnh Google Drive thay cho tải ảnh lên. Video chỉ lưu **đường link** (YouTube, Google Drive) vì gói miễn phí không chứa được tệp video.
 
 ---
 
@@ -38,7 +38,7 @@ Web quản lí lớp chủ nhiệm THCS dành cho **giáo viên chủ nhiệm (G
 | **Khi em cần** | Thư tâm sự theo chủ đề và mức độ. Gửi **có tên** (trò chuyện hai chiều) hoặc **ẩn danh** (nhận mã thư bí mật để quay lại xem cô trả lời). **Chỉ GVCN và người gửi đọc được**, cán sự lớp cũng không. Thư khẩn cấp hoặc có từ ngữ đáng lo được gắn **cờ đỏ** cho GVCN và hiện khung **"Em không một mình"** (111 – Tổng đài quốc gia bảo vệ trẻ em, miễn phí 24/7; 115 – cấp cứu; tìm người lớn tin cậy). |
 | **Tư vấn tâm lí** | Nhiệt kế cảm xúc hằng ngày, biểu đồ cảm xúc cả lớp, cảnh báo khi một em buồn/lo lắng nhiều ngày liền; bài viết tự chăm sóc (áp lực thi cử, giấc ngủ, cơn giận, bắt nạt & bắt nạt qua mạng, an toàn trên mạng) – GVCN sửa được; bài thở 4-4-4-4; đặt lịch gặp tư vấn; danh bạ hỗ trợ. *Web không thay thế chuyên gia tâm lí.* |
 | **Hướng nghiệp** | Trắc nghiệm Holland RIASEC (36 câu) → 3 nhóm nổi bật, biểu đồ radar, gợi ý nghề. Các con đường sau lớp 9 (THPT, GDTX, trung cấp/học nghề) – GVCN sửa được. Link tuyển sinh **chính thức của Sở GD&ĐT** do GVCN dán (web không ghi cứng ngày, chỉ tiêu). Đếm ngược thi vào 10 theo ngày GVCN đặt. Kế hoạch học tập cá nhân. "Ước mơ của em" + bảng tổng hợp cho GVCN. |
-| **Góc ảnh lớp** | Album; GVCN đăng thẳng, học sinh gửi ảnh chờ duyệt; xem lưới, phóng to, thả tim, bình luận ngắn, trình chiếu. Chỉ thành viên lớp xem được. |
+| **Góc ảnh & video** | Album; GVCN đăng thẳng, học sinh gửi chờ duyệt; xem lưới, phóng to, thả tim, bình luận ngắn, trình chiếu ảnh. **Video** dán bằng link YouTube hoặc Google Drive, xem ngay trong web. Chỉ thành viên lớp vào xem được. |
 | **Thống kê & minh chứng SKKN** | Biểu đồ theo tháng: điểm thi đua TB, số thư "Khi em cần" + thời gian phản hồi TB, tỉ lệ học sinh đọc thông báo, chỉ số cảm xúc lớp, tỉ lệ hoàn thành trắc nghiệm hướng nghiệp. So sánh **trước – sau** theo khoảng ngày chọn. Xuất CSV, in báo cáo. Trang **Giới thiệu sáng kiến** (tên, mục tiêu, biện pháp – GVCN tự nhập). |
 | **Dữ liệu** | Nhập/xuất CSV (UTF-8 có BOM, mở được bằng Excel) cho danh sách học sinh, điểm thi đua. **Tạo dữ liệu mẫu** (40 học sinh ảo, 4 tổ, 8 tuần thi đua…) và **Xóa dữ liệu mẫu**. Sao lưu / khôi phục toàn bộ bằng tệp JSON. |
 | **Góc âm nhạc** | Nút 🎵 trên đầu trang: 4 bài piano thư giãn, 3 bài truyền động lực, kèm lời nhắn ngắn. Chỉ phát khi bấm. Nhạc cổ điển dùng tự do, nguồn ghi ở `nhac/NGUON.md`. |
@@ -206,6 +206,7 @@ Kiểm tra dữ liệu khi ghi: các trường được phép, kiểu dữ liệ
 - **Cấp lại mật khẩu** (biểu tượng 🔑 trên từng dòng): web tạo một tài khoản **mới** (vẫn mã cũ, mật khẩu mới) và vô hiệu hóa tài khoản cũ. Thư, lượt đặt lịch, ảnh của em được chuyển sang tài khoản mới. In phiếu mới để phát lại.
 - **Tệp sao lưu JSON** chứa thông tin riêng của học sinh và **mật khẩu trên phiếu đăng nhập**: cất ở nơi an toàn, không gửi lên nhóm chung.
 - **Đổi Gmail quản trị**: sửa ở **cả hai chỗ**, `ADMIN_EMAIL` trong `js/config.js` và hàm `isAdmin()` trong `firestore.rules` (rồi **Publish** lại Rules).
+- **Video**: web chỉ giữ đường link và chỉ thành viên lớp thấy link đó, nhưng **ai có link đều mở được video**, kể cả người ngoài lớp. Chỉ đăng khi các em trong video (và gia đình) đồng ý; muốn gỡ hẳn thì xóa cả tệp gốc trên Drive/YouTube.
 - Ngày sinh chỉ hiện **ngày/tháng** ở mục sinh nhật; năm sinh chỉ GVCN và em đó thấy.
 
 ---
@@ -240,7 +241,7 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 
 **Mỗi tuần:** xem **Xếp hạng** tuần; **🌟 Vinh danh → Trình chiếu vinh danh** trong giờ sinh hoạt lớp (bật **chế độ trình chiếu** 🖥 trước khi chiếu); đăng **Bảng tin**.
 
-**Khi cần:** duyệt ảnh ở **📸 Góc ảnh → Chờ duyệt**; mở khung giờ gặp ở **🌈 Tư vấn tâm lí → Đặt lịch**; sửa **Hướng nghiệp → Tuyển sinh**: dán link thông báo chính thức của Sở GD&ĐT.
+**Khi cần:** duyệt ảnh, video ở **📸 Góc ảnh & video → Chờ duyệt** (bấm vào để xem kĩ trước khi duyệt); thêm video: mở album → **🎬 Thêm video** → dán link; mở khung giờ gặp ở **🌈 Tư vấn tâm lí → Đặt lịch**; sửa **Hướng nghiệp → Tuyển sinh**: dán link thông báo chính thức của Sở GD&ĐT.
 
 **Minh chứng SKKN:** **📊 Thống kê & minh chứng** → chọn khoảng **trước** và **sau** khi áp dụng biện pháp → **So sánh** → **Xuất CSV** hoặc **In báo cáo**. **🎓 Giới thiệu sáng kiến**: nhập tên, mục tiêu, biện pháp.
 
@@ -254,7 +255,7 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 4. **🎵 Góc âm nhạc** (nút nốt nhạc trên đầu trang): chọn **Thư giãn** hoặc **Truyền động lực**. Trong giờ học nhớ tắt nhạc.
 5. **💌 Khi em cần**: viết thư cho cô khi em có chuyện muốn chia sẻ. Gửi **có tên** để trò chuyện với cô, hoặc **ẩn danh**: hãy **chép lại mã thư bí mật** để quay lại đọc lời cô. Chỉ cô và em đọc được thư.
 6. **Nếu em đang gặp nguy hiểm hoặc có ý định làm hại bản thân: gọi ngay 111 (miễn phí, 24/7) hoặc 115, và nói với một người lớn em tin tưởng.**
-7. Các mục khác: **Hướng nghiệp** (làm trắc nghiệm Holland, lập kế hoạch, ghi ước mơ), **Góc ảnh** (gửi ảnh – cô duyệt rồi mới hiện), **Gương tốt**, **Góp ý**, **Bình chọn** (ẩn danh), **Tư vấn tâm lí** (bài thở 4-4-4-4, bài viết, đặt lịch gặp).
+7. Các mục khác: **Hướng nghiệp** (làm trắc nghiệm Holland, lập kế hoạch, ghi ước mơ), **Góc ảnh & video** (gửi ảnh từ máy, gửi video bằng link – cô duyệt rồi mới hiện), **Gương tốt**, **Góp ý**, **Bình chọn** (ẩn danh), **Tư vấn tâm lí** (bài thở 4-4-4-4, bài viết, đặt lịch gặp).
 8. Quên mật khẩu: báo cô để cô cấp phiếu mới. **Không cho bạn mượn tài khoản.**
 
 ---
@@ -272,6 +273,7 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 | Cán sự ghi điểm báo *"Web chưa cho phép em ghi điểm này"* | Cô chưa dán bản `firestore.rules` mới nhất vào Firebase rồi **Publish** (Bước 4). |
 | Cấp tài khoản báo quá nhiều yêu cầu | Giới hạn ~100 tài khoản/giờ: chờ 1 giờ rồi bấm lại. |
 | Ảnh tải lên lâu | Ảnh được nén trên máy trước khi gửi; điện thoại cũ có thể mất vài giây mỗi ảnh. Có thể dùng link Google Drive (ảnh chia sẻ "Bất kì ai có đường liên kết"). |
+| Video không xem được trong web | Google Drive: đổi quyền chia sẻ thành **“Bất kỳ ai có đường liên kết”**; video mới tải lên cần chờ vài phút để Drive xử lí. YouTube: để **“Không công khai”**, không để “Riêng tư”, và không tắt mục cho phép nhúng. Vẫn không được thì bấm “Mở ở YouTube/Google Drive” dưới video. |
 | Tệp CSV mở bằng Excel bị lỗi font | Web xuất UTF-8 có BOM nên Excel mở đúng. Khi nhập, lưu tệp dạng **CSV UTF-8 (Comma delimited)**. |
 
 ---

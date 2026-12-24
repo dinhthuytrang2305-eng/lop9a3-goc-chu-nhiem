@@ -162,7 +162,7 @@ async function renderStudent(ctx) {
       <div class="card warm"><h3>💛 Góc của em</h3><div class="quick-links">
         <a class="quick" href="#/khi-em-can"><span>💌</span>Khi em cần</a><a class="quick" href="#/tam-li?tab=hit-tho"><span>🫧</span>Hít thở 4-4-4-4</a>
         <a class="quick" href="#/huong-nghiep"><span>🧭</span>Hướng nghiệp</a><a class="quick" href="#/guong-tot"><span>🌟</span>Gương tốt</a>
-        <a class="quick" href="#/gop-y"><span>💡</span>Góp ý</a><a class="quick" href="#/anh"><span>🖼️</span>Ảnh lớp</a></div></div>
+        <a class="quick" href="#/gop-y"><span>💡</span>Góp ý</a><a class="quick" href="#/anh"><span>🖼️</span>Ảnh & video</a></div></div>
     </div></div>`);
   bindMoodPicker($('#moodBox', el), user);
   // Ăn mừng một lần mỗi ngày sinh nhật / mỗi tuần dẫn đầu; hôm nào em đang buồn thì thôi.

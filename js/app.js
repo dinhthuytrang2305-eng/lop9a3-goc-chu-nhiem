@@ -40,7 +40,7 @@ export const NAV = [
     { path: '/huong-nghiep', label: 'Hướng nghiệp', emoji: '🧭', roles: ALL, mod: 'career' }
   ] },
   { section: 'Kỉ niệm', sec: 'kiniem', items: [
-    { path: '/anh', label: 'Góc ảnh lớp', emoji: '📸', roles: ALL, mod: 'gallery' }
+    { path: '/anh', label: 'Góc ảnh & video', emoji: '📸', roles: ALL, mod: 'gallery' }
   ] },
   { section: 'Quản trị', sec: 'quantri', items: [
     { path: '/thong-ke', label: 'Thống kê & minh chứng', emoji: '📊', roles: ['admin'], mod: 'stats' },
