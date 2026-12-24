@@ -50,7 +50,7 @@ export async function render(ctx) {
       <h3 style="margin:18px 0 8px">🛠️ Các biện pháp</h3>
       <div class="grid">${data.measures.map((m, i) => html`<div class="card"><h3><span class="chip chip-blue">Biện pháp ${i + 1}</span> ${m.title}</h3><p>${m.desc}</p></div>`)}</div>
       <h3 style="margin:18px 0 8px">📈 Kết quả (số liệu tự động từ web)</h3>
-      <div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>Chỉ số</th><th class="num">Trước (${fmtDate(A1)}–${fmtDate(A2)})</th><th class="num">Sau (${fmtDate(B1)}–${fmtDate(B2)})</th></tr></thead><tbody>
+      <div class="card"><div class="table-wrap"><table class="table metrics"><thead><tr><th>Chỉ số</th><th class="num">Trước (${fmtDate(A1)}–${fmtDate(A2)})</th><th class="num">Sau (${fmtDate(B1)}–${fmtDate(B2)})</th></tr></thead><tbody>
         ${METRICS.map(([k, n, u]) => html`<tr><td>${n}</td><td class="num">${fmtV(before[k], u)}</td><td class="num"><b>${fmtV(after[k], u)}</b></td></tr>`)}</tbody></table></div>
         ${data.results ? html`<p style="white-space:pre-wrap;margin-top:10px">${data.results}</p>` : ''}
         <p class="small muted no-print">Xem biểu đồ chi tiết và xuất CSV ở trang <a href="#/thong-ke">Thống kê & minh chứng</a>.</p></div>

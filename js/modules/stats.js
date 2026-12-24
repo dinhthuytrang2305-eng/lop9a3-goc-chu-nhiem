@@ -101,7 +101,7 @@ export async function render(ctx) {
         <div class="field"><label for="a1">Trước: từ ngày</label><input type="date" id="a1" value="${A1}"></div><div class="field"><label for="a2">đến ngày</label><input type="date" id="a2" value="${A2}"></div>
         <div class="field"><label for="b1">Sau: từ ngày</label><input type="date" id="b1" value="${B1}"></div><div class="field"><label for="b2">đến ngày</label><input type="date" id="b2" value="${B2}"></div>
         <button class="btn btn-primary" type="submit">So sánh</button></form>
-      <div class="table-wrap" style="margin-top:10px"><table class="table"><thead><tr><th>Chỉ số</th><th class="num">Trước<br><small>${fmtDate(A1)}–${fmtDate(A2)}</small></th><th class="num">Sau<br><small>${fmtDate(B1)}–${fmtDate(B2)}</small></th><th class="num">Thay đổi</th></tr></thead><tbody>
+      <div class="table-wrap" style="margin-top:10px"><table class="table metrics"><thead><tr><th>Chỉ số</th><th class="num">Trước<br><small>${fmtDate(A1)}–${fmtDate(A2)}</small></th><th class="num">Sau<br><small>${fmtDate(B1)}–${fmtDate(B2)}</small></th><th class="num">Thay đổi</th></tr></thead><tbody>
         ${METRICS.map(([k, name, u]) => { const a = before[k]; const b = after[k]; const d = a != null && b != null ? r1(b - a) : null; const g = d == null || d === 0 ? null : better(k, d);
           return html`<tr><td>${name}</td><td class="num">${fmtV(a, u)}</td><td class="num"><b>${fmtV(b, u)}</b></td><td class="num ${g === true ? 'pts-plus' : g === false ? 'pts-minus' : ''}">${d == null ? '—' : `${d > 0 ? '▲ +' : d < 0 ? '▼ ' : ''}${fmtV(d, u)}`}</td></tr>`; })}
       </tbody></table></div>
