@@ -28,7 +28,7 @@ Web quản lí lớp chủ nhiệm THCS dành cho **giáo viên chủ nhiệm (G
 | Nhóm | Nội dung |
 |---|---|
 | **Trang chủ theo vai trò** | GVCN thấy việc cần làm hôm nay (thư mới, điểm chờ duyệt, góp ý, cảnh báo cảm xúc…). Học sinh thấy nhiệt kế cảm xúc, bảng tin, thi đua, trực nhật, đếm ngược thi vào 10. |
-| **Thi đua nề nếp** | Tiêu chí cộng/trừ; chấm nhanh; cán sự (lớp trưởng, tổ trưởng) nhập điểm ở trạng thái *chờ duyệt*; GVCN duyệt. Tự tính tổng; xếp hạng tuần/tháng/học kì; biểu đồ tiến bộ. Bảng xếp hạng **tổ** công khai; điểm trừ **từng em** chỉ em đó và GVCN xem được. |
+| **Thi đua nề nếp** | Tiêu chí cộng/trừ; chấm nhanh theo tiêu chí hoặc **gõ thẳng một con số tổng**; cán sự (lớp trưởng, tổ trưởng) nhập điểm ở trạng thái *chờ duyệt*; GVCN duyệt. Tự tính tổng; xếp hạng tuần/tháng/học kì; biểu đồ tiến bộ. Bảng xếp hạng **tổ** công khai; điểm trừ **từng em** chỉ em đó và GVCN xem được. |
 | **Vinh danh** | Tự gợi ý Tổ xuất sắc tuần, Ngôi sao tháng, Học sinh tiến bộ; trình chiếu toàn màn hình có pháo giấy. |
 | **Hồ sơ học sinh** | Thông tin chung, họ tên và SĐT phụ huynh (để cô liên hệ), ghi chú riêng của GVCN (chỉ GVCN xem). |
 | **Nhật ký chủ nhiệm** | Chỉ GVCN. |
@@ -178,7 +178,7 @@ Kí hiệu: **Đ** = đọc, **G** = ghi (tạo/sửa/xóa), **–** = không c�
 | Thông tin riêng: ngày sinh đủ, SĐT, địa chỉ, sở thích (`studentPrivate`) | Đ, G | Đ của **mình** |
 | Ghi chú riêng của GVCN (`adminNotes`), **nhật ký chủ nhiệm** (`journal`), số liệu tổng hợp (`adminData`), phiếu tài khoản (`accountSlips`) | Đ, G | – |
 | Bảng xếp hạng tổ & vinh danh (`boards`) | Đ, G | Đ |
-| Điểm thi đua từng em (`scores`) | Đ, G, duyệt | Đ điểm của **mình**. Cán sự: tạo điểm **chờ duyệt** (tổ trưởng cho tổ mình, lớp trưởng cho cả lớp), đúng số điểm của tiêu chí; xóa điểm mình nhập khi còn chờ. **Không sửa được điểm.** |
+| Điểm thi đua từng em (`scores`) | Đ, G, duyệt | Đ điểm của **mình**. Cán sự: tạo điểm **chờ duyệt** (tổ trưởng cho tổ mình, lớp trưởng cho cả lớp), đúng số điểm của tiêu chí, không gõ được số tùy ý; xóa điểm mình nhập khi còn chờ. **Không sửa được điểm.** |
 | Bảng tin (`announcements`) | Đ, G | Đ tin gửi cả lớp / học sinh; chỉ đánh dấu "đã đọc" cho mình |
 | Góp ý (`suggestions`) | Đ, trả lời | Tạo (≤ 2000 kí tự); Đ góp ý của **mình** |
 | Gương tốt việc tốt (`goodDeeds`) | Đ, G, duyệt | Đ tin đã duyệt; đề cử (chờ duyệt); thả tim |
@@ -235,7 +235,7 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 
 **Mỗi ngày (5 phút):**
 1. **Trang chủ**: xem nhanh thư mới (thư có 🚩 cờ đỏ cần xem **ngay**), cảnh báo cảm xúc, điểm chờ duyệt.
-2. **🏆 Thi đua → Chấm nhanh**: chọn em → chọn tiêu chí. **Duyệt điểm**: điểm tổ trưởng nhập xếp theo từng tổ, duyệt từng lượt, cả tổ hoặc tất cả; lượt tự chấm cho mình có nhãn cảnh báo.
+2. **🏆 Thi đua → Chấm nhanh**: chọn em → gõ số vào khung **⚡ Ghi nhanh tổng điểm** (VD `15`, muốn trừ thì gõ `-5`) rồi Enter, hoặc bấm từng tiêu chí. **Ghi, sang em tiếp ›** để nhập lần lượt cả lớp. **Duyệt điểm**: điểm tổ trưởng nhập xếp theo từng tổ, duyệt từng lượt, cả tổ hoặc tất cả; lượt tự chấm cho mình có nhãn cảnh báo.
 3. **💌 Khi em cần**: đọc và trả lời thư.
 
 **Mỗi tuần:** xem **Xếp hạng** tuần; **🌟 Vinh danh → Trình chiếu vinh danh** trong giờ sinh hoạt lớp (bật **chế độ trình chiếu** 🖥 trước khi chiếu); đăng **Bảng tin**.
