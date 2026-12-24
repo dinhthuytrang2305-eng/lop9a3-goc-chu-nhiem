@@ -1,4 +1,4 @@
-// 4.7 Tư vấn tâm lí: nhiệt kế cảm xúc, góc tự chăm sóc, bài thở 4-4-4-4, đặt lịch gặp, danh bạ hỗ trợ.
+// 4.7 Tư vấn tâm lí: cảm xúc và vườn cảm xúc, trạm sạc, tình huống, bài đọc, bài thở 4-4-4-4, đặt lịch gặp, danh bạ hỗ trợ.
 import { toggleMood, isPlaying, watchMusic } from './nhac.js';
 import { db, doc, collection, setDoc, addDoc, updateDoc, deleteDoc, writeBatch, where, serverTimestamp } from '../firebase.js';
 import {
@@ -9,6 +9,7 @@ import { state, list, getOne, ref, getStudents, getContent, saveContent, MOODS, 
 import { stackedBar, MOOD_COLORS } from './charts.js';
 import { burst, originOf } from './fx.js';
 import { DEFAULT_ARTICLES } from './articles-data.js';
+import { gardenCard, bindGarden, careStrip, viewStation, viewScenes } from './care-tools.js';
 
 const DISCLAIMER = html`<p class="note">ℹ️ Web chỉ hỗ trợ ban đầu, <b>không thay thế chuyên gia tâm lí</b>. Trường hợp nghiêm trọng cần được chuyển tới chuyên gia hoặc cơ sở y tế.</p>`;
 
@@ -63,13 +64,15 @@ export function moodAlerts(moods, students, days = state.settings?.moodAlertDays
 
 export async function render(ctx) {
   const { el, query } = ctx;
-  const tabs = [['cam-xuc', '🌡️ Cảm xúc'], ['tu-cham-soc', '🌿 Tự chăm sóc'], ['hit-tho', '🫁 Hít thở'], ['dat-lich', '📅 Đặt lịch gặp'], ['ho-tro', '☎️ Danh bạ hỗ trợ']];
+  const tabs = [['cam-xuc', '🌱 Cảm xúc'], ['tram-sac', '🔋 Trạm sạc'], ['neu-la-em', '🎭 Nếu là em…'], ['hit-tho', '🫁 Hít thở'], ['tu-cham-soc', '📖 Bài đọc'], ['dat-lich', '📅 Đặt lịch gặp'], ['ho-tro', '☎️ Danh bạ hỗ trợ']];
   const tab = tabs.some((t) => t[0] === query.get('tab')) ? query.get('tab') : tabs[0][0];
   setHTML(el, html`<div class="page">
     <div class="page-head"><div><h2>🌈 Tư vấn tâm lí</h2><p>Chăm sóc cảm xúc cũng quan trọng như chăm chỉ học bài.</p></div></div>
     ${tabBar(tabs.map(([id, label]) => ({ id, label, href: `#/tam-li?tab=${id}` })), tab)}
     <div id="tabBody"></div></div>`);
   const body = $('#tabBody', el);
+  if (tab === 'tram-sac') return viewStation(ctx, body);
+  if (tab === 'neu-la-em') return viewScenes(ctx, body);
   if (tab === 'tu-cham-soc') return viewArticles(ctx, body);
   if (tab === 'hit-tho') return viewBreath(ctx, body);
   if (tab === 'dat-lich') return ctx.isAdmin ? viewSlotsAdmin(ctx, body) : viewSlotsStudent(ctx, body);
@@ -83,9 +86,11 @@ async function viewMoodStudent(ctx, body) {
   const today = mine.find((m) => m.date === todayKey());
   setHTML(body, html`<div class="grid">
     <div class="card warm"><h3>🌡️ Nhiệt kế cảm xúc hôm nay</h3><p class="muted">Hôm nay em thấy thế nào? Chỉ em và cô chủ nhiệm xem được.</p>
-      <div id="mp">${moodPicker(today)}</div></div>
-    <div class="card"><h3>📆 14 ngày gần đây</h3>${mine.length ? html`<div class="list">${mine.slice(0, 14).map((m) => html`<div class="list-item"><span style="font-size:26px">${moodOf(m.mood).emoji}</span><div class="li-main"><div class="li-title">${moodOf(m.mood).label}</div><div class="li-sub">${weekdayName(m.date)}, ${fmtDate(m.date)}${m.note ? ' · ' + m.note : ''}</div></div></div>`)}</div>` : html`<p class="muted">Em chưa check-in lần nào.</p>`}</div>
+      <div id="mp">${moodPicker(today)}</div>${careStrip(today?.mood)}</div>
+    ${gardenCard(mine)}
+    <details class="card span-2"><summary><b>📆 Xem 14 lần gần đây</b></summary>${mine.length ? html`<div class="list" style="margin-top:10px">${mine.slice(0, 14).map((m) => html`<div class="list-item"><span style="font-size:26px">${moodOf(m.mood).emoji}</span><div class="li-main"><div class="li-title">${moodOf(m.mood).label}</div><div class="li-sub">${weekdayName(m.date)}, ${fmtDate(m.date)}${m.note ? ' · ' + m.note : ''}</div></div></div>`)}</div>` : html`<p class="muted">Em chưa check-in lần nào.</p>`}</details>
   </div>${DISCLAIMER}`);
+  bindGarden(body, mine);
   bindMoodPicker($('#mp', body), user, () => ctx.rerender());
 }
 

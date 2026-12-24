@@ -10,6 +10,9 @@ import { upcomingEvents, eventLine } from './calendar.js';
 import { fetchAnnouncements, isUnread } from './announcements.js';
 import { getTodayMood, moodPicker, bindMoodPicker, moodWeekChart, moodAlerts } from './wellbeing.js';
 import { countdownBox } from './career.js';
+import { careStrip } from './care-tools.js';
+import { CAREERS, DAYS } from './careers-data.js';
+import { SCENES, TOOLS } from './care-data.js';
 import { firstTime, celebrate } from './fx.js';
 import { SERIES } from './charts.js';
 
@@ -70,6 +73,19 @@ const annCard = (anns, user) => {
 export async function render(ctx) {
   if (ctx.role === 'admin') return renderAdmin(ctx);
   return renderStudent(ctx);
+}
+
+/** Mỗi ngày một gợi ý nhỏ, cả lớp cùng thấy một nội dung nên dễ trò chuyện với nhau. */
+function todayCard() {
+  const n = Math.round(parseKey(todayKey()).getTime() / 86400000); const at = (arr) => arr[Math.floor(n / 4) % arr.length];
+  const job = CAREERS[(Math.floor(n / 4) * 7) % CAREERS.length]; const sc = at(SCENES); const day = at(DAYS); const [tid, tool] = at(Object.entries(TOOLS));
+  const x = [
+    { e: job.emoji, k: 'Nghề của ngày', t: job.name, d: job.tryIt, h: `#/huong-nghiep?tab=the-nghe&nghe=${job.id}`, b: 'Xem thẻ nghề' },
+    { e: sc.emoji, k: 'Nếu là em…', t: sc.title, d: 'Em sẽ xử lí thế nào?', h: `#/tam-li?tab=neu-la-em&th=${sc.id}`, b: 'Thử chọn' },
+    { e: tool.emoji, k: `Sạc pin ${tool.time}`, t: tool.name, d: tool.desc, h: tool.href || `#/tam-li?tab=tram-sac&ct=${tid}`, b: 'Thử ngay' },
+    { e: '🎬', k: 'Sống thử một nghề', t: day.title, d: 'Ba cảnh, ba quyết định, khoảng 3 phút.', h: `#/huong-nghiep?tab=mot-ngay&nghe=${day.id}`, b: 'Bắt đầu' }
+  ][n % 4];
+  return html`<div class="card"><div class="card-head"><h3>✨ Khám phá hôm nay</h3></div><div class="next-step" style="margin-top:0"><span class="ns-emoji" aria-hidden="true">${x.e}</span><div class="grow"><small class="muted">${x.k}</small><h3>${x.t}</h3><p class="small muted" style="margin:2px 0 0">${x.d}</p></div></div><a class="btn btn-primary btn-block" href="${x.h}" style="margin-top:12px">${x.b} →</a></div>`;
 }
 
 // ---------- GVCN ----------
@@ -148,23 +164,24 @@ async function renderStudent(ctx) {
     <div class="hero hero-home">${heroDeco(myBday ? ['🎂', '🎉', '🎁'] : null)}<h2>${myBday ? `🎂 Chúc mừng sinh nhật, ${firstName(user.displayName)}!` : `👋 ${greeting()}, ${firstName(user.displayName)}!`}</h2><p>${todayText()} · ${me ? groupName(me.group) : ''}</p>
       ${leading ? html`<span class="hero-pill">🔥 ${groupName(me.group)} đang dẫn đầu tuần này!</span>` : ''}
       ${isOfficer ? html`<div style="margin-top:12px"><a class="btn btn-accent" href="#/thi-dua?tab=nhap">✍️ ${user.officer === 'to_truong' && me ? `Nhập điểm ${groupName(me.group)}` : 'Nhập điểm thi đua'}</a></div>` : ''}
-      <p style="margin-top:10px;font-weight:600">Hôm nay em thấy thế nào?</p><div id="moodBox">${moodPicker(mood)}</div></div>
+      <p style="margin-top:10px;font-weight:600">Hôm nay em thấy thế nào?</p><div id="moodBox">${moodPicker(mood)}</div></div><div id="moodCare">${careStrip(mood?.mood)}</div>
     <div class="grid colorful" style="margin-top:14px;align-items:start">
       ${annCard(anns, user)}
       ${rankCard(board, me?.group)}
       <div class="card pv-hide"><div class="card-head"><h3>⭐ Điểm của em tuần này</h3><a class="small" href="#/thi-dua?tab=cua-em">Chi tiết</a></div>
         <div class="stats"><div class="stat"><div class="stat-label">Cộng</div><div class="stat-value pts-plus">${fmtPoints(sum(weekScores.filter((e) => e.points > 0), (e) => e.points))}</div></div>
         <div class="stat"><div class="stat-label">Trừ</div><div class="stat-value pts-minus">${fmtPoints(sum(weekScores.filter((e) => e.points < 0), (e) => e.points))}</div></div></div></div>
+      ${todayCard()}
       ${dutyCard(duty, user.studentId)}
       <div class="card"><div class="card-head"><h3>⏳ Đếm ngược thi vào 10</h3><a class="small" href="#/huong-nghiep?tab=ke-hoach">Kế hoạch ôn tập</a></div>${countdownBox(s)}</div>
       ${eventsCard(evs)}
       ${bdayCard(birthdaysSoon(students))}
       <div class="card warm"><h3>💛 Góc của em</h3><div class="quick-links">
-        <a class="quick" href="#/khi-em-can"><span>💌</span>Khi em cần</a><a class="quick" href="#/tam-li?tab=hit-tho"><span>🫧</span>Hít thở 4-4-4-4</a>
+        <a class="quick" href="#/khi-em-can"><span>💌</span>Khi em cần</a><a class="quick" href="#/tam-li?tab=tram-sac"><span>🔋</span>Trạm sạc</a>
         <a class="quick" href="#/huong-nghiep"><span>🧭</span>Hướng nghiệp</a><a class="quick" href="#/guong-tot"><span>🌟</span>Gương tốt</a>
         <a class="quick" href="#/gop-y"><span>💡</span>Góp ý</a><a class="quick" href="#/anh"><span>🖼️</span>Ảnh & video</a></div></div>
     </div></div>`);
-  bindMoodPicker($('#moodBox', el), user);
+  bindMoodPicker($('#moodBox', el), user, (v) => setHTML($('#moodCare', el), careStrip(v)));
   // Ăn mừng một lần mỗi ngày sinh nhật / mỗi tuần dẫn đầu; hôm nào em đang buồn thì thôi.
   const reason = myBday ? `bday:${user.uid}:${todayKey()}` : leading ? `lead:${user.uid}:${wk}` : '';
   if (reason && ctx.alive() && !(mood?.mood <= 2) && firstTime(reason)) ctx.cleanup(celebrate());
