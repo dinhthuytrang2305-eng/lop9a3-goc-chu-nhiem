@@ -255,15 +255,43 @@ service cloud.firestore {
     match /career/{sid} {
       allow read: if isAdmin() || ownsStudent(sid);
       allow create, update: if isStudent() && sid == myStudentId()
-        && keysOnly(['uid', 'studentId', 'name', 'riasec', 'riasecTop', 'riasecAt', 'targetScore', 'dreamSchool', 'tasks', 'dreamJob', 'dreamReason', 'updatedAt'])
+        && keysOnly(['uid', 'studentId', 'name', 'riasec', 'riasecTop', 'riasecAt', 'targetScore', 'dreamSchool', 'tasks', 'dreamJob', 'dreamReason',
+          'saved', 'passed', 'done', 'interview', 'updatedAt'])
         && d().uid == request.auth.uid && d().studentId == sid && now(d().updatedAt)
         && str(d().get('name', ''), 100)
         && (d().get('riasec', {}) is map) && str(d().get('riasecTop', ''), 6)
         && (d().get('targetScore', 0) == null || d().get('targetScore', 0) is number)
         && str(d().get('dreamSchool', ''), 150) && str(d().get('dreamJob', ''), 100) && str(d().get('dreamReason', ''), 500)
-        && d().get('tasks', []) is list && d().get('tasks', []).size() <= 40;
+        && d().get('tasks', []) is list && d().get('tasks', []).size() <= 40
+        && shortList(d().get('saved', []), 60, 1500) && shortList(d().get('passed', []), 60, 1500) && shortList(d().get('done', []), 40, 1000)
+        && validInterview(d().get('interview', {}));
       allow create, update: if isAdmin() && d().get('isSample', false) == true;
       allow delete: if isAdmin();
+      function validInterview(v) {
+        return v is map && v.keys().hasOnly(['who', 'job', 'learned'])
+          && str(v.get('who', ''), 100) && str(v.get('job', ''), 100) && str(v.get('learned', ''), 800);
+      }
+    }
+    // Danh sách chuỗi ngắn: giới hạn số mục và tổng độ dài.
+    function shortList(v, maxItems, maxChars) { return v is list && v.size() <= maxItems && v.join('').size() <= maxChars; }
+
+    // ---------- Sổ tay riêng của học sinh (hũ điều vui, thẻ bình an, thư gửi tương lai) ----------
+    // CHỈ chính em đọc và ghi được trên web; GVCN không đọc được, chỉ xóa được khi xóa học sinh.
+    match /rieng/{sid} {
+      allow get: if ownsStudent(sid);
+      allow create, update: if ownsStudent(sid)
+        && keysOnly(['jar', 'safe', 'future', 'updatedAt']) && now(d().updatedAt)
+        && shortList(d().get('jar', []), 60, 7200)
+        && validSafe(d().get('safe', {})) && validFuture(d().get('future', {}));
+      allow delete: if ownsStudent(sid) || isAdmin();
+      function validSafe(v) {
+        return v is map && v.keys().hasOnly(['signs', 'calm', 'people', 'line'])
+          && str(v.get('signs', ''), 400) && str(v.get('calm', ''), 400) && str(v.get('people', ''), 400) && str(v.get('line', ''), 400);
+      }
+      function validFuture(v) {
+        return v is map && v.keys().hasOnly(['text', 'openOn']) && str(v.get('text', ''), 3000)
+          && (v.keys().size() == 0 || isDateKey(v.get('openOn', '')));
+      }
     }
 
     // ---------- Góc ảnh lớp (ảnh nén base64, không dùng Cloud Storage) ----------

@@ -267,6 +267,40 @@ test('Hướng nghiệp & ảnh', async () => {
   await assertFails(addDoc(collection(ctx.s1, 'photos/ph2/comments'), { uid: 's1', name: 'An', text: 'x', at: serverTimestamp() }));
 });
 
+test('Hộ chiếu nghề nghiệp: các mục mới có giới hạn', async () => {
+  const base = { uid: 's1', studentId: 'A', name: 'An', updatedAt: serverTimestamp() }; const put = (x) => setDoc(doc(ctx.s1, 'career/A'), { ...base, ...x });
+  await assertSucceeds(put({ saved: ['bac-si', 'oto'], passed: ['ke-toan'], done: ['ngay:oto', 'la-ban'], interview: { who: 'Bác Tư', job: 'Thợ mộc', learned: 'Kiên nhẫn' } }));
+  await assertFails(put({ saved: Array(61).fill('a') }));
+  await assertFails(put({ saved: ['x'.repeat(1600)] }));
+  await assertFails(put({ done: 'la-ban' }));
+  await assertFails(put({ interview: { job: 'x', email: 'a@b.c' } }));
+  await assertFails(put({ interview: { job: 'x'.repeat(101) } }));
+  await assertSucceeds(getDoc(doc(ctx.admin, 'career/A')));
+  await assertFails(getDoc(doc(ctx.s2, 'career/A')));
+});
+
+test('Sổ tay riêng: chỉ chính em đọc và ghi được', async () => {
+  const at = () => serverTimestamp(); const good = { jar: ['Được cô khen'], safe: { signs: 'cáu', people: 'mẹ' }, future: { text: 'Chào mình', openOn: '2027-05-31' }, updatedAt: at() };
+  await assertSucceeds(getDoc(doc(ctx.s1, 'rieng/A')));
+  await assertSucceeds(setDoc(doc(ctx.s1, 'rieng/A'), good));
+  await assertSucceeds(setDoc(doc(ctx.s1, 'rieng/A'), { jar: [], updatedAt: at() }));
+  await assertSucceeds(getDoc(doc(ctx.s1, 'rieng/A')));
+  // Cô, bạn khác, phụ huynh, tài khoản khóa, khách: không đọc được; không ai liệt kê được.
+  for (const who of ['admin', 's2', 'lead', 'p1', 'locked', 'anon']) if (ctx[who]) await assertFails(getDoc(doc(ctx[who], 'rieng/A')));
+  await assertFails(getDocs(collection(ctx.admin, 'rieng')));
+  await assertFails(getDocs(collection(ctx.s1, 'rieng')));
+  await assertFails(setDoc(doc(ctx.s2, 'rieng/A'), good));
+  await assertFails(setDoc(doc(ctx.admin, 'rieng/A'), good));
+  await assertFails(setDoc(doc(ctx.locked, 'rieng/D'), good));
+  await assertFails(setDoc(doc(ctx.s1, 'rieng/A'), { ...good, extra: 1 }));
+  await assertFails(setDoc(doc(ctx.s1, 'rieng/A'), { ...good, jar: Array(61).fill('a') }));
+  await assertFails(setDoc(doc(ctx.s1, 'rieng/A'), { ...good, safe: { signs: 'x'.repeat(401) } }));
+  await assertFails(setDoc(doc(ctx.s1, 'rieng/A'), { ...good, future: { text: 'x', openOn: 'mai' } }));
+  await assertFails(setDoc(doc(ctx.s1, 'rieng/A'), { ...good, future: { text: 'x'.repeat(3001), openOn: '2027-05-31' } }));
+  await assertFails(deleteDoc(doc(ctx.s2, 'rieng/A')));
+  await assertSucceeds(deleteDoc(doc(ctx.admin, 'rieng/A')));
+});
+
 test('Dữ liệu mẫu & gương tốt do GVCN tạo', async () => {
   // GVCN ghi trực tiếp gương tốt đã duyệt
   await assertSucceeds(addDoc(collection(ctx.admin, 'goodDeeds'), { nomineeId: 'A', nomineeName: 'An', content: 'Giúp bạn', status: 'approved', createdAt: serverTimestamp(), hearts: {}, heartCount: 0 }));
