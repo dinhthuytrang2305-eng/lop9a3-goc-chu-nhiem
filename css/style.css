@@ -526,6 +526,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 canvas.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 66; }
 
 /* ---------- Biểu đồ ---------- */
+.chart-box { width: 100%; min-width: 0; overflow: hidden; }
 .chart { width: 100%; height: auto; display: block; overflow: visible; }
 .chart text { fill: var(--text-2); font-family: var(--font); font-size: 11px; }
 .chart .c-label { fill: var(--text); font-weight: 600; }

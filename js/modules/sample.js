@@ -44,7 +44,7 @@ function makeStudents() {
   }
   const given = (n) => n.split(' ').pop();
   arr.sort((a, b) => given(a.name).localeCompare(given(b.name), 'vi') || a.name.localeCompare(b.name, 'vi'));
-  const y = Number((state.settings.yearStart || todayKey()).slice(0, 4)) - 14;
+  const y = Number((state.settings.yearStart || todayKey()).slice(0, 4)) - 15;
   return arr.map((s, i) => {
     const m = int(1, 12); const d = int(1, 28);
     return { id: SAMPLE_IDS[i], ...s, order: i + 1, group: (i % 4) + 1, position: '', bday: `${pad(m)}-${pad(d)}`, dob: `${y}-${pad(m)}-${pad(d)}` };

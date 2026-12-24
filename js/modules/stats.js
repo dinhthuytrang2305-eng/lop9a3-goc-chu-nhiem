@@ -52,6 +52,12 @@ export function metrics(D, a, b) {
   return { avgPoints, attendance, letters: ls.length, respHours, readRate, mood, career, moodCount: ms.length, sessions: ss.length, anns: pa.length };
 }
 
+/** Ngày sớm nhất có dữ liệu (để mặc định giai đoạn "trước"). */
+export function firstDataDate(D, fallback) {
+  const c = [...Object.keys(D.totals.weeks || {}), ...D.sessions.map((x) => x.date), ...D.moods.map((m) => m.date)].filter(Boolean).sort();
+  return c[0] && c[0] > fallback ? c[0] : fallback;
+}
+
 export const METRICS = [
   ['avgPoints', 'Điểm thi đua TB / học sinh / tuần', ''],
   ['attendance', 'Tỉ lệ chuyên cần', '%'],
@@ -77,7 +83,8 @@ export async function render(ctx) {
   const lbl = months.map((m) => `T${Number(m.slice(5))}`);
   // Trước – sau
   const t = todayKey();
-  const A1 = query.get('a1') || start; const A2 = query.get('a2') || addDays(start, 27);
+  const first = firstDataDate(D, start);
+  const A1 = query.get('a1') || first; const A2 = query.get('a2') || addDays(first, 27);
   const B1 = query.get('b1') || addDays(t, -27); const B2 = query.get('b2') || t;
   const before = metrics(D, A1, A2); const after = metrics(D, B1, B2);
   const better = (k, d) => (k === 'respHours' ? d < 0 : k === 'letters' ? null : d > 0);

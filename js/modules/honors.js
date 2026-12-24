@@ -73,9 +73,10 @@ export function stageShow(slides) {
   };
   const next = () => { i = (i + 1) % slides.length; show(); };
   const prev = () => { i = (i - 1 + slides.length) % slides.length; show(); };
-  const close = () => { clearInterval(timer); stopConfetti(); box.remove(); document.removeEventListener('keydown', key); if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); };
+  const close = () => { clearInterval(timer); stopConfetti(); box.remove(); document.removeEventListener('keydown', key); window.removeEventListener('hashchange', close); if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); };
   const key = (e) => { if (e.key === 'ArrowRight' || e.key === ' ') next(); else if (e.key === 'ArrowLeft') prev(); else if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', key);
+  window.addEventListener('hashchange', close);
   box.addEventListener('click', (e) => {
     const a = e.target.closest('[data-a]')?.dataset.a;
     if (a === 'next') next(); else if (a === 'prev') prev(); else if (a === 'close') close();

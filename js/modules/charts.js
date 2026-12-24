@@ -9,6 +9,39 @@ export const MOOD_COLORS = { 5: 'var(--mood-5)', 4: 'var(--mood-4)', 3: 'var(--m
 const fmt = (v, unit = '') => (v == null || Number.isNaN(v) ? '–' : `${Math.round(v * 10) / 10}${unit}`.replace('-', '−'));
 const W = () => (window.innerWidth < 600 ? 360 : 560);
 
+// ---------- Vẽ lại theo bề rộng thật của khung (chữ luôn đúng cỡ, không bị phóng/thu) ----------
+const pending = new Map(); let seq = 0;
+function responsive(opts, svgFn) {
+  const id = `c${++seq}`;
+  if (opts.width == null) pending.set(id, { opts, svgFn });
+  return raw(`<div class="chart-box" data-cid="${id}">${svgFn(opts)}</div>`);
+}
+function fit(box) {
+  const spec = box._spec;
+  if (!spec) return;
+  if (!box.isConnected) { ro?.unobserve(box); return; }
+  const w = Math.round(box.clientWidth);
+  if (!w || Math.abs(w - (box._w || 0)) < 6) return;
+  box._w = w;
+  box.innerHTML = spec.svgFn({ ...spec.opts, width: Math.max(260, w) });
+}
+const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver((entries) => entries.forEach((e) => fit(e.target))) : null;
+if (typeof MutationObserver !== 'undefined') {
+  new MutationObserver((muts) => {
+    for (const m of muts) for (const n of m.addedNodes) {
+      if (n.nodeType !== 1) continue;
+      const boxes = n.matches?.('.chart-box[data-cid]') ? [n] : n.querySelectorAll?.('.chart-box[data-cid]') || [];
+      for (const b of boxes) {
+        const spec = pending.get(b.dataset.cid);
+        if (!spec || b._spec) continue;
+        pending.delete(b.dataset.cid); b._spec = spec;
+        if (ro) ro.observe(b); else fit(b);
+      }
+    }
+    if (pending.size > 200) pending.clear();
+  }).observe(document.documentElement, { childList: true, subtree: true });
+}
+
 function niceScale(min, max, ticks = 4) {
   if (min === max) { max = min + 1; }
   const span = max - min;
@@ -42,7 +75,11 @@ export function dataTable(labels, series, unit = '', title = 'Xem bảng số li
 }
 
 /** Biểu đồ cột (1 hoặc nhiều chuỗi, cho phép giá trị âm). */
-export function barChart({ labels, series, height = 220, unit = '', showValues = true, ref = null, width = W(), table = true }) {
+export function barChart(opts) {
+  const { labels, series, unit = '', table = true } = opts;
+  return html`${responsive(opts, barSvg)}${legend(series)}${table ? dataTable(labels, series, unit) : ''}`;
+}
+function barSvg({ labels, series, height = 220, unit = '', showValues = true, ref = null, width = W() }) {
   const m = { l: 34, r: 8, t: 16, b: 34 };
   const vals = series.flatMap((s) => s.values.filter((v) => v != null));
   const sc = niceScale(Math.min(0, ...vals, ref?.value ?? 0), Math.max(0, ...vals, ref?.value ?? 0));
@@ -70,11 +107,15 @@ export function barChart({ labels, series, height = 220, unit = '', showValues =
   });
   out += `<line class="c-axis" x1="${m.l}" x2="${width - m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
   if (ref) out += `<line class="c-ref" x1="${m.l}" x2="${width - m.r}" y1="${y(ref.value)}" y2="${y(ref.value)}"/><text x="${width - m.r}" y="${y(ref.value) - 5}" text-anchor="end">${esc(`${ref.label}: ${fmt(ref.value, unit)}`)}</text>`;
-  return html`<svg class="chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Biểu đồ cột">${raw(out)}</svg>${legend(series)}${table ? dataTable(labels, series, unit) : ''}`;
+  return `<svg class="chart" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Biểu đồ cột">${out}</svg>`;
 }
 
 /** Biểu đồ đường (nhiều chuỗi), nhãn giá trị ở cuối đường. */
-export function lineChart({ labels, series, height = 230, unit = '', yMin = null, yMax = null, width = W(), table = true, endLabels = true }) {
+export function lineChart(opts) {
+  const { labels, series, unit = '', table = true } = opts;
+  return html`${responsive(opts, lineSvg)}${legend(series)}${table ? dataTable(labels, series, unit) : ''}`;
+}
+function lineSvg({ labels, series, height = 230, unit = '', yMin = null, yMax = null, width = W(), endLabels = true }) {
   const m = { l: 34, r: endLabels ? 74 : 12, t: 14, b: 34 };
   const vals = series.flatMap((s) => s.values.filter((v) => v != null));
   if (!vals.length) vals.push(0);
@@ -114,11 +155,15 @@ export function lineChart({ labels, series, height = 230, unit = '', yMin = null
       out += `<text class="c-label" x="${m.l + iw + 6}" y="${ly + 4}">${esc(e.text)}</text>`;
     }
   }
-  return html`<svg class="chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Biểu đồ đường">${raw(out)}</svg>${legend(series)}${table ? dataTable(labels, series, unit) : ''}`;
+  return `<svg class="chart" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Biểu đồ đường">${out}</svg>`;
 }
 
 /** Cột chồng 100% hoặc theo số lượng (dùng cho biểu đồ cảm xúc lớp). */
-export function stackedBar({ labels, series, height = 220, width = W(), table = true, unit = '' }) {
+export function stackedBar(opts) {
+  const { labels, series, unit = '', table = true } = opts;
+  return html`${responsive(opts, stackSvg)}${legend(series)}${table ? dataTable(labels, series, unit) : ''}`;
+}
+function stackSvg({ labels, series, height = 220, width = W(), unit = '' }) {
   const m = { l: 30, r: 8, t: 12, b: 34 };
   const totals = labels.map((_, i) => series.reduce((s, se) => s + (se.values[i] || 0), 0));
   const sc = niceScale(0, Math.max(1, ...totals));
@@ -144,7 +189,7 @@ export function stackedBar({ labels, series, height = 220, width = W(), table = 
     out += `<text x="${cx}" y="${height - m.b + 16}" text-anchor="middle">${esc(lab)}</text>`;
   });
   out += `<line class="c-axis" x1="${m.l}" x2="${width - m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
-  return html`<svg class="chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Biểu đồ cột chồng">${raw(out)}</svg>${legend(series)}${table ? dataTable(labels, series, unit) : ''}`;
+  return `<svg class="chart" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Biểu đồ cột chồng">${out}</svg>`;
 }
 
 /** Biểu đồ radar (một chuỗi) – dùng cho kết quả Holland RIASEC. */

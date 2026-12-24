@@ -2,7 +2,7 @@
 import { setDoc } from '../firebase.js';
 import { html, setHTML, $, on, toast, showError, formDialog, todayKey, addDays, fmtDate } from './ui.js';
 import { state, getOne, ref } from './store.js';
-import { loadAll, metrics, METRICS } from './stats.js';
+import { loadAll, metrics, METRICS, firstDataDate } from './stats.js';
 
 export const DEFAULT_SKKN = {
   title: 'Ứng dụng web “Góc chủ nhiệm” trong công tác chủ nhiệm lớp 9 nhằm tăng cường kết nối nhà trường – gia đình và chăm sóc sức khỏe tinh thần học sinh',
@@ -33,7 +33,8 @@ export async function render(ctx) {
   const D = await loadAll(start);
   if (!ctx.alive()) return;
   const draw = () => {
-    const A1 = data.beforeFrom || start; const A2 = data.beforeTo || addDays(start, 27);
+    const first = firstDataDate(D, start);
+    const A1 = data.beforeFrom || first; const A2 = data.beforeTo || addDays(first, 27);
     const B1 = data.afterFrom || addDays(todayKey(), -27); const B2 = data.afterTo || todayKey();
     const before = metrics(D, A1, A2); const after = metrics(D, B1, B2);
     const fmtV = (v, u) => (v == null ? '—' : `${String(v).replace('.', ',')}${u}`);

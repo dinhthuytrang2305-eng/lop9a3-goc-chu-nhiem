@@ -13,6 +13,7 @@ import { countdownBox } from './career.js';
 import { SERIES } from './charts.js';
 
 const greeting = () => { const h = new Date().getHours(); return h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'; };
+const teacherCall = (s) => (/^(cô|thầy)(\s|$)/i.test(s.teacherName || '') ? s.teacherName : `cô ${s.teacherName || ''}`.trim());
 const todayText = () => `${WEEKDAYS[new Date().getDay()]}, ${fmtDate(todayKey())}`;
 const safe = (p, fallback) => p.catch((err) => { console.warn(err); return fallback; });
 
@@ -86,7 +87,7 @@ async function renderAdmin(ctx) {
   const duty = await dutyToday(students);
   const bdays = birthdaysSoon(students);
   if (!students.length) {
-    setHTML(el, html`<div class="page"><div class="hero"><h2>👋 ${greeting()}, cô ${s.teacherName || ''}!</h2><p>Chào mừng cô đến với Góc chủ nhiệm lớp ${s.className}.</p></div>
+    setHTML(el, html`<div class="page"><div class="hero"><h2>👋 ${greeting()}, ${teacherCall(s)}!</h2><p>Chào mừng cô đến với Góc chủ nhiệm lớp ${s.className}.</p></div>
       <div class="card warm" style="margin-top:14px"><h3>🚀 Bắt đầu trong 3 bước</h3><ol class="steps">
         <li><b>Cài đặt lớp</b>: tên trường, năm học, số tổ, ngày thi vào 10. <a href="#/cai-dat">Mở Cài đặt</a></li>
         <li><b>Nhập danh sách học sinh</b> (thêm tay hoặc nhập CSV) – hoặc <b>tạo dữ liệu mẫu</b> để dùng thử. <a href="#/du-lieu">Mở Dữ liệu</a></li>
@@ -96,7 +97,7 @@ async function renderAdmin(ctx) {
   const absList = absToday.filter((a) => a.status === 'P' || a.status === 'K');
   const late = absToday.filter((a) => a.status === 'T');
   setHTML(el, html`<div class="page">
-    <div class="hero"><h2>👋 ${greeting()}, cô ${s.teacherName || ''}!</h2><p>${todayText()} · Lớp ${s.className} · ${students.length} học sinh</p>
+    <div class="hero"><h2>👋 ${greeting()}, ${teacherCall(s)}!</h2><p>${todayText()} · Lớp ${s.className} · ${students.length} học sinh</p>
       <div class="row" style="margin-top:12px;flex-wrap:wrap"><a class="btn btn-accent" href="#/diem-danh">✅ Điểm danh</a><a class="btn btn-light" href="#/thi-dua">⭐ Chấm thi đua</a><a class="btn btn-light" href="#/bang-tin">📢 Đăng tin</a><a class="btn btn-light" href="#/so-lien-lac">📒 Sổ liên lạc</a></div></div>
 
     ${flagged.length ? html`<a class="card alert pv-hide" href="#/khi-em-can" style="display:block;margin-top:14px;text-decoration:none;color:inherit"><h3 style="margin:0">🚩 ${flagged.length} thư “Khi em cần” cần ưu tiên</h3>
@@ -110,7 +111,7 @@ async function renderAdmin(ctx) {
       <a class="stat clickable pv-hide" href="#/xin-phep"><span class="stat-emoji">📝</span><div class="stat-label">Đơn xin phép chờ</div><div class="stat-value">${leaves.length}</div></a>
     </div>
 
-    <div class="grid">
+    <div class="grid" style="align-items:start">
       ${absList.length ? html`<div class="card pv-hide"><div class="card-head"><h3>🙋 Vắng hôm nay</h3></div><div class="list">${absList.map((a) => { const st = students.find((x) => x.id === a.studentId); return html`<div class="list-item">${avatar(st?.name || '?', 'sm')}<div class="li-main"><div class="li-title">${st?.name || '(đã xóa)'}</div><div class="li-sub">${ATT[a.status].emoji} ${ATT[a.status].label} · ${SESSIONS[a.session] || ''}${a.reason ? ' · ' + a.reason : ''}</div></div></div>`; })}</div></div>` : ''}
       ${alerts.length ? html`<div class="card alert pv-hide"><div class="card-head"><h3>💛 Cần quan tâm</h3></div><p class="small muted" style="margin-top:0">Các em chọn “buồn/lo lắng” ${s.moodAlertDays || 3} ngày liền trở lên.</p>
         <div class="list">${alerts.map((a) => html`<a class="list-item clickable" href="#/hoc-sinh/${a.student.id}">${avatar(a.student.name, 'sm')}<div class="li-main"><div class="li-title">${a.student.name}</div><div class="li-sub">${a.streak} ngày liền${a.last?.note ? ` · “${a.last.note}”` : ''}</div></div></a>`)}</div>
@@ -144,7 +145,7 @@ async function renderStudent(ctx) {
   setHTML(el, html`<div class="page">
     <div class="hero"><h2>👋 ${greeting()}, ${firstName(user.displayName)}!</h2><p>${todayText()} · ${me ? groupName(me.group) : ''}</p>
       <p style="margin-top:10px;font-weight:600">Hôm nay em thấy thế nào?</p><div id="moodBox">${moodPicker(mood)}</div></div>
-    <div class="grid" style="margin-top:14px">
+    <div class="grid" style="margin-top:14px;align-items:start">
       ${annCard(anns, user)}
       ${rankCard(board, me?.group, 'em')}
       <div class="card pv-hide"><div class="card-head"><h3>⭐ Điểm của em tuần này</h3><a class="small" href="#/thi-dua?tab=cua-em">Chi tiết</a></div>
@@ -194,7 +195,7 @@ async function renderParent(ctx) {
       <a class="stat clickable" href="#/bang-tin"><span class="stat-emoji">📢</span><div class="stat-label">Thông báo chưa đọc</div><div class="stat-value">${anns.filter((a) => isUnread(a, user)).length}</div></a>
       <a class="stat clickable" href="#/xin-phep"><span class="stat-emoji">📝</span><div class="stat-label">Đơn đang chờ duyệt</div><div class="stat-value">${pendingLeaves.length}</div></a>
     </div>
-    <div class="grid" style="margin-top:14px">
+    <div class="grid" style="margin-top:14px;align-items:start">
       ${weekAtt.length ? html`<div class="card"><h3>📅 Chuyên cần tuần này</h3><div class="list">${weekAtt.sort((a, b) => a.date.localeCompare(b.date)).map((a) => html`<div class="list-item"><div class="li-main"><div class="li-title">${ATT[a.status]?.emoji} ${ATT[a.status]?.label}</div><div class="li-sub">${fmtDate(a.date)} · ${SESSIONS[a.session] || ''}${a.reason ? ' · ' + a.reason : ''}</div></div></div>`)}</div></div>` : ''}
       <div class="card"><div class="card-head"><h3>📒 Nhận xét mới nhất</h3><a class="small" href="#/so-lien-lac">Sổ liên lạc</a></div>
         ${latestNote ? html`<p class="small muted" style="margin:0">${fmtDate(latestNote.date)}</p><b>${latestNote.title}</b><p style="white-space:pre-wrap">${latestNote.content}</p>${latestNote.parentReply ? '' : html`<a class="btn btn-sm" href="#/so-lien-lac">↩️ Phản hồi cô</a>`}` : html`<p class="muted">Chưa có nhận xét.</p>`}</div>

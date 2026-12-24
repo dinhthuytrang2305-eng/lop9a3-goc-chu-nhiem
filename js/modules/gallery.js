@@ -239,9 +239,10 @@ function lightbox(ctx, photos, start, { album, autoplay = false, onChange, onDel
   lb.className = 'lightbox'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Xem ảnh');
   document.body.append(lb);
   const prevFocus = document.activeElement;
-  const close = () => { clearInterval(timer); unsub?.(); lb.remove(); document.removeEventListener('keydown', key); prevFocus?.focus?.(); };
+  const close = () => { clearInterval(timer); unsub?.(); lb.remove(); document.removeEventListener('keydown', key); window.removeEventListener('hashchange', close); prevFocus?.focus?.(); };
   const key = (e) => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); };
   document.addEventListener('keydown', key);
+  window.addEventListener('hashchange', close);
   const go = (d) => { i = (i + d + photos.length) % photos.length; draw(); };
   async function fullSrc(p) {
     if (!p.hasFull) return p.url ? driveImage(p.url, 1600) : p.thumb;

@@ -1,7 +1,7 @@
 // Điểm khởi động ứng dụng: xác thực, khung giao diện theo vai trò, điều hướng bằng hash (#/...).
 import { auth, ready, onAuthStateChanged, signOut, getDoc, getCountFromServer, query, where } from './firebase.js';
 import { ADMIN_EMAIL, APP_TITLE } from './config.js';
-import { html, setHTML, $, $$, on, icons, loadingBlock, errorBlock, toast, avatar, friendlyError } from './modules/ui.js';
+import { html, setHTML, $, $$, on, icons, loadingBlock, errorBlock, toast, avatar, friendlyError, closeAllModals } from './modules/ui.js';
 import { state, ref, col, getSettings, ROLE_LABEL, OFFICER_LABEL } from './modules/store.js';
 
 const ALL = ['admin', 'student', 'parent'];
@@ -213,7 +213,7 @@ async function route() {
   }
   if (state.user.role === 'admin') refreshBadges();
 }
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', () => { closeAllModals(); route(); });
 window.addEventListener('app:settings', () => { $$('[data-classname]').forEach((b) => { b.textContent = `Lớp ${state.settings.className}`; }); document.title = `Lớp ${state.settings.className} – Góc chủ nhiệm`; });
 window.addEventListener('app:badges', () => state.user?.role === 'admin' && refreshBadges());
 

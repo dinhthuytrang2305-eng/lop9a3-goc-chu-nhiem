@@ -98,7 +98,8 @@ export function printSlips(slips) {
       <p>Mật khẩu: <span class="slip-code">${x.password}</span></p>
       <small>Mở trang web → chọn “${x.role === 'student' ? 'Học sinh' : 'Phụ huynh'}” → nhập mã và mật khẩu. Quên mật khẩu? Báo cô chủ nhiệm cấp lại.${s.teacherName ? ` GVCN: ${s.teacherName}.` : ''}</small></div>`)}</div>`);
   document.body.append(sheet); document.body.classList.add('printing-sheet');
-  const close = () => { sheet.remove(); document.body.classList.remove('printing-sheet'); };
+  const close = () => { sheet.remove(); document.body.classList.remove('printing-sheet'); window.removeEventListener('hashchange', close); };
+  window.addEventListener('hashchange', close);
   sheet.addEventListener('click', (e) => { const a = e.target.closest('[data-ps]')?.dataset.ps; if (a === 'print') window.print(); if (a === 'close') close(); });
 }
 

@@ -129,6 +129,9 @@ export const emptyState = (emoji, text, sub = '') => html`<div class="empty"><di
 
 // ---------- Hộp thoại ----------
 let modalDepth = 0;
+const openModals = new Set();
+/** Đóng mọi hộp thoại đang mở (dùng khi chuyển trang). */
+export function closeAllModals() { [...openModals].forEach((c) => c()); }
 export function modal({ title = '', body = '', wide = false, actions = null, onClose = null, className = '' } = {}) {
   const back = document.createElement('div');
   back.className = 'modal-back';
@@ -143,6 +146,7 @@ export function modal({ title = '', body = '', wide = false, actions = null, onC
   modalDepth++;
   document.body.classList.add('modal-open');
   const close = () => {
+    openModals.delete(close);
     if (!back.isConnected) return;
     back.remove();
     modalDepth--;
@@ -152,6 +156,7 @@ export function modal({ title = '', body = '', wide = false, actions = null, onC
     onClose?.();
   };
   const onKey = (e) => { if (e.key === 'Escape' && back === $$('.modal-back').pop()) close(); };
+  openModals.add(close);
   document.addEventListener('keydown', onKey);
   back.addEventListener('click', (e) => { if (e.target === back || e.target.closest('[data-close]')) close(); });
   setTimeout(() => (back.querySelector('[autofocus]') || back.querySelector('.modal-body input, .modal-body textarea, .modal-body select, .modal-foot .btn-primary'))?.focus(), 30);
@@ -270,7 +275,8 @@ export const normalizeVN = (s) => String(s || '').normalize('NFD').replace(/[̀-
 export const firstName = (full) => String(full || '').trim().split(/\s+/).pop() || '';
 const AV_COLORS = ['#2563eb', '#d97706', '#0d9488', '#7c3aed', '#db2777', '#059669', '#0284c7', '#b45309'];
 export function avatar(name, size = '') {
-  const parts = String(name || '?').trim().split(/\s+/);
+  const parts = String(name || '?').replace(/\([^)]*\)/g, '').replace(/[^\p{L}\p{N}\s]/gu, '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) parts.push('?');
   const ini = (parts.length > 1 ? parts[parts.length - 2][0] : '') + (parts[parts.length - 1]?.[0] || '?');
   let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return html`<span class="avatar ${size}" style="background:${AV_COLORS[h % AV_COLORS.length]}" aria-hidden="true">${ini.toUpperCase()}</span>`;
