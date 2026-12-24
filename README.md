@@ -42,7 +42,7 @@ Web quản lí lớp chủ nhiệm THCS dành cho **giáo viên chủ nhiệm (G
 | **Thống kê & minh chứng SKKN** | Biểu đồ theo tháng: điểm thi đua TB, số thư "Khi em cần" + thời gian phản hồi TB, tỉ lệ học sinh đọc thông báo, chỉ số cảm xúc lớp, tỉ lệ hoàn thành trắc nghiệm hướng nghiệp. So sánh **trước – sau** theo khoảng ngày chọn. Xuất CSV, in báo cáo. Trang **Giới thiệu sáng kiến** (tên, mục tiêu, biện pháp – GVCN tự nhập). |
 | **Dữ liệu** | Nhập/xuất CSV (UTF-8 có BOM, mở được bằng Excel) cho danh sách học sinh, điểm thi đua. **Tạo dữ liệu mẫu** (40 học sinh ảo, 4 tổ, 8 tuần thi đua…) và **Xóa dữ liệu mẫu**. Sao lưu / khôi phục toàn bộ bằng tệp JSON. |
 | **Góc âm nhạc** | Nút 🎵 trên đầu trang: 4 bài piano thư giãn, 3 bài truyền động lực, kèm lời nhắn ngắn. Chỉ phát khi bấm. Nhạc cổ điển dùng tự do, nguồn ghi ở `nhac/NGUON.md`. |
-| **Giao diện** | Tiếng Việt, phông Be Vietnam Pro; điện thoại có thanh điều hướng dưới + menu "Thêm", máy tính có thanh bên trái; sáng/tối; **"Màu của em"** 🎨 để mỗi người tự chọn 1 trong 6 tông màu (lưu trên máy, không tốn dữ liệu Firebase); **chế độ trình chiếu** (chữ to, ẩn thông tin riêng tư) để chiếu lên màn hình lớp. |
+| **Giao diện "Sân trường sống"** | Đầu trang chủ là sân trường 9A3: **mỗi tổ là một con diều**, tổ nhiều điểm tuần hơn thì bay cao hơn; **cây phượng nở dần** tới ngày thi vào 10; **trời đổi theo giờ thật** (sáng, trưa, chiều, tối). Bạn đồng hành **Chín** (con số 9 đeo khăn quàng đỏ) trò chuyện và đổi nét mặt theo cảm xúc em chọn. **"Màu của em"** 🎨: 9 tông màu, mỗi người tự chọn (lưu trên máy, không tốn dữ liệu Firebase). Điện thoại có thanh điều hướng dưới + menu "Thêm", máy tính có thanh bên trái; sáng/tối; **chế độ trình chiếu** (chữ to, ẩn thông tin riêng tư). |
 
 ---
 
@@ -51,13 +51,16 @@ Web quản lí lớp chủ nhiệm THCS dành cho **giáo viên chủ nhiệm (G
 ```
 index.html              Trang duy nhất (ứng dụng một trang, điều hướng bằng #/...)
 css/style.css           Giao diện
-css/effects.css         Màu theo từng khu vực, hiệu ứng (xóa dòng nạp tệp này trong index.html để về giao diện tối giản)
+css/effects.css         Sân trường, màu từng khu vực, 9 tông màu, chuyển động (bản in không dùng tệp này)
 css/explore.css         Giao diện hộ chiếu nghề nghiệp, trạm sạc, Nếu là em, Khi em cần
 nhac/                   Nhạc thư giãn, truyền động lực (MP3) và ghi chú bản quyền
 js/config.js            ⚠️ CẤU HÌNH – cô chỉ cần sửa file này
 js/firebase.js          Nạp Firebase (Auth + Firestore) từ CDN gstatic
 js/app.js               Khởi động, đăng nhập, khung giao diện, điều hướng
 js/modules/*.js         Mỗi chức năng một file (competition.js, letters.js, career.js, gallery.js…)
+  san-truong.js         Vẽ sân trường, diều, cây phượng, bạn Chín, mặt cảm xúc
+  nhan-dan.js           Bộ nhãn dán của menu và đầu trang
+  mau.js                9 tông màu "Màu của em"
   careers-data.js       Nội dung thẻ nghề, Thử một ngày, la bàn – sửa chữ ở đây
   subjects-data.js      Chọn môn lớp 10: câu hỏi, cách tính, ngành và tổ hợp – sửa chữ ở đây
   care-data.js          Nội dung trạm sạc, tình huống Nếu là em, tín hiệu, câu mở lời – sửa chữ ở đây
@@ -141,21 +144,21 @@ Thiếu bước này thì nút "Đăng nhập bằng Google" sẽ báo lỗi *un
 
 1. Mở địa chỉ GitHub Pages ở Bước 6.
 2. Bấm thẻ **👩‍🏫 Giáo viên** → **Đăng nhập bằng Google** → chọn đúng Gmail đã khai báo.
-3. Vào **⚙️ Cài đặt lớp**: tên lớp, năm học, tên trường, tên GVCN, **địa chỉ web** (để in lên phiếu đăng nhập), ngày bắt đầu năm học, ngày kết thúc học kì, **ngày thi vào 10**, số tổ và tên tổ, ngưỡng cảnh báo cảm xúc → **Lưu**.
+3. Vào **Cài đặt lớp**: tên lớp, năm học, tên trường, tên GVCN, **địa chỉ web** (để in lên phiếu đăng nhập), ngày bắt đầu năm học, ngày kết thúc học kì, **ngày thi vào 10**, số tổ và tên tổ, ngưỡng cảnh báo cảm xúc → **Lưu**.
 
 ### Bước 9. Thử bằng dữ liệu mẫu (nên làm)
 
-1. Vào **💾 Dữ liệu → Tạo dữ liệu mẫu**. Web tạo 40 học sinh ảo (mã `mau01`–`mau40`), 4 tổ, 8 tuần thi đua, bảng tin, thư mẫu, ảnh minh họa… và (nếu chọn) 1 tài khoản học sinh thử **hs01**, in phiếu ngay.
+1. Vào **Dữ liệu → Tạo dữ liệu mẫu**. Web tạo 40 học sinh ảo (mã `mau01`–`mau40`), 4 tổ, 8 tuần thi đua, bảng tin, thư mẫu, ảnh minh họa… và (nếu chọn) 1 tài khoản học sinh thử **hs01**, in phiếu ngay.
 2. Đăng nhập thử bằng hs01 ở một trình duyệt khác (hoặc cửa sổ ẩn danh) để xem giao diện học sinh.
-3. Xem xong: **💾 Dữ liệu → Xóa dữ liệu mẫu**. Chỉ dữ liệu mẫu bị xóa, kể cả tài khoản thử.
+3. Xem xong: **Dữ liệu → Xóa dữ liệu mẫu**. Chỉ dữ liệu mẫu bị xóa, kể cả tài khoản thử.
 
 ### Bước 10. Nhập danh sách lớp và cấp tài khoản
 
-1. **💾 Dữ liệu → Danh sách học sinh → Mẫu**: tải tệp CSV mẫu, mở bằng Excel, điền (STT, Họ và tên, Giới tính, Tổ, Chức vụ, Ngày sinh, Họ tên phụ huynh, SĐT phụ huynh, Địa chỉ, Sở thích, Năng khiếu), lưu dạng **CSV UTF-8** → **Nhập**.
-2. **🔑 Tài khoản → Cấp tài khoản**: web tạo cho mỗi em 1 tài khoản (hs01, hs02… theo STT), mật khẩu ngẫu nhiên 8 kí tự. Cô vẫn đăng nhập trong lúc tạo.
+1. **Dữ liệu → Danh sách học sinh → Mẫu**: tải tệp CSV mẫu, mở bằng Excel, điền (STT, Họ và tên, Giới tính, Tổ, Chức vụ, Ngày sinh, Họ tên phụ huynh, SĐT phụ huynh, Địa chỉ, Sở thích, Năng khiếu), lưu dạng **CSV UTF-8** → **Nhập**.
+2. **Tài khoản → Cấp tài khoản**: web tạo cho mỗi em 1 tài khoản (hs01, hs02… theo STT), mật khẩu ngẫu nhiên 8 kí tự. Cô vẫn đăng nhập trong lúc tạo.
 3. **In tất cả phiếu**: mỗi phiếu có địa chỉ web, mã, mật khẩu. Cắt phát riêng cho từng em.
 4. **🧑‍🎓 Hồ sơ học sinh → 👥 Chia tổ**: bấm số tổ cạnh tên từng em rồi **Lưu** (bỏ qua nếu tệp CSV đã có cột Tổ).
-5. **🔑 Tài khoản → 🎖️ Ban cán sự nhập điểm**: chọn tổ trưởng cho từng tổ (chỉ nhập được cho tổ mình; đổi người thì em cũ tự thôi quyền) và cán sự lớp: lớp trưởng, lớp phó, lớp phó lao động, lớp phó trật tự, sao đỏ (nhập được cho cả lớp, mỗi chức giao được nhiều em, bấm ✕ để thôi giao). Mỗi em giữ một chức; chức vụ tự hiện ở **Lớp mình → Ban cán sự**.
+5. **Tài khoản → 🎖️ Ban cán sự nhập điểm**: chọn tổ trưởng cho từng tổ (chỉ nhập được cho tổ mình; đổi người thì em cũ tự thôi quyền) và cán sự lớp: lớp trưởng, lớp phó, lớp phó lao động, lớp phó trật tự, sao đỏ (nhập được cho cả lớp, mỗi chức giao được nhiều em, bấm ✕ để thôi giao). Mỗi em giữ một chức; chức vụ tự hiện ở **Lớp mình → Ban cán sự**.
 
 > Nhập lại tệp CSV để bổ sung thông tin: web nhận ra em đã có theo **họ tên**, ô trống không xóa thông tin cũ.
 >
@@ -213,7 +216,7 @@ Kiểm tra dữ liệu khi ghi: các trường được phép, kiểu dữ liệ
 - **Thư ẩn danh**: web không lưu tài khoản hay tên của em. Em nhận một **mã thư bí mật** (12 kí tự) để quay lại đọc lời cô. Mất mã thì không mở lại được thư đó (cô vẫn đọc và trả lời được).
 - **Từ ngữ đáng lo** (tự làm hại, bạo lực, xâm hại, bắt nạt…) được nhận diện ngay trên máy em để hiện khung hỗ trợ và gắn cờ cho GVCN. Danh sách từ ngữ nằm trong `js/modules/risk.js`, có thể bổ sung.
 - **Chế độ trình chiếu** (biểu tượng 🖥 trên thanh trên cùng): chữ to; các trang riêng tư (thư, nhật ký, góp ý, tài khoản…) bị ẩn; tên trong cảnh báo được làm mờ.
-- **Khóa tài khoản**: 🔑 Tài khoản → biểu tượng khóa. Tài khoản bị khóa không đọc, ghi được gì; mở khóa lại lúc nào cũng được.
+- **Khóa tài khoản**: Tài khoản → biểu tượng khóa. Tài khoản bị khóa không đọc, ghi được gì; mở khóa lại lúc nào cũng được.
 - **Cấp lại mật khẩu** (biểu tượng 🔑 trên từng dòng): web tạo một tài khoản **mới** (vẫn mã cũ, mật khẩu mới) và vô hiệu hóa tài khoản cũ. Thư, lượt đặt lịch, ảnh của em được chuyển sang tài khoản mới. In phiếu mới để phát lại.
 - **Tệp sao lưu JSON** chứa thông tin riêng của học sinh và **mật khẩu trên phiếu đăng nhập**: cất ở nơi an toàn, không gửi lên nhóm chung.
 - **Đổi Gmail quản trị**: sửa ở **cả hai chỗ**, `ADMIN_EMAIL` trong `js/config.js` và hàm `isAdmin()` trong `firestore.rules` (rồi **Publish** lại Rules).
@@ -243,39 +246,39 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 
 ### 7.1. Dành cho GVCN
 
-**Đăng nhập:** mở địa chỉ web → thẻ **👩‍🏫 Giáo viên** → **Đăng nhập bằng Google**.
+**Đăng nhập:** mở địa chỉ web → thẻ **Giáo viên** → **Đăng nhập bằng Google**.
 
 **Mỗi ngày (5 phút):**
-1. **Trang chủ**: xem nhanh thư mới (thư có 🚩 cờ đỏ cần xem **ngay**), cảnh báo cảm xúc, điểm chờ duyệt.
-2. **🏆 Thi đua → Chấm nhanh**: chọn em → gõ số vào khung **⚡ Ghi nhanh tổng điểm** (VD `15`, muốn trừ thì gõ `-5`) rồi Enter, hoặc bấm từng tiêu chí. **Ghi, sang em tiếp ›** để nhập lần lượt cả lớp. **Duyệt điểm**: điểm cán sự nhập xếp theo từng tổ, ghi rõ ai nhập và giữ chức gì, duyệt từng lượt, cả tổ hoặc tất cả; lượt tự chấm cho mình có nhãn cảnh báo.
-3. **💌 Khi em cần**: đọc và trả lời thư. Tín hiệu một chạm có dấu 📡. Bí lời thì bấm **Mở lời nhanh** rồi sửa lại cho hợp với em. Em sẽ thấy *cô đã đọc* ngay khi cô mở thư, nên nếu chưa kịp trả lời hãy bấm **⏰ Cô sẽ trả lời kĩ**.
+1. **Trang chủ**: nhìn diều biết ngay tổ nào đang dẫn đầu tuần; xem nhanh thư mới (thư có 🚩 cờ đỏ cần xem **ngay**), cảnh báo cảm xúc, điểm chờ duyệt.
+2. **Thi đua → Chấm nhanh**: chọn em → gõ số vào khung **⚡ Ghi nhanh tổng điểm** (VD `15`, muốn trừ thì gõ `-5`) rồi Enter, hoặc bấm từng tiêu chí. **Ghi, sang em tiếp ›** để nhập lần lượt cả lớp. **Duyệt điểm**: điểm cán sự nhập xếp theo từng tổ, ghi rõ ai nhập và giữ chức gì, duyệt từng lượt, cả tổ hoặc tất cả; lượt tự chấm cho mình có nhãn cảnh báo.
+3. **Khi em cần**: đọc và trả lời thư. Tín hiệu một chạm có dấu 📡. Bí lời thì bấm **Mở lời nhanh** rồi sửa lại cho hợp với em. Em sẽ thấy *cô đã đọc* ngay khi cô mở thư, nên nếu chưa kịp trả lời hãy bấm **⏰ Cô sẽ trả lời kĩ**.
 
-**Mỗi tuần:** xem **Xếp hạng** tuần; **🌟 Vinh danh → Trình chiếu vinh danh** trong giờ sinh hoạt lớp (bật **chế độ trình chiếu** 🖥 trước khi chiếu); đăng **Bảng tin**.
+**Mỗi tuần:** xem **Xếp hạng** tuần; **Vinh danh → Trình chiếu vinh danh** trong giờ sinh hoạt lớp (bật **chế độ trình chiếu** 🖥 trước khi chiếu); đăng **Bảng tin**.
 
-**Khi cần:** duyệt ảnh, video ở **📸 Góc ảnh & video → Chờ duyệt** (bấm vào để xem kĩ trước khi duyệt); thêm video: mở album → **🎬 Thêm video** → dán link; mở khung giờ gặp ở **🌈 Tư vấn tâm lí → Đặt lịch**; sửa **Hướng nghiệp → Tuyển sinh**: dán link thông báo chính thức của Sở GD&ĐT.
+**Khi cần:** duyệt ảnh, video ở **Góc ảnh & video → Chờ duyệt** (bấm vào để xem kĩ trước khi duyệt); thêm video: mở album → **🎬 Thêm video** → dán link; mở khung giờ gặp ở **Tư vấn tâm lí → Đặt lịch**; sửa **Hướng nghiệp → Tuyển sinh**: dán link thông báo chính thức của Sở GD&ĐT.
 
-**Tiết sinh hoạt hướng nghiệp:** mở **🧭 Hướng nghiệp → Hộ chiếu** để xem nghề được lớp thích nhất (chọn khách mời, nơi tham quan) và em nào chưa bắt đầu. Chiếu một câu chuyện ở **🎬 Thử một ngày** hoặc một tình huống ở **🌈 Tư vấn tâm lí → 🎭 Nếu là em…** cho cả lớp cùng chọn.
+**Tiết sinh hoạt hướng nghiệp:** mở **Hướng nghiệp → Hộ chiếu** để xem nghề được lớp thích nhất (chọn khách mời, nơi tham quan) và em nào chưa bắt đầu. Chiếu một câu chuyện ở **🎬 Thử một ngày** hoặc một tình huống ở **Tư vấn tâm lí → 🎭 Nếu là em…** cho cả lớp cùng chọn.
 
-**Tư vấn chọn môn lớp 10:** mở **🧭 Hướng nghiệp → 🎒 Chọn môn lớp 10**.
+**Tư vấn chọn môn lớp 10:** mở **Hướng nghiệp → 🎒 Chọn môn lớp 10**.
 - Bấm **＋ Thêm tổ hợp** để nhập các tổ hợp môn mà trường THPT gần lớp mình công bố. Web xếp tổ hợp hợp nhất cho từng em.
 - Bảng **Từng em** cho biết hướng ngành, bộ môn web gợi ý và bộ môn em đã chốt. Nên hỏi chuyện riêng những em chốt khác xa gợi ý.
 - Ô **Quy định chọn môn** đang để *chọn 4 trong 9 môn* (Thông tư 13/2022). Tháng 12/2026 Bộ GD&ĐT đang lấy ý kiến dự thảo thay đổi; khi có quyết định chính thức cô chỉ cần chọn lại ở ô này, bài các em đã làm được tính lại ngay.
 - Bấm **👀 Làm thử như học sinh** để xem bài trắc nghiệm, không lưu kết quả.
 
-**Minh chứng SKKN:** **📊 Thống kê & minh chứng** → chọn khoảng **trước** và **sau** khi áp dụng biện pháp → **So sánh** → **Xuất CSV** hoặc **In báo cáo**. **🎓 Giới thiệu sáng kiến**: nhập tên, mục tiêu, biện pháp.
+**Minh chứng SKKN:** **Thống kê & minh chứng** → chọn khoảng **trước** và **sau** khi áp dụng biện pháp → **So sánh** → **Xuất CSV** hoặc **In báo cáo**. **Giới thiệu sáng kiến**: nhập tên, mục tiêu, biện pháp.
 
-**Hằng tháng:** **💾 Dữ liệu → Sao lưu (JSON)**, cất tệp ở nơi an toàn.
+**Hằng tháng:** **Dữ liệu → Sao lưu (JSON)**, cất tệp ở nơi an toàn.
 
 ### 7.2. Dành cho học sinh
 
 1. Mở địa chỉ web trên phiếu → nhập **mã** (ví dụ `hs07`) và **mật khẩu** trên phiếu → **Đăng nhập**. Chỉ tick "Ghi nhớ đăng nhập" nếu là máy riêng của em.
-2. **Mỗi ngày**: chọn cảm xúc trên trang chủ (😄 → 😢). Chỉ cô và em xem được cảm xúc của em.
+2. **Mỗi ngày**: trả lời Chín bằng cách bấm một trong 5 khuôn mặt trên trang chủ. Chỉ cô và em xem được cảm xúc của em; hôm em buồn, Chín chỉ ngồi cạnh chứ không làm mặt buồn, để bạn ngồi bên không đoán ra.
 3. **Thi đua**: xem bảng xếp hạng tổ, điểm cộng/trừ của riêng em. Nếu em trong **ban cán sự** (tổ trưởng, lớp trưởng, lớp phó, sao đỏ…): vào **Thi đua → Nhập điểm** để ghi điểm cho bạn theo tiêu chí hoặc gõ thẳng số tổng; điểm chờ cô duyệt.
 4. **🎵 Góc âm nhạc** (nút nốt nhạc trên đầu trang): chọn **Thư giãn** hoặc **Truyền động lực**. Trong giờ học nhớ tắt nhạc.
-5. **💌 Khi em cần**: chọn một cánh cửa. Không muốn viết thì **📡 Gửi tín hiệu** (có ghi tên em). Muốn kể thì viết thư cho cô, có sẵn câu mở lời. Gửi **có tên** để trò chuyện với cô, hoặc **ẩn danh**: hãy **chép lại mã thư bí mật** để quay lại đọc lời cô. Chỉ cô và em đọc được thư.
+5. **Khi em cần**: chọn một cánh cửa. Không muốn viết thì **📡 Gửi tín hiệu** (có ghi tên em). Muốn kể thì viết thư cho cô, có sẵn câu mở lời. Gửi **có tên** để trò chuyện với cô, hoặc **ẩn danh**: hãy **chép lại mã thư bí mật** để quay lại đọc lời cô. Chỉ cô và em đọc được thư.
 6. **Nếu em đang gặp nguy hiểm hoặc có ý định làm hại bản thân: gọi ngay 111 (miễn phí, 24/7) hoặc 115, và nói với một người lớn em tin tưởng.**
-7. **🌈 Tư vấn tâm lí → 🔋 Trạm sạc**: khi thấy lo, buồn, giận hay cạn pin, chọn cảm giác của em rồi làm thử một cách 1–5 phút. **🎭 Nếu là em…**: tập xử lí chuyện khó trước khi nó xảy ra.
-8. **🧭 Hướng nghiệp → 🛂 Hộ chiếu**: làm từng chặng để đủ 8 con dấu, từ trắc nghiệm Holland, lật thẻ nghề, thử một ngày, la bàn chọn đường tới phỏng vấn một người lớn, ước mơ, kế hoạch và thư gửi chính em. Định học THPT thì làm thêm **🎒 Chọn môn lớp 10**, thử ghép vài tổ hợp rồi bấm **💾 Lưu bộ môn này**.
+7. **Tư vấn tâm lí → 🔋 Trạm sạc**: khi thấy lo, buồn, giận hay cạn pin, chọn cảm giác của em rồi làm thử một cách 1–5 phút. **🎭 Nếu là em…**: tập xử lí chuyện khó trước khi nó xảy ra.
+8. **Hướng nghiệp → 🛂 Hộ chiếu**: làm từng chặng để đủ 8 con dấu, từ trắc nghiệm Holland, lật thẻ nghề, thử một ngày, la bàn chọn đường tới phỏng vấn một người lớn, ước mơ, kế hoạch và thư gửi chính em. Định học THPT thì làm thêm **🎒 Chọn môn lớp 10**, thử ghép vài tổ hợp rồi bấm **💾 Lưu bộ môn này**.
 9. Các mục khác: **Góc ảnh & video** (gửi ảnh từ máy, gửi video bằng link – cô duyệt rồi mới hiện), **Gương tốt**, **Góp ý**, **Bình chọn** (ẩn danh), **Tư vấn tâm lí** (bài viết, đặt lịch gặp).
 10. Quên mật khẩu: báo cô để cô cấp phiếu mới. **Không cho bạn mượn tài khoản.**
 
@@ -288,7 +291,7 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 | Trang báo "Chưa cấu hình Firebase" | Chưa điền `firebaseConfig` trong `js/config.js` (Bước 5), hoặc GitHub Pages chưa cập nhật – chờ 2 phút rồi tải lại. |
 | Đăng nhập Google báo *unauthorized-domain* | Chưa thêm `ten-tai-khoan.github.io` vào **Authorized domains** (Bước 7). |
 | Đăng nhập Google được nhưng báo không phải GVCN / "Missing or insufficient permissions" | Gmail trong `config.js` và `firestore.rules` chưa khớp nhau hoặc chưa **Publish** Rules (Bước 4, 5). |
-| Học sinh báo sai mật khẩu | Kiểm tra mã (hs + số), chữ thường. Vẫn sai → 🔑 Tài khoản → cấp lại mật khẩu → in phiếu mới. |
+| Học sinh báo sai mật khẩu | Kiểm tra mã (hs + số), chữ thường. Vẫn sai → Tài khoản → cấp lại mật khẩu → in phiếu mới. |
 | Mã ph… báo *"Tài khoản phụ huynh không còn dùng nữa"* | Đúng như vậy: web chỉ còn dành cho học sinh và cô chủ nhiệm. |
 | Học sinh đăng nhập được nhưng không thấy gì | Tài khoản đang bị khóa hoặc đã được thay bằng tài khoản mới. |
 | Cán sự ghi điểm báo *"Web chưa cho phép em ghi điểm này"* | Cô chưa dán bản `firestore.rules` mới nhất vào Firebase rồi **Publish** (Bước 4). |
@@ -329,4 +332,5 @@ Bộ kiểm thử (`tests/rules.test.mjs`) chạy trên emulator và kiểm tra 
 - Firebase Web SDK dạng module, nạp từ `https://www.gstatic.com/firebasejs/<phiên bản>/...` (xem `js/firebase.js`).
 - Tạo tài khoản học sinh bằng một **Firebase app phụ** (`initializeApp(config, 'secondary')`, lưu phiên trong bộ nhớ) để GVCN không bị đăng xuất.
 - Điều hướng bằng hash (`#/thi-dua?tab=xep-hang`), mỗi chức năng một module trong `js/modules/`, nạp khi cần.
+- Sân trường, Chín và nhãn dán là hình SVG vẽ bằng mã, không cần tải ảnh. Máy bật "giảm chuyển động" thì mọi thứ đứng yên.
 - Biểu đồ vẽ bằng SVG thuần (`js/modules/charts.js`), có bảng số liệu đi kèm.
