@@ -1,10 +1,11 @@
 // 4.3 Hồ sơ học sinh (GVCN quản lý; học sinh xem hồ sơ của mình).
-import { db, doc, collection, setDoc, writeBatch, where, serverTimestamp } from '../firebase.js';
+import { db, doc, collection, setDoc, writeBatch, where, serverTimestamp, deleteDoc } from '../firebase.js';
 import {
   html, setHTML, $, on, modal, toast, showError, confirmDelete, formDialog, emptyState, avatar, fmtDate, fmtDM, todayKey,
   monthOf, normalizeVN, sum, fmtPoints, fmtDateTime, addDays
 } from './ui.js';
 import { state, list, getOne, ref, getStudents, groupName, groupList, moodOf, currentWeek } from './store.js';
+import { STAMPS, careerNames } from './careers-data.js';
 import { SERIES } from './charts.js';
 
 export async function render(ctx) {
@@ -148,7 +149,10 @@ async function viewDetail(ctx, id) {
       <div class="card"><div class="card-head"><h3>🧭 Hướng nghiệp</h3></div>
         ${career?.riasecTop ? html`<p>Nhóm nổi bật (Holland): <b>${career.riasecTop}</b></p>` : html`<p class="muted">Chưa làm trắc nghiệm.</p>`}
         ${career?.dreamJob ? html`<p>Ước mơ: <b>${career.dreamJob}</b></p>` : ''}
-        ${career?.dreamSchool ? html`<p>Trường mơ ước: ${career.dreamSchool}${career.targetScore ? ` · mục tiêu ${career.targetScore} điểm` : ''}</p>` : ''}</div>
+        ${career?.dreamSchool ? html`<p>Trường mơ ước: ${career.dreamSchool}${career.targetScore ? ` · mục tiêu ${career.targetScore} điểm` : ''}</p>` : ''}
+        ${career?.saved?.length ? html`<p>Nghề em thích: ${careerNames(career.saved).slice(0, 8).map((j) => `${j.emoji} ${j.name}`).join(', ')}${career.saved.length > 8 ? '…' : ''}</p>` : ''}
+        ${career?.interview?.job ? html`<p>Đã phỏng vấn: ${career.interview.who || 'một người'} – ${career.interview.job}</p>` : ''}
+        ${career ? html`<p class="muted small" style="margin:0">🛂 Hộ chiếu nghề nghiệp: ${STAMPS.filter((x) => x.has(career)).length}/${STAMPS.length} con dấu</p>` : ''}</div>
       <div class="card span-2 pv"><div class="card-head"><h3>📓 Nhật ký chủ nhiệm</h3><a class="card-link" href="#/nhat-ky?sid=${id}">＋ Ghi thêm</a></div>
         ${journal.length ? html`<div class="list">${journal.slice(0, 8).map((j) => html`<div class="list-item"><div class="li-main"><div class="li-title">${fmtDate(j.date)} · ${j.typeLabel || ''}</div><div class="li-sub" style="white-space:pre-wrap">${j.content}</div></div></div>`)}</div>` : html`<p class="muted">Chưa có ghi chép.</p>`}</div>
     </div></div>`);
@@ -162,6 +166,7 @@ async function viewDetail(ctx, id) {
       const b = writeBatch(db);
       ['students', 'studentPrivate', 'adminNotes'].forEach((c) => b.delete(ref(c, id)));
       await b.commit(); await getStudents(true);
+      deleteDoc(ref('rieng', id)).catch(() => {}); // sổ tay riêng: cô không đọc được, chỉ xóa kèm hồ sơ
       toast('Đã xóa hồ sơ. Nhớ khóa tài khoản của em ở trang Tài khoản.'); ctx.go('#/hoc-sinh');
     } catch (err) { showError(err); }
   };

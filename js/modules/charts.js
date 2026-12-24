@@ -213,7 +213,7 @@ export function radarChart({ axes, max, size = 300, color = 'var(--series-1)', t
   const poly = axes.map((a, i) => pt(i, a.value).join(',')).join(' ');
   out += `<polygon points="${poly}" fill="${color}" fill-opacity=".12" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`;
   axes.forEach((a, i) => { const [x, y] = pt(i, a.value); out += `<circle cx="${x}" cy="${y}" r="4" fill="${color}" stroke="var(--surface)" stroke-width="2" data-tip="${esc(`${a.label}: ${fmt(a.value, unit)}`)}"/>`; });
-  return html`<svg class="chart" viewBox="0 0 ${size} ${size}" style="max-width:${size + 60}px;margin:auto" role="img" aria-label="Biểu đồ radar">${raw(out)}</svg>${table ? dataTable(axes.map((a) => a.label), [{ name: 'Điểm', values: axes.map((a) => a.value) }], unit) : ''}`;
+  return html`<svg class="chart" viewBox="-34 0 ${size + 68} ${size}" style="max-width:${size + 60}px;margin:auto" role="img" aria-label="Biểu đồ radar">${raw(out)}</svg>${table ? dataTable(axes.map((a) => a.label), [{ name: 'Điểm', values: axes.map((a) => a.value) }], unit) : ''}`;
 }
 
 // ---------- Tooltip dùng chung (chuột, bàn phím, chạm) ----------

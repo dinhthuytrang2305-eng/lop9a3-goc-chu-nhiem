@@ -1,15 +1,22 @@
-// 4.8 Hướng nghiệp lớp 9: trắc nghiệm Holland, con đường sau lớp 9, tuyển sinh 10, đếm ngược, kế hoạch ôn tập, ước mơ.
-import { setDoc, serverTimestamp } from '../firebase.js';
-import { html, setHTML, $, on, toast, showError, formDialog, emptyState, tabBar, todayKey, daysBetween, fmtDate, fmtDateTime, normalizeVN, modal, avatar } from './ui.js';
-import { state, list, getOne, ref, getStudents, getContent, saveContent } from './store.js';
+// 4.8 Hướng nghiệp lớp 9: hộ chiếu, trắc nghiệm Holland, thẻ nghề, thử một ngày, la bàn, con đường sau lớp 9, tuyển sinh 10, kế hoạch, ước mơ.
+import { serverTimestamp } from '../firebase.js';
+import { html, setHTML, $, on, toast, showError, formDialog, emptyState, tabBar, todayKey, daysBetween, fmtDate, fmtDateTime, normalizeVN } from './ui.js';
+import { state, list, getStudents, getContent, saveContent } from './store.js';
 import { QUESTIONS, LIKERT, TYPES, ORDER, MAX, score, topCode } from './riasec.js';
 import { radarChart, barChart } from './charts.js';
-import { burst, originOf, celebrate } from './fx.js';
+import { burst, originOf, celebrate, calmMode } from './fx.js';
+import { CAREERS, fitOf, fitLabel, PATHS } from './careers-data.js';
+import { getCareer, saveCareer } from './mybox.js';
+import { viewPassport, viewCards, viewDays, compassCard, interviewCard, futureCard } from './career-play.js';
 
+const THN_PATH = { emoji: '🧰', name: 'Trung học nghề (mới)', desc: 'Bậc học mới theo Luật Giáo dục nghề nghiệp 2025, có hiệu lực từ 01/01/2026, dành cho học sinh tốt nghiệp THCS: vừa học văn hóa, vừa học một nghề, cùng trình độ với THPT.',
+  pros: ['Học văn hóa và học nghề trong cùng một chương trình', 'Được đăng kí dự thi tốt nghiệp THPT', 'Có thể học tiếp lên cao đẳng, đại học theo quy định liên thông'],
+  cons: ['Còn mới, chưa phải nơi nào cũng có trường dạy', 'Phải chọn nghề sớm', 'Cần hỏi kĩ trường và Sở GD&ĐT về nghề đào tạo, thời gian học, học phí'] };
 export const DEFAULT_PATHS = [
   { emoji: '🏫', name: 'Học lên THPT', desc: 'Thi tuyển vào lớp 10 trường THPT công lập (theo kế hoạch của Sở GD&ĐT) hoặc học trường THPT tư thục.',
     pros: ['Nền tảng kiến thức phổ thông rộng', 'Con đường phổ biến để học lên cao đẳng, đại học', 'Có thêm 3 năm để khám phá bản thân và chọn ngành'],
     cons: ['Trường công lập có chỉ tiêu, cần cạnh tranh', 'Áp lực học tập và thi cử khá lớn', 'Tốt nghiệp THPT chưa có nghề nếu không học tiếp'] },
+  THN_PATH,
   { emoji: '📘', name: 'Giáo dục thường xuyên (GDTX)', desc: 'Học chương trình THPT tại trung tâm GDNN–GDTX; nhiều nơi kết hợp học văn hóa với học nghề.',
     pros: ['Áp lực đầu vào thấp hơn', 'Có thể vừa học văn hóa vừa học nghề', 'Vẫn được thi tốt nghiệp THPT và học lên cao'],
     cons: ['Cần tính tự giác cao', 'Ít hoạt động ngoại khóa hơn', 'Cần tìm hiểu kĩ chất lượng từng trung tâm'] },
@@ -31,23 +38,19 @@ export const countdownBox = (s) => {
     <p class="small muted" style="margin:6px 0 0">${s.examName || 'Kỳ thi vào lớp 10'}</p>`;
 };
 
-async function getCareer(sid) { return (await getOne('career', sid)) || {}; }
-async function saveCareer(user, patch) {
-  const cur = await getCareer(user.studentId);
-  const { id, ...rest } = cur;
-  await setDoc(ref('career', user.studentId), { ...rest, ...patch, uid: user.uid, studentId: user.studentId, name: user.displayName, updatedAt: serverTimestamp() });
-}
-
 export async function render(ctx) {
   const { el, query } = ctx;
-  const tabs = [['trac-nghiem', '🧩 Trắc nghiệm Holland'], ['con-duong', '🛤️ Sau lớp 9'], ['tuyen-sinh', '📣 Tuyển sinh 10'], ['ke-hoach', '🎯 Kế hoạch ôn tập'], ['uoc-mo', '💭 Ước mơ']];
-  const tab = tabs.some((t) => t[0] === query.get('tab')) ? query.get('tab') : 'trac-nghiem';
+  const tabs = [['ho-chieu', '🛂 Hộ chiếu'], ['trac-nghiem', '🧩 Hiểu mình'], ['the-nghe', '🃏 Thẻ nghề'], ['mot-ngay', '🎬 Thử một ngày'], ['con-duong', '🧭 Sau lớp 9'], ['ke-hoach', '🎯 Kế hoạch'], ['uoc-mo', '💭 Ước mơ'], ['tuyen-sinh', '📣 Tuyển sinh 10']];
+  const tab = tabs.some((t) => t[0] === query.get('tab')) ? query.get('tab') : 'ho-chieu';
   setHTML(el, html`<div class="page">
     <div class="page-head"><div><h2>🧭 Hướng nghiệp lớp 9</h2><p>Hiểu mình – biết nghề – chọn đường phù hợp.</p></div>
-      <div class="card soft" style="padding:10px 14px;min-width:260px"><b class="small">⏳ Đếm ngược thi vào 10</b>${countdownBox(state.settings)}</div></div>
+      ${['ho-chieu', 'ke-hoach', 'tuyen-sinh'].includes(tab) ? html`<div class="card soft" style="padding:10px 14px;min-width:260px"><b class="small">⏳ Đếm ngược thi vào 10</b>${countdownBox(state.settings)}</div>` : ''}</div>
     ${tabBar(tabs.map(([id, label]) => ({ id, label, href: `#/huong-nghiep?tab=${id}` })), tab)}
     <div id="tabBody"></div></div>`);
   const body = $('#tabBody', el);
+  if (tab === 'ho-chieu') return viewPassport(ctx, body);
+  if (tab === 'the-nghe') return viewCards(ctx, body);
+  if (tab === 'mot-ngay') return viewDays(ctx, body);
   if (tab === 'con-duong') return viewPaths(ctx, body);
   if (tab === 'tuyen-sinh') return viewAdmissions(ctx, body);
   if (tab === 'ke-hoach') return viewPlan(ctx, body);
@@ -66,6 +69,8 @@ function resultView(c) {
     <div class="stack">${top.map((t, i) => html`<div class="card ${i === 0 ? 'warm' : ''}"><h3>${i + 1}. ${TYPES[t].emoji} ${TYPES[t].name} (${t}) · ${s[t] || 0}/${MAX}</h3><p>${TYPES[t].desc}</p>
       <p class="small"><b>Gợi ý ngành nghề:</b> ${TYPES[t].jobs.join(' · ')}</p></div>`)}
       <p class="note">💡 Kết quả chỉ mang tính tham khảo, giúp em hiểu sở thích của mình. Hãy trao đổi thêm với bố mẹ, thầy cô và tìm hiểu thực tế các nghề nhé.</p></div>
+    <div class="card span-2"><div class="card-head"><h3>🔥 Nghề hợp với sở thích của em</h3><a class="small" href="#/huong-nghiep?tab=the-nghe">Lật cả bộ thẻ</a></div>
+      <div class="job-grid">${[...CAREERS].sort((a, b) => fitOf(b, s) - fitOf(a, s)).slice(0, 6).map((j) => html`<a class="job-tile" href="#/huong-nghiep?tab=the-nghe&nghe=${j.id}"><span class="job-emoji">${j.emoji}</span><b>${j.name}</b><small>${fitLabel(fitOf(j, s)).emoji} ${fitLabel(fitOf(j, s)).text}</small></a>`)}</div></div>
   </div>`;
 }
 async function viewTest(ctx, body) {
@@ -76,28 +81,30 @@ async function viewTest(ctx, body) {
     setHTML(body, html`${resultView(c)}<div class="center" style="margin-top:14px"><a class="btn" href="#/huong-nghiep?tab=trac-nghiem&lam=1">🔁 Làm lại trắc nghiệm</a></div>`);
     return;
   }
-  const answers = new Array(QUESTIONS.length).fill(null);
-  setHTML(body, html`<div class="card"><h3>🧩 Em thích những hoạt động nào?</h3>
-    <p class="muted">36 câu · khoảng 7 phút. Không có đáp án đúng/sai – hãy chọn theo cảm nhận thật của em.</p>
-    <div class="progress" style="margin:10px 0"><span id="qProg" style="width:0%"></span></div><p class="small muted" id="qCount">0/36</p>
-    <form id="qf" class="stack">${QUESTIONS.map((q, i) => html`<fieldset class="q-card card flat" style="margin:0"><legend class="small muted">Câu ${i + 1}</legend><b>${q.text}</b>
-      <div class="likert">${LIKERT.map(([v, l]) => html`<label class="choice"><input type="radio" name="q${i}" value="${v}"><span>${l}</span></label>`)}</div></fieldset>`)}
-      <p class="form-err" id="qErr" hidden></p>
-      <button class="btn btn-primary btn-lg" type="submit">✨ Xem kết quả</button></form></div>`);
-  const f = $('#qf', body);
-  f.addEventListener('change', (e) => {
-    const m = e.target.name?.match(/^q(\d+)$/); if (!m) return;
-    answers[Number(m[1])] = Number(e.target.value);
-    const n = answers.filter((a) => a != null).length;
-    $('#qProg', body).style.width = `${(n / QUESTIONS.length) * 100}%`; $('#qCount', body).textContent = `${n}/${QUESTIONS.length}`;
+  // Mỗi lần một câu, bấm là sang câu sau. Bài làm dở được giữ trong phiên này để em quay lại làm tiếp.
+  const KEY = `holland:${user.studentId}`; const N = QUESTIONS.length; let answers = [];
+  try { answers = JSON.parse(sessionStorage.getItem(KEY) || '[]').filter((x) => [0, 1, 2].includes(x)).slice(0, N); } catch { answers = []; }
+  let i = Math.min(answers.length, N - 1); let busy = false;
+  const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(answers)); } catch { /* máy không cho lưu */ } };
+  const draw = () => {
+    const full = answers.length === N;
+    setHTML(body, html`<div class="card quiz" id="quiz"><div class="row-between"><b>🧩 Em có thích việc này không?</b><span class="small muted" id="qCount">${Math.min(i + 1, N)}/${N}</span></div>
+      <div class="progress" style="margin:10px 0 18px"><span id="qProg" style="width:${(answers.length / N) * 100}%"></span></div>
+      <p class="quiz-q" aria-live="polite">${QUESTIONS[i].text}</p>
+      <div class="quiz-opts">${[...LIKERT].reverse().map(([v, l]) => html`<button class="quiz-opt ${answers[i] === v ? 'picked' : ''}" data-ans="${v}"><span aria-hidden="true">${l.split(' ')[0]}</span>${l.split(' ').slice(1).join(' ')}</button>`)}</div>
+      <div class="row-between" style="margin-top:14px"><button class="btn btn-sm" data-prev ${i === 0 ? 'disabled' : ''}>← Câu trước</button>${full ? html`<button class="btn btn-primary" data-finish>✨ Xem kết quả</button>` : html`<span class="small muted">${answers.length ? 'Không có đáp án đúng hay sai.' : 'Chọn theo cảm nhận thật, khoảng 4 phút.'}</span>`}</div></div>`);
+  };
+  const finish = async () => {
+    const r = score(answers); const top = topCode(r);
+    try { await saveCareer(user, { riasec: r, riasecTop: top, riasecAt: serverTimestamp() }); sessionStorage.removeItem(KEY); toast('Đã lưu kết quả!'); ctx.go('#/huong-nghiep?tab=trac-nghiem'); } catch (err) { showError(err); }
+  };
+  draw();
+  on(body, 'click', '[data-ans]', (e, t) => {
+    if (busy) return; answers[i] = Number(t.dataset.ans); keep(); t.classList.add('picked'); busy = true;
+    setTimeout(() => { busy = false; if (!t.isConnected) return; if (answers.length === N) { if (i === N - 1) return finish(); i++; } else i = answers.length; draw(); }, calmMode() ? 0 : 160);
   });
-  f.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const miss = answers.findIndex((a) => a == null);
-    if (miss >= 0) { const er = $('#qErr', body); er.textContent = `Em còn câu ${miss + 1} chưa chọn.`; er.hidden = false; f.querySelectorAll('fieldset')[miss].scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    const s = score(answers);
-    try { await saveCareer(user, { riasec: s, riasecTop: topCode(s), riasecAt: serverTimestamp() }); toast('Đã lưu kết quả!'); ctx.go('#/huong-nghiep?tab=trac-nghiem'); } catch (err) { showError(err); }
-  });
+  on(body, 'click', '[data-prev]', () => { if (i > 0) { i--; draw(); } });
+  on(body, 'click', '[data-finish]', finish);
 }
 async function testSummary(ctx, body) {
   const [students, careers] = await Promise.all([getStudents(), list('career')]);
@@ -116,11 +123,15 @@ async function testSummary(ctx, body) {
 async function viewPaths(ctx, body) {
   const { isAdmin } = ctx;
   let data = await getContent('careerPaths', { paths: DEFAULT_PATHS });
-  const draw = () => setHTML(body, html`<div class="grid">${data.paths.map((p, i) => html`<div class="card path-card"><div style="font-size:34px">${p.emoji}</div><h3>${p.name}</h3><p>${p.desc}</p>
+  setHTML(body, html`<div id="cps"></div><h3 style="margin:18px 0 10px">🛤️ Các con đường sau lớp 9</h3><div id="ways"></div>`);
+  compassCard(ctx, $('#cps', body));
+  const hasThn = () => data.paths.some((p) => /trung học nghề/i.test(p.name));
+  const draw = () => setHTML($('#ways', body), html`${isAdmin && !hasThn() ? html`<p class="note">Bản cô đã sửa chưa có đường học mới “${PATHS.thn.name}”. <button class="btn btn-sm" data-thn>＋ Thêm vào</button></p>` : ''}<div class="grid">${data.paths.map((p, i) => html`<div class="card path-card"><div style="font-size:34px">${p.emoji}</div><h3>${p.name}</h3><p>${p.desc}</p>
       <b class="pts-plus">👍 Ưu điểm</b><ul>${p.pros.map((x) => html`<li>${x}</li>`)}</ul><b class="pts-minus">⚠️ Cần cân nhắc</b><ul>${p.cons.map((x) => html`<li>${x}</li>`)}</ul>
       ${isAdmin ? html`<button class="btn btn-sm" data-edit="${i}">✏️ Sửa</button>` : ''}</div>`)}</div>
     <p class="note" style="margin-top:12px">💡 Không có con đường nào “tốt nhất” cho tất cả. Con đường phù hợp là con đường hợp với sở thích, năng lực và hoàn cảnh của em.</p>`);
   draw();
+  on(body, 'click', '[data-thn]', async () => { const paths = [...data.paths.slice(0, 1), THN_PATH, ...data.paths.slice(1)]; try { await saveContent('careerPaths', { paths }); data.paths = paths; draw(); toast('Đã thêm Trung học nghề.'); } catch (err) { showError(err); } });
   on(body, 'click', '[data-edit]', async (e, t) => {
     const i = Number(t.dataset.edit); const p = data.paths[i];
     const v = await formDialog({ title: `Sửa: ${p.name}`, wide: true, fields: [
@@ -221,12 +232,13 @@ async function viewDream(ctx, body) {
     return;
   }
   const c = await getCareer(user.studentId);
-  setHTML(body, html`<div class="card warm"><h3>💭 Ước mơ của em</h3><p class="muted">Em mơ ước làm nghề gì? Vì sao? Cô sẽ dựa vào đây để tổ chức các buổi hướng nghiệp phù hợp.</p>
-    <div class="field"><label for="dJob">Nghề em mơ ước</label><input id="dJob" maxlength="100" value="${c.dreamJob || ''}" placeholder="VD: Bác sĩ nhi khoa"></div>
+  setHTML(body, html`<div class="grid"><div class="stack"><div class="card warm"><h3>💭 Ước mơ của em</h3><p class="muted">Em mơ ước làm nghề gì? Vì sao? Cô sẽ dựa vào đây để tổ chức các buổi hướng nghiệp phù hợp.</p>
+    <div class="field"><label for="dJob">Nghề em mơ ước</label><input id="dJob" list="jobNames" maxlength="100" value="${c.dreamJob || ''}" placeholder="VD: Bác sĩ nhi khoa"><datalist id="jobNames">${CAREERS.map((j) => html`<option value="${j.name}"></option>`)}</datalist></div>
     <div class="field"><label for="dWhy">Vì sao em thích nghề này?</label><textarea id="dWhy" rows="4" maxlength="500">${c.dreamReason || ''}</textarea></div>
-    <button class="btn btn-primary" id="dSave">💾 Lưu ước mơ</button></div>`);
+    <button class="btn btn-primary" id="dSave">💾 Lưu ước mơ</button></div><div id="ivBox"></div></div><div id="ftBox"></div></div>`);
+  interviewCard(ctx, $('#ivBox', body), c);
+  futureCard(ctx, $('#ftBox', body)).then(() => { const at = { 'phong-van': '#ivBox', thu: '#ftBox' }[ctx.query.get('o')]; if (at) $(at, body)?.scrollIntoView({ block: 'start' }); }).catch(showError);
   $('#dSave', body).onclick = async () => {
     try { await saveCareer(user, { dreamJob: $('#dJob', body).value.trim(), dreamReason: $('#dWhy', body).value.trim() }); toast('Đã lưu. Hãy nuôi dưỡng ước mơ của em nhé! 🌟'); } catch (err) { showError(err); }
   };
 }
-export { modal, avatar };

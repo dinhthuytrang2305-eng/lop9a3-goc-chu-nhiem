@@ -223,6 +223,9 @@ async function route() {
     };
     await mod.render(ctx);
     host.dataset.ready = '1';
+    // Thanh tab dài: cuộn ngang tới tab đang mở; menu bên cũng cuộn tới mục đang mở.
+    host.querySelectorAll('.tabs').forEach((t) => { const a = t.querySelector('.active'); if (a && t.scrollWidth > t.clientWidth) t.scrollLeft += a.getBoundingClientRect().left - t.getBoundingClientRect().left - (t.clientWidth - a.offsetWidth) / 2; });
+    document.querySelector('.side-nav .nav-link.active')?.scrollIntoView({ block: 'nearest' });
     if (token === navToken) countUp(host);
     // Hiệu ứng xuất hiện chỉ chạy lúc mới mở trang, không lặp lại mỗi lần bấm nút trong trang.
     setTimeout(() => host.classList.remove('enter'), 1300);

@@ -1,9 +1,10 @@
 // Tạo / xóa DỮ LIỆU MẪU để dùng thử và minh họa. Mọi tài liệu mẫu đều có cờ isSample: true.
-import { db, doc, collection, writeBatch, getDocs, query, where, Timestamp, serverTimestamp, setDoc, addDoc, updateDoc } from '../firebase.js';
+import { db, doc, collection, writeBatch, getDocs, query, where, Timestamp, serverTimestamp, setDoc, addDoc, updateDoc, deleteDoc } from '../firebase.js';
 import { todayKey, addDays, weekOf, parseKey, pad, sleep } from './ui.js';
 import { state, list, ref, getStudents, getCriteria, groupList } from './store.js';
 import { DEFAULT_CRITERIA, recomputeAll } from './scoring.js';
 import { ORDER, MAX, topCode } from './riasec.js';
+import { CAREERS, DAYS } from './careers-data.js';
 
 // ---------- Ngẫu nhiên có hạt giống (để mỗi lần tạo giống nhau) ----------
 function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -137,7 +138,9 @@ export async function createSample({ accounts = false, onProgress = () => {} } =
     if (si === 0 || !chance(0.7)) return;
     const r = Object.fromEntries(ORDER.map((k) => [k, int(1, MAX)]));
     const when = addDays(t, -int(1, 50));
-    set('career', s.id, { uid: `mau-uid-${s.id}`, studentId: s.id, name: s.name, riasec: r, riasecTop: topCode(r), riasecAt: ts(when, 20), targetScore: chance(0.6) ? int(18, 27) : null, dreamSchool: chance(0.5) ? 'THPT … (mẫu)' : '', tasks: [], dreamJob: chance(0.7) ? pick(JOBS) : '', dreamReason: '', updatedAt: ts(when, 20) });
+    set('career', s.id, { uid: `mau-uid-${s.id}`, studentId: s.id, name: s.name, riasec: r, riasecTop: topCode(r), riasecAt: ts(when, 20), targetScore: chance(0.6) ? int(18, 27) : null, dreamSchool: chance(0.5) ? 'THPT … (mẫu)' : '', tasks: [], dreamJob: chance(0.7) ? pick(JOBS) : '', dreamReason: '',
+      saved: chance(0.7) ? [...new Set(Array.from({ length: int(3, 8) }, () => pick(CAREERS).id))] : [], done: [chance(0.5) && `ngay:${pick(DAYS).id}`, chance(0.4) && 'la-ban', chance(0.2) && 'thu'].filter(Boolean),
+      interview: chance(0.25) ? { who: 'Bác hàng xóm (mẫu)', job: pick(CAREERS).name, learned: 'Nghề nào cũng có lúc vất vả, nhưng được khách cảm ơn là vui cả ngày.' } : {}, updatedAt: ts(when, 20) });
   });
 
   onProgress('Đang tạo thông báo, lịch, gương tốt…');
@@ -223,6 +226,8 @@ export async function deleteSample({ onProgress = () => {} } = {}) {
     }
   }
   SAMPLE_IDS.forEach((id) => { add(ref('adminNotes', id)); add(ref('career', id)); });
+  // Sổ tay riêng: xóa tách ra, vì thao tác này cần bản quy tắc bảo mật có mục "rieng".
+  await Promise.allSettled(SAMPLE_IDS.map((id) => deleteDoc(ref('rieng', id))));
   // Bình luận ảnh, tin nhắn thư mẫu
   const photoSnap = await getDocs(query(collection(db, 'photos'), where('isSample', '==', true)));
   for (const p of photoSnap.docs) (await getDocs(collection(db, 'photos', p.id, 'comments'))).docs.forEach((d) => add(d.ref));
