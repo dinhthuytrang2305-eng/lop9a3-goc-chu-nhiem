@@ -195,21 +195,26 @@ async function route() {
     $('#exitP').onclick = () => setPresent(false);
     return;
   }
-  setHTML(view, loadingBlock());
+  // Mỗi lần chuyển trang dùng một khung riêng: trang cũ tải xong muộn sẽ ghi vào khung đã tháo ra, không đè lên trang mới.
+  const host = document.createElement('div');
+  host.className = 'route-host';
+  view.replaceChildren(host);
+  setHTML(host, loadingBlock());
   try {
     const mod = await import(`./modules/${item.mod}.js`);
     if (token !== navToken) return;
-    view.innerHTML = '';
+    host.innerHTML = '';
     const ctx = {
-      el: view, path: base, params: segs.slice(1), query: new URLSearchParams(qs), user: state.user,
+      el: host, path: base, params: segs.slice(1), query: new URLSearchParams(qs), user: state.user,
       role: state.user.role, isAdmin: state.user.role === 'admin', settings: state.settings,
       item, cleanup: (fn) => cleanups.push(fn), rerender: () => route(), go,
       alive: () => token === navToken
     };
     await mod.render(ctx);
+    host.dataset.ready = '1';
   } catch (err) {
     console.error(err);
-    if (token === navToken) setHTML(view, html`<div class="page">${errorBlock(err)}</div>`);
+    if (token === navToken) setHTML(host, html`<div class="page">${errorBlock(err)}</div>`);
   }
   if (state.user.role === 'admin') refreshBadges();
 }
