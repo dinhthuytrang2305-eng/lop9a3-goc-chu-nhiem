@@ -15,11 +15,13 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/effects.css" media="screen">
   <script>
-    // Áp giao diện sáng/tối trước khi vẽ trang để không bị nháy màu.
+    // Áp giao diện sáng/tối và màu đã chọn trước khi vẽ trang để không bị nháy màu.
     (function () {
       try {
         var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         document.documentElement.setAttribute('data-theme', t);
+        var m = localStorage.getItem('mau');
+        if (m) document.documentElement.setAttribute('data-mau', m);
       } catch (e) { /* bỏ qua */ }
     })();
   </script>

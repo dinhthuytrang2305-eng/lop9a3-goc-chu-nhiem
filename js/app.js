@@ -3,6 +3,7 @@ import { auth, ready, onAuthStateChanged, signOut, getDoc, getCountFromServer, q
 import { ADMIN_EMAIL, APP_TITLE } from './config.js';
 import { html, setHTML, $, $$, on, icons, loadingBlock, errorBlock, toast, avatar, friendlyError, closeAllModals } from './modules/ui.js';
 import { countUp } from './modules/fx.js';
+import { applyUserMau, resetMau, syncThemeColor, openMauPicker, mauLabel } from './modules/mau.js';
 import { state, ref, col, getSettings, ROLE_LABEL, OFFICER_LABEL } from './modules/store.js';
 
 const ALL = ['admin', 'student', 'parent'];
@@ -66,7 +67,7 @@ const allowed = (it) => it.roles.includes(state.user?.role);
 const root = document.documentElement;
 function applyTheme(t) {
   root.dataset.theme = t;
-  $('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0f1729' : '#2563eb');
+  syncThemeColor();
 }
 applyTheme(localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 export const isPresenting = () => document.body.classList.contains('present');
@@ -81,6 +82,7 @@ function setPresent(onOff) {
 const appEl = $('#app');
 let cleanups = [];
 let navToken = 0;
+let offShellActions = null;
 
 function navLink(it, cls = 'nav-link') {
   return html`<a class="${cls}" href="#${it.path}" data-path="${it.path}" data-sec="${secOf(it)}"><span class="nav-emoji" aria-hidden="true">${it.emoji}</span><span class="nav-text">${itemLabel(it)}</span><span class="nav-badge" data-badge="${it.path}" hidden></span></a>`;
@@ -102,6 +104,7 @@ function renderShell() {
         <div class="topbar-title"><span class="mobile-brand" aria-hidden="true">🏫</span><h1 id="pageTitle">${APP_TITLE}</h1></div>
         <div class="topbar-actions">
           <button class="icon-btn" id="btnPresent" title="Chế độ trình chiếu" aria-label="Chế độ trình chiếu">${icons.present}</button>
+          <button class="icon-btn" id="btnMau" title="${mauLabel(u.role)}" aria-label="${mauLabel(u.role)}">${icons.palette}</button>
           <button class="icon-btn" id="btnTheme" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện sáng/tối">${root.dataset.theme === 'dark' ? icons.sun : icons.moon}</button>
           <button class="icon-btn user-btn" id="btnUser" aria-label="Tài khoản">${avatar(u.displayName, 'sm')}</button>
         </div>
@@ -118,6 +121,7 @@ function renderShell() {
         ${sections.map((sec) => html`<div class="more-sec"><div class="nav-sec-title">${sec.section}</div><div class="more-grid">${sec.items.map((it) => navLink(it, 'more-link'))}</div></div>`)}
         <div class="more-actions">
           <button class="btn" data-act="present">${icons.present} Trình chiếu</button>
+          <button class="btn" data-act="mau">${icons.palette} ${mauLabel(u.role)}</button>
           <button class="btn" data-act="theme">${icons.moon} Sáng/tối</button>
           <button class="btn btn-danger-ghost" data-act="logout">${icons.logout} Đăng xuất</button>
         </div>
@@ -133,18 +137,22 @@ function renderShell() {
     window.dispatchEvent(new CustomEvent('app:theme'));
   };
   $('#btnTheme').onclick = toggleTheme;
+  $('#btnMau').onclick = () => openMauPicker(state.user);
   $('#btnPresent').onclick = () => setPresent(!isPresenting());
   $('#presentExit').onclick = () => setPresent(false);
   $('#btnMore').onclick = () => { sheet.hidden = false; };
   sheet.addEventListener('click', (e) => {
     if (e.target === sheet || e.target.closest('[data-close-more]') || e.target.closest('a')) sheet.hidden = true;
   });
-  on(appEl, 'click', '[data-act]', (e, t) => {
+  // appEl tồn tại qua nhiều lần đăng nhập: gỡ trình nghe cũ, nếu không mỗi nút sẽ chạy nhiều lần.
+  offShellActions?.();
+  offShellActions = on(appEl, 'click', '[data-act]', (e, t) => {
     if (!t.closest('#moreSheet') && !t.closest('.user-menu') && !t.closest('.side-foot')) return;
     const act = t.dataset.act;
     if (act === 'logout') logout();
     if (act === 'present') { sheet.hidden = true; setPresent(!isPresenting()); }
     if (act === 'theme') toggleTheme();
+    if (act === 'mau') { sheet.hidden = true; openMauPicker(state.user); }
   });
   $('#btnUser').onclick = (e) => {
     e.stopPropagation();
@@ -285,6 +293,7 @@ async function boot() {
     bootEl?.remove();
     if (!fbUser) {
       state.user = null;
+      resetMau();
       document.body.classList.remove('present');
       const { renderLogin } = await import('./modules/auth.js');
       renderLogin(appEl);
@@ -293,6 +302,7 @@ async function boot() {
     setHTML(appEl, html`<div class="boot-inline">${loadingBlock('Đang mở lớp học…')}</div>`);
     try {
       state.user = await resolveProfile(fbUser);
+      applyUserMau(state.user.uid);
       await getSettings(true);
       renderShell();
       route();

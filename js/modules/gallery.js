@@ -262,7 +262,7 @@ function lightbox(ctx, photos, start, { album, autoplay = false, onChange, onDel
         ${photos.length > 1 ? html`<button class="icon-btn lb-nav lb-prev" data-lb="prev" aria-label="Ảnh trước">${icons.left}</button><button class="icon-btn lb-nav lb-next" data-lb="next" aria-label="Ảnh sau">${icons.right}</button>` : ''}</div>
       <div class="lb-bottom ${timer ? 'hide-when-play' : ''}">
         <div class="row-between"><div><b>${p.caption || ''}</b><div class="small" style="opacity:.8">📷 ${p.uploaderName || ''} · ${timeAgo(p.createdAt)}</div></div>
-          ${ok ? html`<button class="btn heart-btn ${liked ? 'on' : ''}" data-lb="heart" aria-pressed="${liked}">${liked ? icons.heartFill : icons.heart} ${p.heartCount || 0}</button>` : html`<span class="chip chip-orange">⏳ Chờ duyệt</span>`}</div>
+          ${ok ? html`<button class="btn heart-btn ${liked ? 'on' : ''}" data-lb="heart" aria-pressed="${String(liked)}">${liked ? icons.heartFill : icons.heart} ${p.heartCount || 0}</button>` : html`<span class="chip chip-orange">⏳ Chờ duyệt</span>`}</div>
         ${ok && !timer ? html`<div id="lbComments" class="stack" style="gap:2px;margin-top:8px"></div>
           <form class="chat-box" id="lbForm" style="margin-top:6px"><input id="lbText" maxlength="300" placeholder="Viết bình luận ngắn…" aria-label="Bình luận"><button class="btn" type="submit">${icons.send}</button></form>` : ''}
       </div>`);

@@ -20,7 +20,7 @@ export async function saveMood(user, mood, note = '') {
 }
 /** Ô check-in cảm xúc (dùng ở trang chủ học sinh và trang Tư vấn tâm lí). */
 export function moodPicker(current) {
-  return html`<div class="greet-mood" role="group" aria-label="Hôm nay em thấy thế nào?">${MOODS.map((m) => html`<button class="mood-btn ${current?.mood === m.v ? 'active' : ''}" data-mood="${m.v}" aria-pressed="${current?.mood === m.v}"><span class="m-emoji">${m.emoji}</span>${m.label}</button>`)}</div>`;
+  return html`<div class="greet-mood" role="group" aria-label="Hôm nay em thấy thế nào?">${MOODS.map((m) => html`<button class="mood-btn ${current?.mood === m.v ? 'active' : ''}" data-mood="${m.v}" aria-pressed="${String(current?.mood === m.v)}"><span class="m-emoji">${m.emoji}</span>${m.label}</button>`)}</div>`;
 }
 export function bindMoodPicker(root, user, onSaved) {
   on(root, 'click', '[data-mood]', async (e, t) => {

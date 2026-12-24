@@ -15,7 +15,7 @@ export async function render(ctx) {
     const liked = !!d.hearts?.[user.uid];
     return html`<div class="card" style="margin-bottom:10px"><div class="row">${avatar(d.nomineeName)}<div class="grow"><b>${d.nomineeName}</b>
       <div class="small muted">${d.nominatorName ? `Đề cử bởi ${d.nominatorName}` : 'Cô ghi nhận'} · ${timeAgo(d.createdAt)}</div></div>
-      ${mode === 'approved' ? html`<button class="btn btn-ghost heart-btn ${liked ? 'on' : ''}" data-heart="${d.id}" aria-pressed="${liked}" aria-label="Thả tim">${liked ? icons.heartFill : icons.heart} ${d.heartCount || 0}</button>` : html`<span class="chip ${d.status === 'rejected' ? 'chip-red' : 'chip-orange'}">${d.status === 'rejected' ? 'Chưa được đăng' : '⏳ Chờ cô duyệt'}</span>`}</div>
+      ${mode === 'approved' ? html`<button class="btn btn-ghost heart-btn ${liked ? 'on' : ''}" data-heart="${d.id}" aria-pressed="${String(liked)}" aria-label="Thả tim">${liked ? icons.heartFill : icons.heart} ${d.heartCount || 0}</button>` : html`<span class="chip ${d.status === 'rejected' ? 'chip-red' : 'chip-orange'}">${d.status === 'rejected' ? 'Chưa được đăng' : '⏳ Chờ cô duyệt'}</span>`}</div>
       <p style="margin:10px 0 0;white-space:pre-wrap">🌻 ${d.content}</p>
       ${isAdmin ? html`<div class="row" style="justify-content:flex-end;margin-top:8px">${mode === 'pending' ? html`<button class="btn btn-sm btn-primary" data-ok="${d.id}">✅ Duyệt & đăng</button><button class="btn btn-sm" data-no="${d.id}">Không đăng</button>` : ''}<button class="btn btn-sm btn-danger-ghost" data-del="${d.id}">Xóa</button></div>` : ''}
     </div>`;

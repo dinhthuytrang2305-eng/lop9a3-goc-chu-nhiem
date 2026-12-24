@@ -3,8 +3,28 @@
    --sec, --sec2: hai màu đậm (chữ trắng đọc rõ, tương phản ≥ 4.5).
    --secb: màu tươi để trang trí. Màu biểu đồ giữ riêng trong style.css.
    ===================================================================== */
-:root { --sec: #2563eb; --sec2: #7c3aed; --secb: #3b82f6; --sec-ink: #2563eb; --ease: cubic-bezier(.2, .8, .3, 1.2); }
-[data-sec='tongquan'] { --sec: #2563eb; --sec2: #7c3aed; --secb: #60a5fa; }
+/* "Màu của em" (js/modules/mau.js): mau1–mau3 là màu đậm cho chữ trắng, maub là màu tươi. */
+:root, [data-mau='dai-duong'] { --mau1: #2563eb; --mau2: #7c3aed; --mau3: #a21caf; --maub: #60a5fa; }
+[data-mau='hoang-hon'] { --mau1: #c2410c; --mau2: #be185d; --mau3: #7e22ce; --maub: #fb923c; }
+[data-mau='keo-ngot'] { --mau1: #be185d; --mau2: #a21caf; --mau3: #6d28d9; --maub: #f472b6; }
+[data-mau='rung-xanh'] { --mau1: #15803d; --mau2: #0f766e; --mau3: #0369a1; --maub: #4ade80; }
+[data-mau='bien-ngoc'] { --mau1: #0e7490; --mau2: #0369a1; --mau3: #4338ca; --maub: #22d3ee; }
+[data-mau='ca-tinh'] { --mau1: #334155; --mau2: #1e293b; --mau3: #4338ca; --maub: #94a3b8; }
+:root { --mesh1: #fff0f8; --mesh2: #ebf3ff; --mesh3: #fff3d6; }
+:root[data-theme='dark'] { --mesh1: #2a1638; --mesh2: #132350; --mesh3: #2a2114; }
+/* Khi đã chọn màu khác mặc định: nút, liên kết, nền đổi theo. */
+:root[data-mau] {
+  --primary: var(--mau1); --primary-strong: color-mix(in srgb, var(--mau1) 82%, #000); --primary-soft: color-mix(in srgb, var(--maub) 17%, #fff);
+  --bg: color-mix(in srgb, var(--maub) 6%, #fafbfe); --surface-2: color-mix(in srgb, var(--maub) 10%, #fff); --surface-3: color-mix(in srgb, var(--maub) 20%, #fff);
+  --mesh1: color-mix(in srgb, var(--mau3) 6%, #fff); --mesh2: color-mix(in srgb, var(--maub) 13%, #fff); --mesh3: #fff6e0;
+}
+:root[data-mau][data-theme='dark'] {
+  --primary: var(--maub); --primary-strong: color-mix(in srgb, var(--maub) 72%, #fff); --primary-soft: color-mix(in srgb, var(--maub) 17%, #161f36);
+  --bg: #0d1426; --surface-2: color-mix(in srgb, var(--maub) 7%, #1a2440); --surface-3: color-mix(in srgb, var(--maub) 12%, #222d52);
+  --mesh1: color-mix(in srgb, var(--mau3) 24%, #0d1426); --mesh2: color-mix(in srgb, var(--mau1) 16%, #0d1426); --mesh3: #2a2114;
+}
+:root { --sec: var(--mau1); --sec2: var(--mau2); --secb: var(--maub); --sec-ink: var(--mau1); --ease: cubic-bezier(.2, .8, .3, 1.2); }
+[data-sec='tongquan'] { --sec: var(--mau1); --sec2: var(--mau2); --secb: var(--maub); }
 [data-sec='thidua'] { --sec: #c2410c; --sec2: #b45309; --secb: #fb923c; }
 [data-sec='hocsinh'] { --sec: #0f766e; --sec2: #0e7490; --secb: #14b8a6; }
 [data-sec='ketnoi'] { --sec: #0369a1; --sec2: #2563eb; --secb: #38bdf8; }
@@ -20,21 +40,15 @@
 body::before {
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(42vmax 42vmax at 100% -6%, #fff0f8, transparent 70%),
-    radial-gradient(46vmax 46vmax at -8% 38%, #ebf3ff, transparent 70%),
-    radial-gradient(40vmax 40vmax at 88% 104%, #fff3d6, transparent 70%);
-}
-:root[data-theme='dark'] body::before {
-  background:
-    radial-gradient(42vmax 42vmax at 100% -6%, #2a1638, transparent 70%),
-    radial-gradient(46vmax 46vmax at -8% 38%, #132350, transparent 70%),
-    radial-gradient(40vmax 40vmax at 88% 104%, #2a2114, transparent 70%);
+    radial-gradient(42vmax 42vmax at 100% -6%, var(--mesh1), transparent 70%),
+    radial-gradient(46vmax 46vmax at -8% 38%, var(--mesh2), transparent 70%),
+    radial-gradient(40vmax 40vmax at 88% 104%, var(--mesh3), transparent 70%);
 }
 .topbar::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: linear-gradient(90deg, var(--sec), var(--secb), var(--sec2)); }
 
 /* ---------- Khung chào ---------- */
 .hero, :root[data-theme='dark'] .hero { background: linear-gradient(120deg, var(--sec), var(--sec2)); box-shadow: 0 12px 30px color-mix(in srgb, var(--sec2) 28%, transparent); }
-.hero.hero-home, :root[data-theme='dark'] .hero.hero-home { background: linear-gradient(120deg, #2563eb, #7c3aed 58%, #a21caf); }
+.hero.hero-home, :root[data-theme='dark'] .hero.hero-home { background: linear-gradient(120deg, var(--mau1), var(--mau2) 58%, var(--mau3)); }
 .hero p { opacity: 1; }
 .hero::after { background: rgba(255, 255, 255, .1); animation: drift 12s ease-in-out infinite alternate; }
 .hero > .hero-deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
@@ -79,9 +93,9 @@ body::before {
 .tab.active { background: linear-gradient(100deg, var(--sec), var(--sec2)); border-color: transparent; color: #fff; box-shadow: 0 5px 14px color-mix(in srgb, var(--sec) 28%, transparent); }
 .tab.active .badge { color: #b91c1c; }
 .btn { transition: background .15s, transform .15s, box-shadow .15s; }
-.btn-primary { background: linear-gradient(100deg, #2563eb, #5b45e8); border-color: transparent; color: #fff; }
-.btn-primary:hover { background: linear-gradient(100deg, #1d4ed8, #4c37d6); }
-.btn-primary:not(:disabled):hover, .btn-accent:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(60, 60, 200, .26); }
+.btn-primary { background: linear-gradient(100deg, var(--mau1), var(--mau2)); border-color: transparent; color: #fff; }
+.btn-primary:hover { background: linear-gradient(100deg, color-mix(in srgb, var(--mau1) 85%, #000), color-mix(in srgb, var(--mau2) 85%, #000)); }
+.btn-primary:not(:disabled):hover, .btn-accent:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 8px 18px color-mix(in srgb, var(--mau2) 30%, transparent); }
 .btn-accent:not(:disabled):hover { box-shadow: 0 8px 18px rgba(245, 165, 36, .38); }
 .btn:not(:disabled):active { transform: scale(.96); box-shadow: none; }
 
@@ -142,6 +156,19 @@ body::before {
 .login-bubbles span:nth-child(1) { background: #bfdbfe; } .login-bubbles span:nth-child(2) { background: #fde68a; }
 .login-bubbles span:nth-child(3) { background: #fbcfe8; } .login-bubbles span:nth-child(4) { background: #fed7aa; }
 .login-bubbles span:nth-child(5) { background: #bbf7d0; } .login-bubbles span:nth-child(6) { background: #ddd6fe; }
+
+/* ---------- Bảng chọn màu ---------- */
+@media (max-width: 480px) { #btnPresent { display: none; } } /* máy nhỏ: nút Trình chiếu vẫn có trong menu Thêm */
+.mau-grid { display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mau-btn { display: grid; justify-items: center; gap: 8px; padding: 12px 6px; border-radius: 18px; border: 3px solid transparent; background: var(--surface-2); color: var(--text); cursor: pointer; font-size: .88rem; transition: transform .2s var(--ease), border-color .15s; }
+.mau-btn:hover { transform: translateY(-3px); }
+.mau-btn[aria-pressed='true'] { border-color: var(--primary); }
+.mau-btn[aria-pressed='true'] b::before { content: '✓ '; }
+.mau-chip { display: grid; place-items: center; width: 100%; max-width: 128px; height: 58px; border-radius: 14px; font-size: 26px; background: linear-gradient(120deg, var(--mau1), var(--mau2) 58%, var(--mau3)); }
+/* Vắng có phép luôn màu xanh, không đổi theo màu đã chọn, để khỏi lẫn với đi trễ / không phép. */
+.att-tile.att-p { border-color: #2563eb; background: color-mix(in srgb, #3b82f6 18%, var(--surface)); }
+.att-tile.att-p .att-state { color: #1d4ed8; }
+:root[data-theme='dark'] .att-tile.att-p .att-state { color: #93b4ff; }
 
 /* ---------- Chuyển động ---------- */
 .route-host.enter .page > *, .route-host.enter .page > :is(.grid, .grid-2, .stats, .album-grid) > * { animation: rise .45s cubic-bezier(.2, .8, .3, 1) both; }

@@ -44,7 +44,7 @@ Web quản lí lớp chủ nhiệm THCS dành cho **giáo viên chủ nhiệm (G
 | **Góc ảnh lớp** | Album; GVCN đăng thẳng, học sinh gửi ảnh chờ duyệt; xem lưới, phóng to, thả tim, bình luận ngắn, trình chiếu. Chỉ thành viên lớp xem được. |
 | **Thống kê & minh chứng SKKN** | Biểu đồ theo tháng: điểm thi đua TB, tỉ lệ chuyên cần, số thư "Khi em cần" + thời gian phản hồi TB, tỉ lệ phụ huynh đọc thông báo, chỉ số cảm xúc lớp, tỉ lệ hoàn thành trắc nghiệm hướng nghiệp. So sánh **trước – sau** theo khoảng ngày chọn. Xuất CSV, in báo cáo. Trang **Giới thiệu sáng kiến** (tên, mục tiêu, biện pháp – GVCN tự nhập). |
 | **Dữ liệu** | Nhập/xuất CSV (UTF-8 có BOM, mở được bằng Excel) cho danh sách học sinh, điểm thi đua, điểm danh. **Tạo dữ liệu mẫu** (40 học sinh ảo, 4 tổ, 8 tuần thi đua…) và **Xóa dữ liệu mẫu**. Sao lưu / khôi phục toàn bộ bằng tệp JSON. |
-| **Giao diện** | Tiếng Việt, phông Be Vietnam Pro; điện thoại có thanh điều hướng dưới + menu "Thêm", máy tính có thanh bên trái; sáng/tối; **chế độ trình chiếu** (chữ to, ẩn thông tin riêng tư) để chiếu lên màn hình lớp. |
+| **Giao diện** | Tiếng Việt, phông Be Vietnam Pro; điện thoại có thanh điều hướng dưới + menu "Thêm", máy tính có thanh bên trái; sáng/tối; **"Màu của em"** 🎨 để mỗi người tự chọn 1 trong 6 tông màu (lưu trên máy, không tốn dữ liệu Firebase); **chế độ trình chiếu** (chữ to, ẩn thông tin riêng tư) để chiếu lên màn hình lớp. |
 
 ---
 
