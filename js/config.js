@@ -3,21 +3,21 @@
 //  Cô chỉ cần sửa file này (và email trong firestore.rules).
 // =====================================================================
 
-// ⚠️ CẦN ĐIỀN (1): DÁN firebaseConfig VÀO ĐÂY
+// (1) firebaseConfig của dự án – ĐÃ ĐIỀN. Chỉ sửa khi chuyển sang dự án Firebase khác.
 // Lấy ở Firebase Console → ⚙️ Project settings → General → Your apps → Web app
 // → "SDK setup and configuration" → chọn "Config", rồi chép đè cả khối bên dưới.
 export const firebaseConfig = {
-  apiKey: 'DAN_API_KEY_VAO_DAY',
-  authDomain: 'ten-du-an.firebaseapp.com',
-  projectId: 'ten-du-an',
-  storageBucket: 'ten-du-an.firebasestorage.app',
-  messagingSenderId: '000000000000',
-  appId: '1:000000000000:web:0000000000000000000000'
+  apiKey: 'AIzaSyC17wfni1WCOGBfBzV312P9LxH4T8Sjcrg',
+  authDomain: 'lop9a3-goc-chu-nhiem.firebaseapp.com',
+  projectId: 'lop9a3-goc-chu-nhiem',
+  storageBucket: 'lop9a3-goc-chu-nhiem.firebasestorage.app',
+  messagingSenderId: '691632183392',
+  appId: '1:691632183392:web:056fbeaebc52edc5c90b05'
 };
 
-// ⚠️ CẦN ĐIỀN (2): GMAIL CỦA CÔ (tài khoản Google dùng làm quản trị – GVCN).
+// (2) Gmail quản trị (GVCN) – ĐÃ ĐIỀN.
 // Phải trùng tuyệt đối với email ghi trong file firestore.rules.
-export const ADMIN_EMAIL = 'gmail-cua-co@gmail.com';
+export const ADMIN_EMAIL = 'dinhthuytrang2305@gmail.com';
 
 // Tên miền ảo để đổi mã đăng nhập (hs01, ph01…) thành email cho Firebase.
 // Tên miền ".invalid" được dành riêng, không tồn tại thật nên không ai nhận được thư.

@@ -2,8 +2,8 @@ rules_version = '2';
 
 // =====================================================================
 //  LỚP 9A3 – GÓC CHỦ NHIỆM · Quy tắc bảo mật Cloud Firestore
-//  ⚠️ CẦN SỬA: thay gmail-cua-co@gmail.com ở hàm isAdmin() bằng Gmail của cô
-//     (trùng với ADMIN_EMAIL trong js/config.js), rồi Publish.
+//  ⚠️ Email quản trị (GVCN) nằm ở hàm isAdmin(), phải trùng với ADMIN_EMAIL trong js/config.js.
+//     Đổi email thì sửa cả hai chỗ, rồi dán lại file này vào Firestore → Rules và Publish.
 //  Nguyên tắc: mặc định TỪ CHỐI tất cả, chỉ mở quyền theo từng collection.
 // =====================================================================
 service cloud.firestore {
@@ -13,7 +13,7 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isAdmin() {
       return signedIn()
-        && request.auth.token.get('email', '') == 'gmail-cua-co@gmail.com'
+        && request.auth.token.get('email', '') == 'dinhthuytrang2305@gmail.com'
         && request.auth.token.get('email_verified', false) == true;
     }
     function userPath() { return /databases/$(database)/documents/users/$(request.auth.uid); }

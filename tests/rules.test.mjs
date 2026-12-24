@@ -7,7 +7,8 @@ import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, serverTimestamp, writeBatch, addDoc
 } from 'firebase/firestore';
 
-const ADMIN = 'gmail-cua-co@gmail.com';
+// Lấy email quản trị từ js/config.js: nếu config và firestore.rules không khớp nhau, các bài kiểm tra GVCN sẽ hỏng.
+const ADMIN = readFileSync(new URL('../js/config.js', import.meta.url), 'utf8').match(/ADMIN_EMAIL = '([^']+)'/)[1];
 let env;
 const ctx = {};
 
