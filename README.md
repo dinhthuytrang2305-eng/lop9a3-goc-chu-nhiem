@@ -28,7 +28,7 @@ Web quản lí lớp chủ nhiệm THCS dành cho **giáo viên chủ nhiệm (G
 | Nhóm | Nội dung |
 |---|---|
 | **Trang chủ theo vai trò** | GVCN thấy việc cần làm hôm nay (thư mới, điểm chờ duyệt, góp ý, cảnh báo cảm xúc…). Học sinh thấy nhiệt kế cảm xúc, bảng tin, thi đua, trực nhật, đếm ngược thi vào 10. |
-| **Thi đua nề nếp** | Tiêu chí cộng/trừ; chấm nhanh theo tiêu chí hoặc **gõ thẳng một con số tổng**; cán sự (lớp trưởng, tổ trưởng) nhập điểm ở trạng thái *chờ duyệt*; GVCN duyệt. Tự tính tổng; xếp hạng tuần/tháng/học kì; biểu đồ tiến bộ. Bảng xếp hạng **tổ** công khai; điểm trừ **từng em** chỉ em đó và GVCN xem được. |
+| **Thi đua nề nếp** | Tiêu chí cộng/trừ; chấm nhanh theo tiêu chí hoặc **gõ thẳng một con số tổng**; ban cán sự (lớp trưởng, lớp phó, lớp phó lao động, lớp phó trật tự, sao đỏ, tổ trưởng) nhập điểm ở trạng thái *chờ duyệt*; GVCN duyệt. Tự tính tổng; xếp hạng tuần/tháng/học kì; biểu đồ tiến bộ. Bảng xếp hạng **tổ** công khai; điểm trừ **từng em** chỉ em đó và GVCN xem được. |
 | **Vinh danh** | Tự gợi ý Tổ xuất sắc tuần, Ngôi sao tháng, Học sinh tiến bộ; trình chiếu toàn màn hình có pháo giấy. |
 | **Hồ sơ học sinh** | Thông tin chung, họ tên và SĐT phụ huynh (để cô liên hệ), ghi chú riêng của GVCN (chỉ GVCN xem). |
 | **Nhật ký chủ nhiệm** | Chỉ GVCN. |
@@ -149,7 +149,7 @@ Thiếu bước này thì nút "Đăng nhập bằng Google" sẽ báo lỗi *un
 2. **🔑 Tài khoản → Cấp tài khoản**: web tạo cho mỗi em 1 tài khoản (hs01, hs02… theo STT), mật khẩu ngẫu nhiên 8 kí tự. Cô vẫn đăng nhập trong lúc tạo.
 3. **In tất cả phiếu**: mỗi phiếu có địa chỉ web, mã, mật khẩu. Cắt phát riêng cho từng em.
 4. **🧑‍🎓 Hồ sơ học sinh → 👥 Chia tổ**: bấm số tổ cạnh tên từng em rồi **Lưu** (bỏ qua nếu tệp CSV đã có cột Tổ).
-5. **🔑 Tài khoản → 🎖️ Tổ trưởng nhập điểm**: chọn tổ trưởng cho từng tổ. Mỗi em chỉ nhập được cho tổ mình; đổi người thì em cũ tự thôi quyền. Lớp trưởng chọn ở cột **Cán sự**.
+5. **🔑 Tài khoản → 🎖️ Ban cán sự nhập điểm**: chọn tổ trưởng cho từng tổ (chỉ nhập được cho tổ mình; đổi người thì em cũ tự thôi quyền) và cán sự lớp: lớp trưởng, lớp phó, lớp phó lao động, lớp phó trật tự, sao đỏ (nhập được cho cả lớp, mỗi chức giao được nhiều em, bấm ✕ để thôi giao). Mỗi em giữ một chức; chức vụ tự hiện ở **Lớp mình → Ban cán sự**.
 
 > Nhập lại tệp CSV để bổ sung thông tin: web nhận ra em đã có theo **họ tên**, ô trống không xóa thông tin cũ.
 >
@@ -178,7 +178,7 @@ Kí hiệu: **Đ** = đọc, **G** = ghi (tạo/sửa/xóa), **–** = không c�
 | Thông tin riêng: ngày sinh đủ, SĐT, địa chỉ, sở thích (`studentPrivate`) | Đ, G | Đ của **mình** |
 | Ghi chú riêng của GVCN (`adminNotes`), **nhật ký chủ nhiệm** (`journal`), số liệu tổng hợp (`adminData`), phiếu tài khoản (`accountSlips`) | Đ, G | – |
 | Bảng xếp hạng tổ & vinh danh (`boards`) | Đ, G | Đ |
-| Điểm thi đua từng em (`scores`) | Đ, G, duyệt | Đ điểm của **mình**. Cán sự: tạo điểm **chờ duyệt** (tổ trưởng cho tổ mình, lớp trưởng cho cả lớp), đúng số điểm của tiêu chí, không gõ được số tùy ý; xóa điểm mình nhập khi còn chờ. **Không sửa được điểm.** |
+| Điểm thi đua từng em (`scores`) | Đ, G, duyệt | Đ điểm của **mình**. Cán sự: tạo điểm **chờ duyệt** (tổ trưởng cho tổ mình; lớp trưởng, các lớp phó, sao đỏ cho cả lớp), đúng số điểm của tiêu chí hoặc một con số tổng từ −999 đến 999; xóa điểm mình nhập khi còn chờ. **Không sửa được điểm.** |
 | Bảng tin (`announcements`) | Đ, G | Đ tin gửi cả lớp / học sinh; chỉ đánh dấu "đã đọc" cho mình |
 | Góp ý (`suggestions`) | Đ, trả lời | Tạo (≤ 2000 kí tự); Đ góp ý của **mình** |
 | Gương tốt việc tốt (`goodDeeds`) | Đ, G, duyệt | Đ tin đã duyệt; đề cử (chờ duyệt); thả tim |
@@ -235,7 +235,7 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 
 **Mỗi ngày (5 phút):**
 1. **Trang chủ**: xem nhanh thư mới (thư có 🚩 cờ đỏ cần xem **ngay**), cảnh báo cảm xúc, điểm chờ duyệt.
-2. **🏆 Thi đua → Chấm nhanh**: chọn em → gõ số vào khung **⚡ Ghi nhanh tổng điểm** (VD `15`, muốn trừ thì gõ `-5`) rồi Enter, hoặc bấm từng tiêu chí. **Ghi, sang em tiếp ›** để nhập lần lượt cả lớp. **Duyệt điểm**: điểm tổ trưởng nhập xếp theo từng tổ, duyệt từng lượt, cả tổ hoặc tất cả; lượt tự chấm cho mình có nhãn cảnh báo.
+2. **🏆 Thi đua → Chấm nhanh**: chọn em → gõ số vào khung **⚡ Ghi nhanh tổng điểm** (VD `15`, muốn trừ thì gõ `-5`) rồi Enter, hoặc bấm từng tiêu chí. **Ghi, sang em tiếp ›** để nhập lần lượt cả lớp. **Duyệt điểm**: điểm cán sự nhập xếp theo từng tổ, ghi rõ ai nhập và giữ chức gì, duyệt từng lượt, cả tổ hoặc tất cả; lượt tự chấm cho mình có nhãn cảnh báo.
 3. **💌 Khi em cần**: đọc và trả lời thư.
 
 **Mỗi tuần:** xem **Xếp hạng** tuần; **🌟 Vinh danh → Trình chiếu vinh danh** trong giờ sinh hoạt lớp (bật **chế độ trình chiếu** 🖥 trước khi chiếu); đăng **Bảng tin**.
@@ -250,7 +250,7 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 
 1. Mở địa chỉ web trên phiếu → nhập **mã** (ví dụ `hs07`) và **mật khẩu** trên phiếu → **Đăng nhập**. Chỉ tick "Ghi nhớ đăng nhập" nếu là máy riêng của em.
 2. **Mỗi ngày**: chọn cảm xúc trên trang chủ (😄 → 😢). Chỉ cô và em xem được cảm xúc của em.
-3. **Thi đua**: xem bảng xếp hạng tổ, điểm cộng/trừ của riêng em. Nếu em là **lớp trưởng/tổ trưởng**: vào **Thi đua → Nhập điểm** để ghi điểm cho bạn; điểm chờ cô duyệt.
+3. **Thi đua**: xem bảng xếp hạng tổ, điểm cộng/trừ của riêng em. Nếu em trong **ban cán sự** (tổ trưởng, lớp trưởng, lớp phó, sao đỏ…): vào **Thi đua → Nhập điểm** để ghi điểm cho bạn theo tiêu chí hoặc gõ thẳng số tổng; điểm chờ cô duyệt.
 4. **🎵 Góc âm nhạc** (nút nốt nhạc trên đầu trang): chọn **Thư giãn** hoặc **Truyền động lực**. Trong giờ học nhớ tắt nhạc.
 5. **💌 Khi em cần**: viết thư cho cô khi em có chuyện muốn chia sẻ. Gửi **có tên** để trò chuyện với cô, hoặc **ẩn danh**: hãy **chép lại mã thư bí mật** để quay lại đọc lời cô. Chỉ cô và em đọc được thư.
 6. **Nếu em đang gặp nguy hiểm hoặc có ý định làm hại bản thân: gọi ngay 111 (miễn phí, 24/7) hoặc 115, và nói với một người lớn em tin tưởng.**
@@ -269,6 +269,7 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 | Học sinh báo sai mật khẩu | Kiểm tra mã (hs + số), chữ thường. Vẫn sai → 🔑 Tài khoản → cấp lại mật khẩu → in phiếu mới. |
 | Mã ph… báo *"Tài khoản phụ huynh không còn dùng nữa"* | Đúng như vậy: web chỉ còn dành cho học sinh và cô chủ nhiệm. |
 | Học sinh đăng nhập được nhưng không thấy gì | Tài khoản đang bị khóa hoặc đã được thay bằng tài khoản mới. |
+| Cán sự ghi điểm báo *"Web chưa cho phép em ghi điểm này"* | Cô chưa dán bản `firestore.rules` mới nhất vào Firebase rồi **Publish** (Bước 4). |
 | Cấp tài khoản báo quá nhiều yêu cầu | Giới hạn ~100 tài khoản/giờ: chờ 1 giờ rồi bấm lại. |
 | Ảnh tải lên lâu | Ảnh được nén trên máy trước khi gửi; điện thoại cũ có thể mất vài giây mỗi ảnh. Có thể dùng link Google Drive (ảnh chia sẻ "Bất kì ai có đường liên kết"). |
 | Tệp CSV mở bằng Excel bị lỗi font | Web xuất UTF-8 có BOM nên Excel mở đúng. Khi nhập, lưu tệp dạng **CSV UTF-8 (Comma delimited)**. |

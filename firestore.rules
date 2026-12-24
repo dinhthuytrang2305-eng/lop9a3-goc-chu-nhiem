@@ -85,14 +85,23 @@ service cloud.firestore {
 
     // ---------- Thi đua ----------
     function officerKind() { return me().get('officer', ''); }
+    // Cán sự chấm được cho cả lớp (tổ trưởng 'to_truong' chỉ chấm cho tổ mình). Danh sách trùng với OFFICERS trong js/modules/store.js.
+    function classOfficer() { return officerKind() in ['lop_truong', 'lop_pho', 'lop_pho_lao_dong', 'lop_pho_trat_tu', 'sao_do']; }
+    // Hoặc đúng số điểm của tiêu chí, hoặc một con số tổng (criterionId rỗng, tên cố định). Cả hai đều chờ GVCN duyệt.
+    function validPoints() {
+      return d().criterionId == ''
+        ? (d().points is int && d().points != 0 && d().points >= -999 && d().points <= 999
+           && d().criterionName == (d().points > 0 ? 'Điểm cộng tổng hợp' : 'Điểm trừ tổng hợp'))
+        : d().points == get(/databases/$(database)/documents/criteria/$(d().criterionId)).data.points;
+    }
     function validOfficerScore() {
       return keysOnly(['studentId', 'group', 'criterionId', 'criterionName', 'points', 'note', 'week', 'date', 'status', 'createdBy', 'createdByName', 'createdAt'])
         && d().status == 'pending' && d().createdBy == request.auth.uid && now(d().createdAt)
         && d().studentId is string && d().group is int && isDateKey(d().week) && isDateKey(d().date)
         && str(d().note, 300) && str(d().criterionName, 100) && str(d().createdByName, 100)
-        && d().points == get(/databases/$(database)/documents/criteria/$(d().criterionId)).data.points
+        && validPoints()
         && studentDoc(d().studentId).group == d().group
-        && (officerKind() == 'lop_truong'
+        && (classOfficer()
             || (officerKind() == 'to_truong' && studentDoc(myStudentId()).group == d().group));
     }
     match /scores/{id} {

@@ -106,7 +106,7 @@ async function viewRules(ctx, body) {
 async function viewOfficers(ctx, body) {
   const students = await getStudents();
   const officers = students.filter((s) => s.position);
-  const rank = (p) => { const n = p.toLowerCase(); return n.includes('lớp trưởng') ? 0 : n.includes('lớp phó') ? 1 : n.includes('tổ trưởng') ? 2 : n.includes('tổ phó') ? 3 : 4; };
+  const rank = (p) => { const n = p.toLowerCase(); return n.includes('lớp trưởng') ? 0 : n.includes('lớp phó') ? 1 : n.includes('sao đỏ') ? 2 : n.includes('tổ trưởng') ? 3 : n.includes('tổ phó') ? 4 : 5; };
   officers.sort((a, b) => rank(a.position) - rank(b.position) || (a.group || 0) - (b.group || 0));
   setHTML(body, officers.length ? html`<div class="grid-sm">${officers.map((s) => html`<div class="card center">${avatar(s.name, 'lg')}<h3 style="margin:8px 0 2px">${s.name}</h3>
     <span class="chip chip-yellow">🎖️ ${s.position}</span><div class="small muted" style="margin-top:4px">${groupName(s.group)}</div></div>`)}</div>`

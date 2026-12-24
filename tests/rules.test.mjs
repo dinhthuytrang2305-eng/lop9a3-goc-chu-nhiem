@@ -116,6 +116,40 @@ test('Cán sự: nhập điểm chờ duyệt cho tổ mình', async () => {
   await assertFails(addDoc(collection(ctx.lead, 'scores'), entry('A', 1, { points: 50 }))); // sai điểm tiêu chí
   await assertFails(addDoc(collection(ctx.s1, 'scores'), { ...entry('A', 1), createdBy: 's1' })); // không phải cán sự
   await assertSucceeds(getDocs(query(collection(ctx.lead, 'scores'), where('createdBy', '==', 'lead'))));
+  // Ghi một con số tổng: chỉ cho tổ mình, chờ duyệt, tên cố định, là số nguyên khác 0 và có giới hạn
+  const total = (sid, group, points, extra = {}) => entry(sid, group, { criterionId: '', criterionName: points > 0 ? 'Điểm cộng tổng hợp' : 'Điểm trừ tổng hợp', points, ...extra });
+  await assertSucceeds(addDoc(collection(ctx.lead, 'scores'), total('A', 1, 25)));
+  await assertSucceeds(addDoc(collection(ctx.lead, 'scores'), total('A', 1, -7)));
+  await assertFails(addDoc(collection(ctx.lead, 'scores'), total('B', 2, 25)));
+  await assertFails(addDoc(collection(ctx.lead, 'scores'), total('A', 1, 25, { status: 'approved' })));
+  await assertFails(addDoc(collection(ctx.lead, 'scores'), total('A', 1, 1000)));
+  await assertFails(addDoc(collection(ctx.lead, 'scores'), total('A', 1, 0)));
+  await assertFails(addDoc(collection(ctx.lead, 'scores'), total('A', 1, 2.5)));
+  await assertFails(addDoc(collection(ctx.lead, 'scores'), total('A', 1, 25, { criterionName: 'Cô chấm' })));
+  await assertFails(addDoc(collection(ctx.lead, 'scores'), total('A', 1, 25, { criterionName: 'Điểm trừ tổng hợp' })));
+  await assertFails(addDoc(collection(ctx.s1, 'scores'), { ...total('A', 1, 25), createdBy: 's1' })); // không phải cán sự
+});
+
+test('Cán sự lớp (lớp trưởng, lớp phó, lao động, trật tự, sao đỏ): chấm cả lớp, chờ duyệt', async () => {
+  const e = (extra = {}) => ({ studentId: 'A', group: 1, criterionId: 'c1', criterionName: 'Phát biểu', points: 2, note: '', week: '2026-11-30', date: '2026-12-01', status: 'pending', createdBy: 's2', createdByName: 'Bình', createdAt: serverTimestamp(), ...extra });
+  const total = { criterionId: '', criterionName: 'Điểm cộng tổng hợp', points: 30 };
+  for (const officer of ['lop_truong', 'lop_pho', 'lop_pho_lao_dong', 'lop_pho_trat_tu', 'sao_do']) {
+    await updateDoc(doc(ctx.admin, 'users/s2'), { officer });
+    await assertSucceeds(addDoc(collection(ctx.s2, 'scores'), e()));
+    await assertSucceeds(addDoc(collection(ctx.s2, 'scores'), e(total)));
+    await assertFails(addDoc(collection(ctx.s2, 'scores'), e({ ...total, status: 'approved' })));
+    await assertFails(addDoc(collection(ctx.s2, 'scores'), e({ points: 9 })));
+    // không thêm quyền nào khác ngoài nhập điểm
+    await assertFails(getDoc(doc(ctx.s2, 'letters/named1')));
+    await assertFails(getDoc(doc(ctx.s2, 'moods/A_2026-12-01')));
+    await assertFails(getDoc(doc(ctx.s2, 'studentPrivate/A')));
+    await assertFails(getDocs(collection(ctx.s2, 'scores')));
+    await assertFails(updateDoc(doc(ctx.s2, 'users/s2'), { officer: 'lop_truong' }));
+  }
+  for (const officer of ['', 'to_pho', 'admin']) {
+    await updateDoc(doc(ctx.admin, 'users/s2'), { officer });
+    await assertFails(addDoc(collection(ctx.s2, 'scores'), e(total)));
+  }
 });
 
 test('Tài khoản phụ huynh cũ (đã bỏ): không đọc/ghi được dữ liệu nào', async () => {

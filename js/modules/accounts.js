@@ -117,7 +117,7 @@ export async function render(ctx) {
     <div class="page-head"><div><h2>🔑 Tài khoản học sinh</h2><p>Mỗi em có 1 tài khoản. Mật khẩu chỉ cô xem được.</p></div>
       <div class="row" style="flex-wrap:wrap"><button class="btn btn-primary" data-act="provision" ${students.length ? '' : 'disabled'}>✨ Cấp tài khoản${missing ? ` (${missing} còn thiếu)` : ''}</button>
         <button class="btn" data-act="print-all" ${slips.length ? '' : 'disabled'}>🖨️ In tất cả phiếu</button></div></div>
-    <div class="note blue" style="margin-bottom:12px">ℹ️ <b>Khóa</b>: tài khoản không đọc/ghi được gì nữa (mở lại bất cứ lúc nào). <b>Cấp lại mật khẩu</b>: tạo tài khoản mới cùng mã đăng nhập, tài khoản cũ bị vô hiệu. <b>Cán sự</b> (lớp trưởng, tổ trưởng) được nhập điểm thi đua ở trạng thái chờ duyệt.</div>
+    <div class="note blue" style="margin-bottom:12px">ℹ️ <b>Khóa</b>: tài khoản không đọc/ghi được gì nữa (mở lại bất cứ lúc nào). <b>Cấp lại mật khẩu</b>: tạo tài khoản mới cùng mã đăng nhập, tài khoản cũ bị vô hiệu. <b>Cán sự</b> được nhập điểm thi đua, điểm chờ cô duyệt rồi mới tính.</div>
     <div id="leaderBox"></div>
     ${students.length ? html`<div class="card"><div class="table-wrap"><table class="table acc-table"><thead><tr><th>Học sinh</th><th>Tài khoản</th><th>Cán sự</th><th class="no-print">Phiếu</th></tr></thead><tbody>
       ${students.map((st) => { const su = acc(st.id); return html`<tr>
@@ -138,43 +138,65 @@ export async function render(ctx) {
     const arr = [acc(t.dataset.slip)].filter(Boolean).map(slipFor).filter(Boolean);
     if (arr.length) printSlips(arr); else toast('Không tìm thấy mật khẩu đã lưu – hãy cấp lại mật khẩu.', 'err');
   });
-  // Giao tổ trưởng theo từng tổ: chọn em mới thì em cũ tự thôi quyền nhập điểm.
+  // ---------- Ban cán sự nhập điểm ----------
+  const officerOf = (st) => acc(st.id)?.officer || '';
   const inGroup = (g) => students.filter((st) => Number(st.group) === g);
-  const leadersOf = (g) => inGroup(g).filter((st) => acc(st.id)?.officer === 'to_truong');
-  const drawLeaders = () => {
-    if (!students.length) return;
-    const lack = groupList().filter((g) => !leadersOf(g).length).length;
-    setHTML($('#leaderBox', el), html`<div class="card" style="margin-bottom:14px"><div class="card-head"><h3>🎖️ Tổ trưởng nhập điểm</h3><span class="chip ${lack ? 'chip-orange' : 'chip-green'}">${lack ? `Còn ${lack} tổ chưa giao` : 'Đã giao đủ'}</span></div>
-      ${students.some((st) => !Number(st.group)) ? html`<p class="note">Còn ${students.filter((st) => !Number(st.group)).length} em chưa chia tổ. Cô vào <a href="#/hoc-sinh">Hồ sơ học sinh → 👥 Chia tổ</a> trước nhé.</p>` : ''}
-      <p class="small muted">Mỗi tổ trưởng chỉ nhập được điểm cho các bạn trong tổ mình. Điểm chờ cô duyệt ở <a href="#/thi-dua?tab=duyet">Thi đua → Duyệt điểm</a> rồi mới được tính.</p>
-      <div class="grid-sm" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))">${groupList().map((g) => { const cur = leadersOf(g); return html`<div class="field" style="margin:0"><label for="ld${g}">${groupName(g)}</label>
-        <select id="ld${g}" data-leader="${g}"><option value="">— Chưa giao —</option>${inGroup(g).map((st) => { const u = acc(st.id); const off = !u ? ' (chưa có tài khoản)' : u.officer === 'lop_truong' ? ' (lớp trưởng)' : ''; return html`<option value="${st.id}" ${off ? 'disabled' : ''} ${cur[0]?.id === st.id ? 'selected' : ''}>${st.name}${off}</option>`; })}</select>
-        ${cur.length > 1 ? html`<span class="help">Đang có ${cur.length} tổ trưởng: ${cur.map((x) => x.name).join(', ')}</span>` : ''}</div>`; })}</div></div>`);
-  };
-  drawLeaders();
-  on(el, 'change', '[data-leader]', async (e, t) => {
-    const g = Number(t.dataset.leader); const next = students.find((st) => st.id === t.value); const prev = leadersOf(g).filter((st) => st !== next);
-    t.disabled = true;
+  const leadersOf = (g) => inGroup(g).filter((st) => officerOf(st) === 'to_truong');
+  const titleOf = (st, officer) => (officer !== 'to_truong' ? OFFICER_LABEL[officer] : Number(st.group) ? `Tổ trưởng ${groupName(st.group).toLowerCase()}` : 'Tổ trưởng');
+  // Chức vụ do web tự ghi thì đổi theo; chức vụ cô tự viết (VD: Lớp phó học tập) thì giữ nguyên.
+  const autoTitle = (p) => /^tổ trưởng/i.test(p) || OFFICERS.some(([v, l]) => v && l.toLowerCase() === p.toLowerCase());
+  /** changes: [[học sinh, mã chức hoặc '']]. Ghi quyền nhập điểm và chức vụ ở mục Lớp mình → Ban cán sự trong một lần. */
+  const assign = async (changes, msg) => {
     try {
-      const b = writeBatch(db); const title = `Tổ trưởng ${groupName(g).toLowerCase()}`; const local = [];
-      const change = (st, officer) => {
-        const u = acc(st.id); b.update(ref('users', u.id), { officer }); local.push(() => { u.officer = officer; });
-        // Cập nhật luôn chức vụ ở mục Ban cán sự, nhưng không đụng tới chức vụ khác cô đã ghi.
-        const isLead = /^tổ trưởng/i.test(st.position || '');
-        const position = officer ? (st.position && !isLead ? st.position : title) : (isLead ? '' : st.position || '');
+      const b = writeBatch(db); const local = [];
+      for (const [st, officer] of changes) {
+        const u = acc(st.id); const now = (st.position || '').trim();
+        b.update(ref('users', u.id), { officer }); local.push(() => { u.officer = officer; });
+        const position = now && !autoTitle(now) ? now : officer ? titleOf(st, officer) : '';
         if (position !== (st.position || '')) { b.update(ref('students', st.id), { position }); local.push(() => { st.position = position; }); }
-      };
-      prev.forEach((st) => change(st, '')); if (next) change(next, 'to_truong');
-      await b.commit(); local.forEach((f) => f());
-      [...prev, next].filter(Boolean).forEach((st) => { const s = $(`[data-officer="${acc(st.id).id}"]`, el); if (s) s.value = acc(st.id).officer; });
-      toast(next ? `Đã giao ${next.name} làm tổ trưởng ${groupName(g)}. Em ấy tải lại trang là nhập điểm được.` : `${groupName(g)} chưa có tổ trưởng nhập điểm.`);
+      }
+      await b.commit(); local.forEach((f) => f()); toast(msg);
     } catch (err) { showError(err); }
-    drawLeaders();
+    changes.forEach(([st]) => { const s = $(`[data-officer="${acc(st.id).id}"]`, el); if (s) s.value = officerOf(st); });
+    drawOfficers();
+  };
+  const optionsFor = (pool, cur = null) => pool.map((st) => {
+    const o = officerOf(st); const off = !acc(st.id) ? ' (chưa có tài khoản)' : o && st !== cur ? ` (${OFFICER_LABEL[o].toLowerCase()})` : '';
+    return html`<option value="${st.id}" ${off ? 'disabled' : ''} ${st === cur ? 'selected' : ''}>${st.name}${off}</option>`;
   });
-  on(el, 'change', '[data-officer]', async (e, t) => {
-    const u = users.find((x) => x.id === t.dataset.officer);
-    try { await updateDoc(ref('users', u.id), { officer: t.value }); u.officer = t.value; toast(t.value ? `Đã giao: ${OFFICER_LABEL[t.value]}` : 'Đã bỏ chức vụ cán sự'); } catch (err) { showError(err); t.value = u.officer || ''; }
-    drawLeaders();
+  const drawOfficers = () => {
+    if (!students.length) return;
+    const lack = groupList().filter((g) => !leadersOf(g).length).length; const noGroup = students.filter((st) => !Number(st.group)).length;
+    setHTML($('#leaderBox', el), html`<div class="card" style="margin-bottom:14px"><div class="card-head"><h3>🎖️ Ban cán sự nhập điểm</h3><span class="chip ${lack ? 'chip-orange' : 'chip-green'}">${lack ? `Còn ${lack} tổ chưa có tổ trưởng` : 'Đủ tổ trưởng'}</span></div>
+      <p class="small muted">Các em bấm theo tiêu chí hoặc ghi thẳng một con số tổng. Mọi điểm đều chờ cô duyệt ở <a href="#/thi-dua?tab=duyet">Thi đua → Duyệt điểm</a> rồi mới được tính. Mỗi em giữ một chức.</p>
+      <h4 class="post-title">👥 Tổ trưởng – chỉ chấm cho tổ mình</h4>
+      ${noGroup ? html`<p class="note">Còn ${noGroup} em chưa chia tổ. Cô vào <a href="#/hoc-sinh">Hồ sơ học sinh → 👥 Chia tổ</a> trước nhé.</p>` : ''}
+      <div class="post-grid">${groupList().map((g) => { const cur = leadersOf(g); return html`<div class="field"><label for="ld${g}">${groupName(g)}</label>
+        <select id="ld${g}" data-leader="${g}"><option value="">— Chưa giao —</option>${optionsFor(inGroup(g), cur[0])}</select>
+        ${cur.length > 1 ? html`<span class="help">Đang có ${cur.length} tổ trưởng: ${cur.map((x) => x.name).join(', ')}</span>` : ''}</div>`; })}</div>
+      <h4 class="post-title">🏫 Cán sự lớp – chấm cho cả lớp</h4>
+      <div class="post-grid">${OFFICERS.filter(([v]) => v && v !== 'to_truong').map(([v, label]) => { const cur = students.filter((st) => officerOf(st) === v); return html`<div class="field"><label for="po_${v}">${label}</label>
+        ${cur.map((st) => html`<span class="post-name">🎖️ <b>${st.name}</b><button class="icon-btn" type="button" data-unpost="${st.id}" aria-label="Thôi giao ${label} cho ${st.name}" title="Thôi giao">✕</button></span>`)}
+        <select id="po_${v}" data-post="${v}"><option value="">${cur.length ? '＋ Thêm em nữa…' : '— Chưa giao —'}</option>${optionsFor(students)}</select></div>`; })}</div></div>`);
+  };
+  drawOfficers();
+  on(el, 'change', '[data-leader]', (e, t) => {
+    const g = Number(t.dataset.leader); const next = students.find((st) => st.id === t.value); t.disabled = true;
+    const prev = leadersOf(g).filter((st) => st !== next); // chọn em mới thì em cũ tự thôi quyền
+    return assign([...prev.map((st) => [st, '']), ...(next ? [[next, 'to_truong']] : [])],
+      next ? `Đã giao ${next.name} làm tổ trưởng ${groupName(g)}. Em ấy tải lại trang là nhập điểm được.` : `${groupName(g)} chưa có tổ trưởng nhập điểm.`);
+  });
+  on(el, 'change', '[data-post]', (e, t) => {
+    const st = students.find((x) => x.id === t.value); if (!st) return null; t.disabled = true;
+    return assign([[st, t.dataset.post]], `Đã giao ${st.name}: ${OFFICER_LABEL[t.dataset.post]}. Em ấy tải lại trang là nhập điểm được.`);
+  });
+  on(el, 'click', '[data-unpost]', (e, t) => {
+    const st = students.find((x) => x.id === t.dataset.unpost); t.disabled = true;
+    return assign([[st, '']], `${st.name} thôi nhập điểm.`);
+  });
+  on(el, 'change', '[data-officer]', (e, t) => {
+    const u = users.find((x) => x.id === t.dataset.officer); const st = students.find((x) => x.id === u.studentId);
+    return assign([[st, t.value]], t.value ? `Đã giao ${st.name}: ${OFFICER_LABEL[t.value]}.` : `${st.name} thôi nhập điểm.`);
   });
   on(el, 'click', '[data-lock]', async (e, t) => {
     const u = users.find((x) => x.id === t.dataset.lock);

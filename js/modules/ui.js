@@ -86,6 +86,7 @@ export function toast(message, type = 'ok', opts = {}) {
     b.onclick = () => { opts.action.run(); t.remove(); };
     t.append(b);
   }
+  while (toastWrap.children.length > 1) toastWrap.firstElementChild.remove(); // tối đa 2 thông báo, để không che màn hình khi thao tác nhanh
   toastWrap.append(t);
   setTimeout(() => t.classList.add('out'), opts.duration || (type === 'err' ? 6000 : 3200));
   setTimeout(() => t.remove(), (opts.duration || (type === 'err' ? 6000 : 3200)) + 400);
@@ -161,7 +162,8 @@ export function modal({ title = '', body = '', wide = false, actions = null, onC
   openModals.add(close);
   document.addEventListener('keydown', onKey);
   back.addEventListener('click', (e) => { if (e.target === back || e.target.closest('[data-close]')) close(); });
-  setTimeout(() => (back.querySelector('[autofocus]') || back.querySelector('.modal-body input, .modal-body textarea, .modal-body select, .modal-foot .btn-primary'))?.focus(), 30);
+  // Đặt con trỏ sẵn cho tiện, trừ khi người dùng đã kịp bấm vào một ô trong khung.
+  setTimeout(() => !back.contains(document.activeElement) && (back.querySelector('[autofocus]') || back.querySelector('.modal-body input, .modal-body textarea, .modal-body select, .modal-foot .btn-primary'))?.focus(), 30);
   return { el: back, body: back.querySelector('.modal-body'), close };
 }
 

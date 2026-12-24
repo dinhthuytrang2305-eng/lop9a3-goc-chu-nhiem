@@ -5,13 +5,13 @@ import {
   todayKey, weekOf, addDays, fmtDate, fmtDM, fmtPoints, avatar, firstName, sum, groupBy, monthOf, fmtMonth, addMonths
 } from './ui.js';
 import {
-  state, list, ref, getStudents, getCriteria, groupName, groupList, weekLabel, weekNumber, currentWeek, semesterOf, OFFICER_LABEL
+  state, list, ref, getStudents, getCriteria, groupName, groupList, weekLabel, weekNumber, currentWeek, semesterOf, OFFICER_LABEL, OFFICER_KINDS
 } from './store.js';
 import { queueRecompute, recomputeAll, getBoard, getTotals, rankGroups, studentNet, medal, DEFAULT_CRITERIA } from './scoring.js';
 import { barChart, lineChart, SERIES } from './charts.js';
 import { burst, originOf } from './fx.js';
 
-const isOfficer = (u) => u.role === 'student' && ['lop_truong', 'to_truong'].includes(u.officer);
+const isOfficer = (u) => u.role === 'student' && OFFICER_KINDS.includes(u.officer);
 
 export async function render(ctx) {
   const { el, user, query } = ctx;
@@ -47,7 +47,7 @@ function weekPicker(wk, tab) {
   </div>`;
 }
 
-// ---------- Chấm nhanh (GVCN) / Nhập điểm tổ (cán sự) ----------
+// ---------- Chấm nhanh (GVCN) / Nhập điểm (cán sự) ----------
 async function viewScoring(ctx, body, mode) {
   const { user, query } = ctx;
   const tab = mode === 'admin' ? 'cham' : 'nhap';
@@ -69,7 +69,8 @@ async function viewScoring(ctx, body, mode) {
   if (!students.length) { setHTML(body, html`<div class="card">${emptyState('🧑‍🎓', 'Chưa có danh sách học sinh.', 'Thêm học sinh ở trang Hồ sơ học sinh hoặc tạo dữ liệu mẫu.')}</div>`); return; }
   const selected = new Set();
   let multi = false;
-  const netOf = (sid) => sum(entries.filter((e) => e.studentId === sid && (mode === 'officer' || e.status === 'approved')), (e) => e.points);
+  // GVCN: tổng điểm đã duyệt của em. Cán sự: tổng điểm chính mình đã nhập cho bạn (không xem được điểm người khác nhập).
+  const netOf = (sid) => sum(entries.filter((e) => e.studentId === sid && (mode === 'officer' ? e.status !== 'rejected' : e.status === 'approved')), (e) => e.points);
   const draw = () => {
     const byGroup = groupBy(scope, (s) => s.group || 0);
     setHTML(body, html`
@@ -81,14 +82,14 @@ async function viewScoring(ctx, body, mode) {
         </div>
       </div>
       ${mode === 'admin' && scope.some((s) => !Number(s.group)) ? html`<p class="note">Có em chưa chia tổ: điểm chấm lúc này không được cộng cho tổ nào. <a href="#/hoc-sinh">Chia tổ</a> trước khi chấm.</p>` : ''}
-      ${mode === 'officer' ? html`<p class="note blue">Điểm em nhập sẽ ở trạng thái <b>chờ duyệt</b> cho đến khi cô xác nhận. ${user.officer === 'to_truong' ? 'Tổ trưởng nhập điểm cho các bạn trong tổ mình; điểm em tự chấm cho mình sẽ được đánh dấu để cô xem lại.' : 'Lớp trưởng nhập được cho cả lớp.'}</p>` : ''}
+      ${mode === 'officer' ? html`<p class="note blue">Điểm em nhập sẽ ở trạng thái <b>chờ duyệt</b> cho đến khi cô xác nhận. ${user.officer === 'to_truong' ? 'Tổ trưởng nhập điểm cho các bạn trong tổ mình; điểm em tự chấm cho mình sẽ được đánh dấu để cô xem lại.' : `${OFFICER_LABEL[user.officer]} nhập được cho cả lớp.`}</p>` : ''}
       ${[...byGroup.keys()].sort().map((g) => html`
         <div class="group-title"><span class="group-dot" style="background:${SERIES[(g - 1) % SERIES.length]}"></span>${groupName(g)} <span class="muted small">· ${byGroup.get(g).length} em</span></div>
         <div class="student-grid">${byGroup.get(g).map((s) => {
           const n = netOf(s.id);
           return html`<button class="st-tile ${selected.has(s.id) ? 'selected' : ''}" data-sid="${s.id}">
             ${avatar(s.name, 'sm')}<span class="grow"><span class="st-name">${s.name}</span>
-            <span class="st-sub">${mode === 'officer' ? `${entries.filter((e) => e.studentId === s.id).length} lượt đã nhập` : html`Tuần: <b class="${n > 0 ? 'pts-plus' : n < 0 ? 'pts-minus' : ''}">${fmtPoints(n)}</b>`}</span></span></button>`;
+            <span class="st-sub">${mode === 'officer' && !entries.some((e) => e.studentId === s.id) ? 'Chưa nhập' : html`${mode === 'officer' ? 'Đã nhập' : 'Tuần'}: <b class="${n > 0 ? 'pts-plus' : n < 0 ? 'pts-minus' : ''}">${fmtPoints(n)}</b>`}</span></span></button>`;
         })}</div>`)}
     `);
   };
@@ -107,11 +108,9 @@ async function viewScoring(ctx, body, mode) {
   function openSheet(targets, startDate = null) {
     const single = targets.length === 1 ? targets[0] : null;
     const defaultDate = startDate || (todayKey() >= wk && todayKey() <= addDays(wk, 6) ? todayKey() : wk);
-    // Ghi nhanh một con số tổng: chỉ GVCN (cán sự phải ghi đúng số điểm của tiêu chí, xem firestore.rules).
-    const fast = mode === 'admin';
     const line = single ? ordered() : [];
     const next = single ? line[line.findIndex((s) => s.id === single.id) + 1] : null;
-    const typing = fast && matchMedia('(pointer: fine)').matches; // máy tính: con trỏ đặt sẵn vào ô số; điện thoại: không bật bàn phím
+    const typing = matchMedia('(pointer: fine)').matches; // máy tính: con trỏ đặt sẵn vào ô số; điện thoại: không bật bàn phím
     const plus = criteria.filter((c) => c.points > 0); const minus = criteria.filter((c) => c.points <= 0);
     const critBtn = (c) => html`<button class="crit-btn ${c.points > 0 ? 'plus' : 'minus'}" data-cid="${c.id}"><span class="crit-emoji">${c.emoji || (c.points > 0 ? '⭐' : '⚠️')}</span><span>${c.name}</span><span class="crit-pts ${c.points > 0 ? 'pts-plus' : 'pts-minus'}">${fmtPoints(c.points)}</span></button>`;
     const m = modal({
@@ -122,7 +121,7 @@ async function viewScoring(ctx, body, mode) {
           <div class="field half"><label for="scDate">Ngày</label><input type="date" id="scDate" value="${defaultDate}" min="${wk}" max="${addDays(wk, 6)}"></div>
           <div class="field half"><label for="scNote">Ghi chú <span class="opt">(không bắt buộc)</span></label><input id="scNote" maxlength="300" placeholder="VD: tiết Toán"></div>
         </div>
-        ${fast ? html`<section class="fast" id="fast">
+        <section class="fast" id="fast">
           <div class="fast-head"><h4>⚡ Ghi nhanh tổng điểm</h4><div class="fast-total" id="fsTotal" aria-live="polite"></div></div>
           <div class="fast-row">
             <div class="seg fast-sign" role="group" aria-label="Cộng hay trừ"><button class="seg-btn" type="button" data-sign="1">＋ Cộng</button><button class="seg-btn" type="button" data-sign="-1">− Trừ</button></div>
@@ -132,7 +131,7 @@ async function viewScoring(ctx, body, mode) {
           </div>
           <div class="fast-chips">${[1, 2, 5, 10, 20].map((n) => html`<button class="fast-chip" type="button" data-add="${n}">+${n}</button>`)}<button class="fast-chip clear" type="button" data-add="0" aria-label="Đưa số điểm về 0" title="Về 0">↺</button><span class="muted small">Bấm nhiều lần để cộng dồn</span></div>
         </section>
-        <p class="fast-or"><span>hoặc bấm theo từng tiêu chí</span></p>` : ''}
+        <p class="fast-or"><span>hoặc bấm theo từng tiêu chí</span></p>
         <h4>Điểm cộng</h4><div class="crit-grid">${plus.map(critBtn)}</div>
         <h4 style="margin-top:14px">Điểm trừ</h4><div class="crit-grid">${minus.map(critBtn)}</div>
         ${single ? html`<h4 style="margin-top:16px">Đã ghi trong tuần</h4><div id="scList" class="list"></div>` : ''}`
@@ -148,38 +147,36 @@ async function viewScoring(ctx, body, mode) {
 
     // --- Ghi nhanh ---
     let sign = 1; const num = $('#fsNum', m.el);
-    const amount = () => sign * (Number(num?.value) || 0);
+    const amount = () => sign * (Number(num.value) || 0);
     const drawFast = () => {
-      if (!fast) return;
       const v = amount(); const cls = (n) => (n > 0 ? 'pts-plus' : n < 0 ? 'pts-minus' : '');
       const box = $('#fast', m.el); box.classList.toggle('minus', sign < 0);
       $$('[data-sign]', box).forEach((b) => { const a = Number(b.dataset.sign) === sign; b.classList.toggle('active', a); b.setAttribute('aria-pressed', a); });
       const now = single ? netOf(single.id) : 0;
       setHTML($('#fsTotal', box), single
-        ? html`Tổng tuần này: <b class="${cls(now)}">${fmtPoints(now)}</b>${v ? html` <span aria-label="thành">→</span> <b class="${cls(now + v)}">${fmtPoints(now + v)}</b>` : ''}`
+        ? html`${mode === 'admin' ? 'Tổng tuần này' : 'Em đã nhập tuần này'}: <b class="${cls(now)}">${fmtPoints(now)}</b>${v ? html` <span aria-label="thành">→</span> <b class="${cls(now + v)}">${fmtPoints(now + v)}</b>` : ''}`
         : html`Mỗi em: <b class="${cls(v)}">${fmtPoints(v)}</b>`);
       $$('[data-add]', box).forEach((b) => { const n = Number(b.dataset.add); if (n) b.textContent = fmtPoints(sign * n); else b.disabled = !v; });
       $('[data-fast="save"]', box).textContent = v ? `Ghi ${fmtPoints(v)} điểm` : 'Ghi điểm';
       $$('[data-fast]', box).forEach((b) => { b.disabled = !v; });
     };
-    if (fast) {
+    drawFast();
+    num.addEventListener('input', () => {
+      if (/[-−–]/.test(num.value)) sign = -1; else if (num.value.includes('+')) sign = 1; // gõ thẳng -5 hoặc +5 cũng được
+      num.value = num.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 3);
       drawFast();
-      num.addEventListener('input', () => {
-        if (/[-−–]/.test(num.value)) sign = -1; else if (num.value.includes('+')) sign = 1; // gõ thẳng -5 hoặc +5 cũng được
-        num.value = num.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 3);
-        drawFast();
-      });
-      num.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('[data-fast="save"]', m.el).click(); } });
-      on(m.el, 'click', '[data-sign]', (e, t) => { sign = Number(t.dataset.sign); drawFast(); if (typing) num.focus(); });
-      on(m.el, 'click', '[data-add]', (e, t) => { const n = Number(t.dataset.add); num.value = n ? Math.min(999, (Number(num.value) || 0) + n) : ''; drawFast(); if (typing) num.focus(); });
-      on(m.el, 'click', '[data-fast]', async (e, t) => {
-        const v = amount(); if (!v) return;
-        const ok = await save({ id: '', name: v > 0 ? 'Điểm cộng tổng hợp' : 'Điểm trừ tổng hợp', points: v }, t);
-        if (!ok || !single) return;
-        if (t.dataset.fast === 'next') { const d = $('#scDate', m.el).value; m.close(); openSheet([next], d); return; }
-        num.value = ''; $('#scNote', m.el).value = ''; drawFast(); if (typing) num.focus();
-      });
-    }
+    });
+    num.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('[data-fast="save"]', m.el).click(); } });
+    on(m.el, 'click', '[data-sign]', (e, t) => { sign = Number(t.dataset.sign); drawFast(); if (typing) num.focus(); });
+    on(m.el, 'click', '[data-add]', (e, t) => { const n = Number(t.dataset.add); num.value = n ? Math.min(999, (Number(num.value) || 0) + n) : ''; drawFast(); if (typing) num.focus(); });
+    on(m.el, 'click', '[data-fast]', async (e, t) => {
+      const v = amount(); if (!v) return;
+      // Tên phải trùng với validPoints() trong firestore.rules.
+      const ok = await save({ id: '', name: v > 0 ? 'Điểm cộng tổng hợp' : 'Điểm trừ tổng hợp', points: v }, t);
+      if (!ok || !single) return;
+      if (t.dataset.fast === 'next') { const d = $('#scDate', m.el).value; m.close(); openSheet([next], d); return; }
+      num.value = ''; $('#scNote', m.el).value = ''; drawFast(); if (typing) num.focus();
+    });
     on(m.el, 'click', '[data-del]', async (e, t) => {
       const id = t.dataset.del;
       try {
@@ -236,7 +233,11 @@ async function viewScoring(ctx, body, mode) {
         });
         if (!single) { m.close(); selected.clear(); multi = false; draw(); }
         return true;
-      } catch (err) { showError(err, 'Chưa lưu được'); return false; } finally { saving = false; t.disabled = false; }
+      } catch (err) {
+        if (mode === 'officer' && err.code === 'permission-denied') { console.warn(err); toast('Web chưa cho phép em ghi điểm này. Em báo cô chủ nhiệm nhé (cô cần cập nhật quy tắc trên Firebase).', 'err'); }
+        else showError(err, 'Chưa lưu được');
+        return false;
+      } finally { saving = false; t.disabled = false; }
     }
   }
 }
@@ -244,17 +245,19 @@ async function viewScoring(ctx, body, mode) {
 // ---------- Duyệt điểm cán sự ----------
 async function viewApprove(ctx, body) {
   let [items, officers] = await Promise.all([
-    list('scores', where('status', '==', 'pending')), list('users', where('officer', 'in', ['lop_truong', 'to_truong'])), getStudents()
+    list('scores', where('status', '==', 'pending')), list('users', where('officer', 'in', OFFICER_KINDS)), getStudents()
   ]);
   const nameOf = (sid) => state.students.find((s) => s.id === sid)?.name || '(?)';
   const groupOf = (sid) => state.students.find((s) => s.id === sid)?.group;
   const leaders = groupList().map((g) => ({ g, names: officers.filter((u) => u.status === 'active' && u.officer === 'to_truong' && groupOf(u.studentId) === g).map((u) => nameOf(u.studentId)) }));
+  const others = OFFICER_KINDS.filter((k) => k !== 'to_truong').map((k) => ({ k, names: officers.filter((u) => u.status === 'active' && u.officer === k).map((u) => nameOf(u.studentId)) })).filter((x) => x.names.length);
+  const kindOf = (e) => OFFICER_LABEL[officers.find((u) => u.id === e.createdBy)?.officer];
   const selfScored = (e) => officers.some((u) => u.id === e.createdBy && u.studentId === e.studentId);
   const draw = () => {
     items.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
     const byGroup = groupBy(items, (e) => e.group || 0);
     setHTML(body, html`
-      <div class="note blue" style="margin-bottom:12px">🎖️ <b>Tổ trưởng nhập điểm:</b> ${leaders.map((l, i) => html`${i ? ' · ' : ''}${groupName(l.g)}: ${l.names.length ? l.names.join(', ') : html`<b>chưa giao</b>`}`)}. <a href="#/tai-khoan">Giao hoặc đổi tổ trưởng</a></div>
+      <div class="note blue" style="margin-bottom:12px">🎖️ <b>Tổ trưởng nhập điểm:</b> ${leaders.map((l, i) => html`${i ? ' · ' : ''}${groupName(l.g)}: ${l.names.length ? l.names.join(', ') : html`<b>chưa giao</b>`}`)}.${others.length ? html` <b>Chấm cả lớp:</b> ${others.map((x, i) => html`${i ? ' · ' : ''}${OFFICER_LABEL[x.k]}: ${x.names.join(', ')}`)}.` : ''} <a href="#/tai-khoan">Giao hoặc đổi cán sự</a></div>
       ${items.length ? html`
       <div class="row-between" style="margin-bottom:10px"><p class="muted" style="margin:0">${items.length} lượt điểm do cán sự nhập đang chờ cô duyệt.</p>
         <button class="btn btn-primary" data-act="all">✅ Duyệt tất cả</button></div>
@@ -263,7 +266,7 @@ async function viewApprove(ctx, body) {
         <button class="btn btn-sm" data-okgroup="${g}">✅ Duyệt ${groupName(g)}</button></div>
       <div class="list">${byGroup.get(g).map((e) => html`<div class="list-item">
         <div class="li-main"><div class="li-title">${nameOf(e.studentId)} · ${e.criterionName} <span class="${e.points > 0 ? 'pts-plus' : 'pts-minus'}">${fmtPoints(e.points)}</span>${selfScored(e) ? html` <span class="chip chip-yellow">⚠️ tự chấm cho mình</span>` : ''}</div>
-        <div class="li-sub">${fmtDate(e.date)} · nhập bởi ${e.createdByName || 'cán sự'}${e.note ? ' · “' + e.note + '”' : ''}</div></div>
+        <div class="li-sub">${fmtDate(e.date)} · nhập bởi ${e.createdByName || 'cán sự'}${kindOf(e) ? ` (${kindOf(e).toLowerCase()})` : ''}${e.note ? ' · “' + e.note + '”' : ''}</div></div>
         <button class="btn btn-sm btn-primary" data-ok="${e.id}">Duyệt</button><button class="btn btn-sm btn-danger-ghost" data-no="${e.id}">Không duyệt</button></div>`)}</div>`)}`
       : html`<div class="card">${emptyState('🎉', 'Không có điểm nào chờ duyệt.')}</div>`}`);
   };

@@ -19,7 +19,11 @@ export async function getOne(name, id) {
 
 // ---------- Hằng số ----------
 export const ROLE_LABEL = { admin: 'GVCN', student: 'Học sinh', parent: 'Phụ huynh' };
-export const OFFICERS = [['', 'Không'], ['lop_truong', 'Lớp trưởng'], ['to_truong', 'Tổ trưởng']];
+// Cán sự được nhập điểm (chờ GVCN duyệt). Thêm hoặc bớt chức ở đây thì sửa cả classOfficer() trong firestore.rules.
+// Tổ trưởng chỉ chấm cho tổ mình, các chức còn lại chấm cho cả lớp.
+export const OFFICERS = [['', 'Không'], ['lop_truong', 'Lớp trưởng'], ['lop_pho', 'Lớp phó'], ['lop_pho_lao_dong', 'Lớp phó lao động'],
+  ['lop_pho_trat_tu', 'Lớp phó trật tự'], ['sao_do', 'Sao đỏ'], ['to_truong', 'Tổ trưởng']];
+export const OFFICER_KINDS = OFFICERS.map(([v]) => v).filter(Boolean);
 export const OFFICER_LABEL = Object.fromEntries(OFFICERS);
 export const ANN_TAGS = { khan: { label: 'Khẩn', emoji: '🚨' }, hoc_tap: { label: 'Học tập', emoji: '📚' }, hoat_dong: { label: 'Hoạt động', emoji: '🎉' } };
 export const EVENT_TYPES = {
