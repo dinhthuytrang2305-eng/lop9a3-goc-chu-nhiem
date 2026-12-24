@@ -35,9 +35,9 @@ Web quản lí lớp chủ nhiệm THCS dành cho **giáo viên chủ nhiệm (G
 | **Bảng tin** | Nhãn, ghim, đếm số em đã đọc. |
 | **Lịch lớp** | Lịch tháng: kiểm tra, họp phụ huynh, hoạt động… |
 | **Góc học sinh** | Hộp thư góp ý; Gương tốt việc tốt (đề cử → duyệt → thả tim); Bình chọn **ẩn danh**; Lớp mình: trực nhật, nội quy, ban cán sự, sinh nhật (chỉ ngày/tháng). |
-| **Khi em cần** | Thư tâm sự theo chủ đề và mức độ. Gửi **có tên** (trò chuyện hai chiều) hoặc **ẩn danh** (nhận mã thư bí mật để quay lại xem cô trả lời). **Chỉ GVCN và người gửi đọc được**, cán sự lớp cũng không. Thư khẩn cấp hoặc có từ ngữ đáng lo được gắn **cờ đỏ** cho GVCN và hiện khung **"Em không một mình"** (111 – Tổng đài quốc gia bảo vệ trẻ em, miễn phí 24/7; 115 – cấp cứu; tìm người lớn tin cậy). |
-| **Tư vấn tâm lí** | Nhiệt kế cảm xúc hằng ngày, biểu đồ cảm xúc cả lớp, cảnh báo khi một em buồn/lo lắng nhiều ngày liền; bài viết tự chăm sóc (áp lực thi cử, giấc ngủ, cơn giận, bắt nạt & bắt nạt qua mạng, an toàn trên mạng) – GVCN sửa được; bài thở 4-4-4-4; đặt lịch gặp tư vấn; danh bạ hỗ trợ. *Web không thay thế chuyên gia tâm lí.* |
-| **Hướng nghiệp** | Trắc nghiệm Holland RIASEC (36 câu) → 3 nhóm nổi bật, biểu đồ radar, gợi ý nghề. Các con đường sau lớp 9 (THPT, GDTX, trung cấp/học nghề) – GVCN sửa được. Link tuyển sinh **chính thức của Sở GD&ĐT** do GVCN dán (web không ghi cứng ngày, chỉ tiêu). Đếm ngược thi vào 10 theo ngày GVCN đặt. Kế hoạch học tập cá nhân. "Ước mơ của em" + bảng tổng hợp cho GVCN. |
+| **Khi em cần** | Thư tâm sự theo chủ đề và mức độ. Gửi **có tên** (trò chuyện hai chiều) hoặc **ẩn danh** (nhận mã thư bí mật để quay lại xem cô trả lời). **Năm cánh cửa**: 📡 *Gửi tín hiệu* (một chạm, không phải viết), ✉️ viết thư (có câu gợi ý mở lời và ô "Em mong cô…"), 📅 gặp trực tiếp, 🔋 tự bình tĩnh lại, 🆘 em không an toàn. Em thấy thư đang ở bước nào: *đã gửi → cô đã đọc → cô đã trả lời*. Nút **🚪 Thoát nhanh** chuyển ngay sang trang khác khi có người nhìn vào. Cô có câu mở lời soạn sẵn để trả lời nhanh. **Chỉ GVCN và người gửi đọc được**, cán sự lớp cũng không. Thư khẩn cấp hoặc có từ ngữ đáng lo được gắn **cờ đỏ** cho GVCN và hiện khung **"Em không một mình"** (111 – Tổng đài quốc gia bảo vệ trẻ em, miễn phí 24/7; 115 – cấp cứu; tìm người lớn tin cậy). |
+| **Tư vấn tâm lí** | 🌱 **Vườn cảm xúc**: mỗi lần ghi cảm xúc là một cây trong vườn của em. 🔋 **Trạm sạc**: chọn cảm giác lúc này, web gợi ý trong 8 công cụ 1–5 phút (thở hộp, thả neo 5-4-3-2-1, thả thuyền giấy, đổi góc nhìn, hũ điều vui, gỡ rối 5 phút, giãn cơ, thẻ bình an). 🎭 **Nếu là em…**: 8 tình huống gần với lớp 9 (nhóm chat nói xấu, bị rủ hút thuốc lá điện tử, bạn nói không muốn sống…), mỗi cách xử lí cho thấy điều xảy ra tiếp và câu nói mẫu. Nhiệt kế cảm xúc hằng ngày, biểu đồ cảm xúc cả lớp, cảnh báo khi một em buồn/lo lắng nhiều ngày liền; bài viết tự chăm sóc (áp lực thi cử, giấc ngủ, cơn giận, bắt nạt & bắt nạt qua mạng, an toàn trên mạng) – GVCN sửa được; bài thở 4-4-4-4; đặt lịch gặp tư vấn; danh bạ hỗ trợ. *Web không thay thế chuyên gia tâm lí.* |
+| **Hướng nghiệp** | 🛂 **Hộ chiếu nghề nghiệp**: 8 con dấu cho 8 việc khám phá. Trắc nghiệm Holland RIASEC (36 câu, từng câu một) → 3 nhóm nổi bật, biểu đồ radar, nghề hợp sở thích. 🃏 **45 thẻ nghề** vuốt để chọn, có việc thử ngay trong tuần. 🎬 **Thử một ngày** trong 6 nghề. 🧭 **La bàn chọn đường** (8 câu) và các con đường sau lớp 9 (THPT, trung học nghề, GDTX, trung cấp/học nghề) – GVCN sửa được. 🎙️ **Phóng viên nghề nghiệp**: phỏng vấn một người lớn. 💌 **Thư gửi em của ngày mai**, tới ngày hẹn mới mở. GVCN xem được hộ chiếu cả lớp, nghề được thích nhất và các bài phỏng vấn. Link tuyển sinh **chính thức của Sở GD&ĐT** do GVCN dán (web không ghi cứng ngày, chỉ tiêu). Đếm ngược thi vào 10 theo ngày GVCN đặt. Kế hoạch học tập cá nhân. "Ước mơ của em" + bảng tổng hợp cho GVCN. |
 | **Góc ảnh & video** | Album; GVCN đăng thẳng, học sinh gửi chờ duyệt; xem lưới, phóng to, thả tim, bình luận ngắn, trình chiếu ảnh. **Video** dán bằng link YouTube hoặc Google Drive, xem ngay trong web. Chỉ thành viên lớp vào xem được. |
 | **Thống kê & minh chứng SKKN** | Biểu đồ theo tháng: điểm thi đua TB, số thư "Khi em cần" + thời gian phản hồi TB, tỉ lệ học sinh đọc thông báo, chỉ số cảm xúc lớp, tỉ lệ hoàn thành trắc nghiệm hướng nghiệp. So sánh **trước – sau** theo khoảng ngày chọn. Xuất CSV, in báo cáo. Trang **Giới thiệu sáng kiến** (tên, mục tiêu, biện pháp – GVCN tự nhập). |
 | **Dữ liệu** | Nhập/xuất CSV (UTF-8 có BOM, mở được bằng Excel) cho danh sách học sinh, điểm thi đua. **Tạo dữ liệu mẫu** (40 học sinh ảo, 4 tổ, 8 tuần thi đua…) và **Xóa dữ liệu mẫu**. Sao lưu / khôi phục toàn bộ bằng tệp JSON. |
@@ -52,11 +52,14 @@ Web quản lí lớp chủ nhiệm THCS dành cho **giáo viên chủ nhiệm (G
 index.html              Trang duy nhất (ứng dụng một trang, điều hướng bằng #/...)
 css/style.css           Giao diện
 css/effects.css         Màu theo từng khu vực, hiệu ứng (xóa dòng nạp tệp này trong index.html để về giao diện tối giản)
+css/explore.css         Giao diện hộ chiếu nghề nghiệp, trạm sạc, Nếu là em, Khi em cần
 nhac/                   Nhạc thư giãn, truyền động lực (MP3) và ghi chú bản quyền
 js/config.js            ⚠️ CẤU HÌNH – cô chỉ cần sửa file này
 js/firebase.js          Nạp Firebase (Auth + Firestore) từ CDN gstatic
 js/app.js               Khởi động, đăng nhập, khung giao diện, điều hướng
 js/modules/*.js         Mỗi chức năng một file (competition.js, letters.js, career.js, gallery.js…)
+  careers-data.js       Nội dung thẻ nghề, Thử một ngày, la bàn – sửa chữ ở đây
+  care-data.js          Nội dung trạm sạc, tình huống Nếu là em, tín hiệu, câu mở lời – sửa chữ ở đây
 firestore.rules         ⚠️ Quy tắc bảo mật – dán vào Firebase Console
 firebase.json           Cấu hình emulator (chỉ dùng khi chạy thử trên máy)
 tests/                  Bộ kiểm thử quy tắc bảo mật (không cần cho GitHub Pages)
@@ -100,6 +103,8 @@ tests/                  Bộ kiểm thử quy tắc bảo mật (không cần ch
    thay `gmail-cua-co@gmail.com` bằng **Gmail của cô** (viết thường, đúng từng kí tự).
 2. Trong Firebase: **Firestore Database → Rules**, xóa hết nội dung cũ, dán **toàn bộ** nội dung file đã sửa → **Publish**.
 
+> **Mỗi khi `firestore.rules` có bản mới, cô dán lại một lần.** Khi chưa dán, web vẫn chạy: thẻ nghề, bài phỏng vấn, hũ điều vui, thẻ bình an và thư gửi ngày mai được giữ tạm trên máy của em (web có ghi rõ), rồi tự chuyển lên khi em mở lại các mục đó sau lúc cô dán.
+>
 > Cô có thể sửa thẳng trong ô Rules của Firebase rồi Publish, nhưng nhớ sửa cả file trong kho mã cho khớp để lần sau không dán nhầm bản cũ.
 
 ### Bước 5. Lấy `firebaseConfig` và điền `js/config.js`
@@ -186,7 +191,8 @@ Kí hiệu: **Đ** = đọc, **G** = ghi (tạo/sửa/xóa), **–** = không c�
 | Thư **"Khi em cần"** và tin nhắn (`letters`, `letters/*/messages`) | Đ, trả lời, G | Tạo; Đ/G thư của **mình** (thư ẩn danh: chỉ mở được khi có mã thư bí mật); tin nhắn ≤ 5000 kí tự |
 | **Cảm xúc từng em** (`moods`) | Đ, xóa | Tạo/sửa, Đ của **mình** |
 | Khung giờ tư vấn (`slots`), lượt đặt (`bookings`) | Đ, G | Đ khung giờ; đặt/hủy lượt của **mình** |
-| Hướng nghiệp: trắc nghiệm, kế hoạch, ước mơ (`career`) | Đ, xóa | Đ, G của **mình** |
+| Hướng nghiệp: trắc nghiệm, kế hoạch, ước mơ, thẻ nghề, bài phỏng vấn (`career`) | Đ, xóa | Đ, G của **mình** |
+| **Sổ tay riêng**: hũ điều vui, thẻ bình an, thư gửi ngày mai (`rieng`) | Xóa (**không đọc được**) | Đ, G của **mình** |
 | Ảnh: thông tin, ảnh gốc, bình luận (`photos`, `photoData`, `photos/*/comments`) | Đ, G, duyệt | Đ ảnh đã duyệt; gửi ảnh **chờ duyệt** (ảnh gốc ≤ 900KB, đúng định dạng ảnh); thả tim; bình luận (≤ 300 kí tự), xóa bình luận của mình |
 | Tài khoản (`users`) | Đ, G | Đ hồ sơ của **mình** |
 | Mã đăng nhập → email ảo (`loginCodes`) | Đ, G | Đ đúng một mã khi đăng nhập (kể cả chưa đăng nhập) – chỉ chứa email ảo, không có mật khẩu |
@@ -199,6 +205,10 @@ Kiểm tra dữ liệu khi ghi: các trường được phép, kiểu dữ liệ
 ## 5. Bảo mật & quyền riêng tư
 
 - **Thư "Khi em cần", cảm xúc từng em, nhật ký chủ nhiệm**: chỉ GVCN và người gửi. Cán sự lớp và bạn bè đều không đọc được.
+- **Sổ tay riêng của em** (hũ điều vui, thẻ bình an, thư gửi ngày mai): trên web chỉ em mở được, **cô cũng không xem được** và tệp sao lưu JSON không có phần này. Người quản lí dự án Firebase vẫn có thể nhìn thấy dữ liệu thô trong Firebase Console, giống mọi dữ liệu khác của web.
+- **Tín hiệu 📡 có ghi tên em** để cô biết cần quan tâm ai; muốn giấu tên thì viết thư ẩn danh.
+- **Web không tự báo cho ai khi em bấm 🆘**: em cần gọi 111, 115 hoặc nói với người lớn. Em có thể bấm thêm *Báo khẩn cho cô*, nhưng cô chỉ thấy khi mở web.
+- **Thoát nhanh** không xóa lịch sử trình duyệt; dùng máy chung thì em nên đăng xuất.
 - **Thư ẩn danh**: web không lưu tài khoản hay tên của em. Em nhận một **mã thư bí mật** (12 kí tự) để quay lại đọc lời cô. Mất mã thì không mở lại được thư đó (cô vẫn đọc và trả lời được).
 - **Từ ngữ đáng lo** (tự làm hại, bạo lực, xâm hại, bắt nạt…) được nhận diện ngay trên máy em để hiện khung hỗ trợ và gắn cờ cho GVCN. Danh sách từ ngữ nằm trong `js/modules/risk.js`, có thể bổ sung.
 - **Chế độ trình chiếu** (biểu tượng 🖥 trên thanh trên cùng): chữ to; các trang riêng tư (thư, nhật ký, góp ý, tài khoản…) bị ẩn; tên trong cảnh báo được làm mờ.
@@ -237,11 +247,13 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 **Mỗi ngày (5 phút):**
 1. **Trang chủ**: xem nhanh thư mới (thư có 🚩 cờ đỏ cần xem **ngay**), cảnh báo cảm xúc, điểm chờ duyệt.
 2. **🏆 Thi đua → Chấm nhanh**: chọn em → gõ số vào khung **⚡ Ghi nhanh tổng điểm** (VD `15`, muốn trừ thì gõ `-5`) rồi Enter, hoặc bấm từng tiêu chí. **Ghi, sang em tiếp ›** để nhập lần lượt cả lớp. **Duyệt điểm**: điểm cán sự nhập xếp theo từng tổ, ghi rõ ai nhập và giữ chức gì, duyệt từng lượt, cả tổ hoặc tất cả; lượt tự chấm cho mình có nhãn cảnh báo.
-3. **💌 Khi em cần**: đọc và trả lời thư.
+3. **💌 Khi em cần**: đọc và trả lời thư. Tín hiệu một chạm có dấu 📡. Bí lời thì bấm **Mở lời nhanh** rồi sửa lại cho hợp với em. Em sẽ thấy *cô đã đọc* ngay khi cô mở thư, nên nếu chưa kịp trả lời hãy bấm **⏰ Cô sẽ trả lời kĩ**.
 
 **Mỗi tuần:** xem **Xếp hạng** tuần; **🌟 Vinh danh → Trình chiếu vinh danh** trong giờ sinh hoạt lớp (bật **chế độ trình chiếu** 🖥 trước khi chiếu); đăng **Bảng tin**.
 
 **Khi cần:** duyệt ảnh, video ở **📸 Góc ảnh & video → Chờ duyệt** (bấm vào để xem kĩ trước khi duyệt); thêm video: mở album → **🎬 Thêm video** → dán link; mở khung giờ gặp ở **🌈 Tư vấn tâm lí → Đặt lịch**; sửa **Hướng nghiệp → Tuyển sinh**: dán link thông báo chính thức của Sở GD&ĐT.
+
+**Tiết sinh hoạt hướng nghiệp:** mở **🧭 Hướng nghiệp → Hộ chiếu** để xem nghề được lớp thích nhất (chọn khách mời, nơi tham quan) và em nào chưa bắt đầu. Chiếu một câu chuyện ở **🎬 Thử một ngày** hoặc một tình huống ở **🌈 Tư vấn tâm lí → 🎭 Nếu là em…** cho cả lớp cùng chọn.
 
 **Minh chứng SKKN:** **📊 Thống kê & minh chứng** → chọn khoảng **trước** và **sau** khi áp dụng biện pháp → **So sánh** → **Xuất CSV** hoặc **In báo cáo**. **🎓 Giới thiệu sáng kiến**: nhập tên, mục tiêu, biện pháp.
 
@@ -253,10 +265,12 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 2. **Mỗi ngày**: chọn cảm xúc trên trang chủ (😄 → 😢). Chỉ cô và em xem được cảm xúc của em.
 3. **Thi đua**: xem bảng xếp hạng tổ, điểm cộng/trừ của riêng em. Nếu em trong **ban cán sự** (tổ trưởng, lớp trưởng, lớp phó, sao đỏ…): vào **Thi đua → Nhập điểm** để ghi điểm cho bạn theo tiêu chí hoặc gõ thẳng số tổng; điểm chờ cô duyệt.
 4. **🎵 Góc âm nhạc** (nút nốt nhạc trên đầu trang): chọn **Thư giãn** hoặc **Truyền động lực**. Trong giờ học nhớ tắt nhạc.
-5. **💌 Khi em cần**: viết thư cho cô khi em có chuyện muốn chia sẻ. Gửi **có tên** để trò chuyện với cô, hoặc **ẩn danh**: hãy **chép lại mã thư bí mật** để quay lại đọc lời cô. Chỉ cô và em đọc được thư.
+5. **💌 Khi em cần**: chọn một cánh cửa. Không muốn viết thì **📡 Gửi tín hiệu** (có ghi tên em). Muốn kể thì viết thư cho cô, có sẵn câu mở lời. Gửi **có tên** để trò chuyện với cô, hoặc **ẩn danh**: hãy **chép lại mã thư bí mật** để quay lại đọc lời cô. Chỉ cô và em đọc được thư.
 6. **Nếu em đang gặp nguy hiểm hoặc có ý định làm hại bản thân: gọi ngay 111 (miễn phí, 24/7) hoặc 115, và nói với một người lớn em tin tưởng.**
-7. Các mục khác: **Hướng nghiệp** (làm trắc nghiệm Holland, lập kế hoạch, ghi ước mơ), **Góc ảnh & video** (gửi ảnh từ máy, gửi video bằng link – cô duyệt rồi mới hiện), **Gương tốt**, **Góp ý**, **Bình chọn** (ẩn danh), **Tư vấn tâm lí** (bài thở 4-4-4-4, bài viết, đặt lịch gặp).
-8. Quên mật khẩu: báo cô để cô cấp phiếu mới. **Không cho bạn mượn tài khoản.**
+7. **🌈 Tư vấn tâm lí → 🔋 Trạm sạc**: khi thấy lo, buồn, giận hay cạn pin, chọn cảm giác của em rồi làm thử một cách 1–5 phút. **🎭 Nếu là em…**: tập xử lí chuyện khó trước khi nó xảy ra.
+8. **🧭 Hướng nghiệp → 🛂 Hộ chiếu**: làm từng chặng để đủ 8 con dấu, từ trắc nghiệm Holland, lật thẻ nghề, thử một ngày, la bàn chọn đường tới phỏng vấn một người lớn, ước mơ, kế hoạch và thư gửi chính em.
+9. Các mục khác: **Góc ảnh & video** (gửi ảnh từ máy, gửi video bằng link – cô duyệt rồi mới hiện), **Gương tốt**, **Góp ý**, **Bình chọn** (ẩn danh), **Tư vấn tâm lí** (bài viết, đặt lịch gặp).
+10. Quên mật khẩu: báo cô để cô cấp phiếu mới. **Không cho bạn mượn tài khoản.**
 
 ---
 
@@ -271,6 +285,7 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 | Mã ph… báo *"Tài khoản phụ huynh không còn dùng nữa"* | Đúng như vậy: web chỉ còn dành cho học sinh và cô chủ nhiệm. |
 | Học sinh đăng nhập được nhưng không thấy gì | Tài khoản đang bị khóa hoặc đã được thay bằng tài khoản mới. |
 | Cán sự ghi điểm báo *"Web chưa cho phép em ghi điểm này"* | Cô chưa dán bản `firestore.rules` mới nhất vào Firebase rồi **Publish** (Bước 4). |
+| Học sinh thấy dòng *"Đang lưu trên máy này"* ở hũ điều vui, thẻ bình an, thư gửi ngày mai; hoặc cô không thấy thẻ nghề, bài phỏng vấn của em | Cô chưa dán bản `firestore.rules` mới nhất (Bước 4). Dán xong, em mở lại mục đó trên đúng máy cũ thì phần đã làm tự chuyển lên. |
 | Cấp tài khoản báo quá nhiều yêu cầu | Giới hạn ~100 tài khoản/giờ: chờ 1 giờ rồi bấm lại. |
 | Ảnh tải lên lâu | Ảnh được nén trên máy trước khi gửi; điện thoại cũ có thể mất vài giây mỗi ảnh. Có thể dùng link Google Drive (ảnh chia sẻ "Bất kì ai có đường liên kết"). |
 | Video không xem được trong web | Google Drive: đổi quyền chia sẻ thành **“Bất kỳ ai có đường liên kết”**; video mới tải lên cần chờ vài phút để Drive xử lí. YouTube: để **“Không công khai”**, không để “Riêng tư”, và không tắt mục cho phép nhúng. Vẫn không được thì bấm “Mở ở YouTube/Google Drive” dưới video. |
@@ -300,7 +315,7 @@ npm install
 npm run test:rules
 ```
 
-Bộ kiểm thử (`tests/rules.test.mjs`) chạy trên emulator và kiểm tra các tình huống: GVCN/học sinh/tài khoản khóa/người lạ; học sinh không sửa được điểm; tài khoản phụ huynh cũ không đọc, ghi được gì; thư "Khi em cần" chỉ GVCN và người gửi đọc được; thư ẩn danh không lưu danh tính; giới hạn kích thước ảnh (≤ 900KB) và thư (≤ 5000 kí tự)…
+Bộ kiểm thử (`tests/rules.test.mjs`) chạy trên emulator và kiểm tra các tình huống: GVCN/học sinh/tài khoản khóa/người lạ; học sinh không sửa được điểm; tài khoản phụ huynh cũ không đọc, ghi được gì; thư "Khi em cần" chỉ GVCN và người gửi đọc được; thư ẩn danh không lưu danh tính; sổ tay riêng chỉ chính em mở được; giới hạn kích thước ảnh (≤ 900KB) và thư (≤ 5000 kí tự)…
 
 ### Ghi chú kĩ thuật
 

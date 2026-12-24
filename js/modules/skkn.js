@@ -17,9 +17,9 @@ export const DEFAULT_SKKN = {
   measures: [
     { title: 'Thi đua minh bạch theo tổ', desc: 'Tiêu chí rõ ràng, cán sự nhập điểm – GVCN duyệt, xếp hạng tự động theo tuần/tháng/học kì, vinh danh trên lớp.' },
     { title: 'Bảng tin & lịch lớp', desc: 'Thông báo có nhãn, ghim và đếm lượt đọc; lịch kiểm tra, hoạt động, hạn nộp dùng chung cho cả lớp.' },
-    { title: 'Hộp thư “Khi em cần”', desc: 'Học sinh gửi thư có tên hoặc ẩn danh; hệ thống đánh dấu thư khẩn, hiển thị đường dây nóng 111; chỉ GVCN đọc được.' },
-    { title: 'Nhiệt kế cảm xúc & góc tự chăm sóc', desc: 'Check-in cảm xúc hằng ngày, cảnh báo khi học sinh buồn nhiều ngày liền; bài thở 4-4-4-4, bài viết kĩ năng, đặt lịch gặp riêng.' },
-    { title: 'Hướng nghiệp lớp 9', desc: 'Trắc nghiệm sở thích Holland, tìm hiểu các con đường sau lớp 9, kế hoạch ôn tập cá nhân, chia sẻ ước mơ.' }
+    { title: 'Hộp thư “Khi em cần”', desc: 'Học sinh gửi tín hiệu một chạm, thư có tên hoặc ẩn danh, có gợi ý mở lời và biết khi nào cô đã đọc; hệ thống đánh dấu thư khẩn, hiển thị đường dây nóng 111; chỉ GVCN đọc được.' },
+    { title: 'Nhiệt kế cảm xúc & góc tự chăm sóc', desc: 'Check-in cảm xúc hằng ngày, cảnh báo khi học sinh buồn nhiều ngày liền; trạm sạc với các bài tập 1–5 phút, tình huống “Nếu là em”, bài viết kĩ năng, đặt lịch gặp riêng.' },
+    { title: 'Hướng nghiệp lớp 9', desc: 'Hộ chiếu nghề nghiệp 8 chặng: trắc nghiệm Holland, thẻ nghề, thử một ngày làm nghề, la bàn chọn đường sau lớp 9, phỏng vấn người lớn, ước mơ và kế hoạch ôn tập.' }
   ],
   results: '',
   beforeFrom: '', beforeTo: '', afterFrom: '', afterTo: ''
