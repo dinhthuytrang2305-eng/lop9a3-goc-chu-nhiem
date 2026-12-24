@@ -65,7 +65,7 @@ async function viewList(ctx) {
       <div class="row"><a class="btn" href="#/du-lieu">📥 Nhập/xuất CSV</a><button class="btn btn-primary" id="btnAdd">＋ Thêm học sinh</button></div></div>
     <div class="row" style="margin-bottom:12px">
       <input type="search" id="stSearch" placeholder="🔎 Tìm theo tên…" style="max-width:320px">
-      <select id="stGroup" style="max-width:160px"><option value="">Tất cả các tổ</option>${groupList().map((g) => html`<option value="${g}">${groupName(g)}</option>`)}</select>
+      <select id="stGroup" aria-label="Lọc theo tổ" style="max-width:160px"><option value="">Tất cả các tổ</option>${groupList().map((g) => html`<option value="${g}">${groupName(g)}</option>`)}</select>
     </div>
     <div id="stList"></div></div>`);
   draw();

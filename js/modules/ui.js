@@ -273,7 +273,7 @@ export const randomId = () => randomCode(20, 'abcdefghijkmnpqrstuvwxyz23456789')
 /** Bỏ dấu tiếng Việt, viết thường. */
 export const normalizeVN = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 export const firstName = (full) => String(full || '').trim().split(/\s+/).pop() || '';
-const AV_COLORS = ['#2563eb', '#d97706', '#0d9488', '#7c3aed', '#db2777', '#059669', '#0284c7', '#b45309'];
+const AV_COLORS = ['#2563eb', '#a34a07', '#0f766e', '#7c3aed', '#be185d', '#047857', '#0369a1', '#92400e'];
 export function avatar(name, size = '') {
   const parts = String(name || '?').replace(/\([^)]*\)/g, '').replace(/[^\p{L}\p{N}\s]/gu, '').trim().split(/\s+/).filter(Boolean);
   if (!parts.length) parts.push('?');

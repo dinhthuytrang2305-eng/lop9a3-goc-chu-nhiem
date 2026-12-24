@@ -134,7 +134,7 @@ Thiếu bước này thì nút "Đăng nhập bằng Google" sẽ báo lỗi *un
 ### Bước 8. Đăng nhập lần đầu (GVCN)
 
 1. Mở địa chỉ GitHub Pages ở Bước 6.
-2. Bấm **Đăng nhập bằng Google (GVCN)** → chọn đúng Gmail đã khai báo.
+2. Bấm thẻ **👩‍🏫 Giáo viên** → **Đăng nhập bằng Google** → chọn đúng Gmail đã khai báo.
 3. Vào **⚙️ Cài đặt lớp**: tên lớp, năm học, tên trường, tên GVCN, **địa chỉ web** (để in lên phiếu đăng nhập), ngày bắt đầu năm học, ngày kết thúc học kì, **ngày thi vào 10**, số tổ và tên tổ, các buổi học, ngưỡng cảnh báo vắng/cảm xúc → **Lưu**.
 
 ### Bước 9. Thử bằng dữ liệu mẫu (nên làm)
@@ -228,7 +228,7 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 
 ### 7.1. Dành cho GVCN
 
-**Đăng nhập:** mở địa chỉ web → **Đăng nhập bằng Google (GVCN)**.
+**Đăng nhập:** mở địa chỉ web → thẻ **👩‍🏫 Giáo viên** → **Đăng nhập bằng Google**.
 
 **Mỗi ngày (5 phút):**
 1. **Trang chủ**: xem nhanh vắng hôm nay, thư mới (thư có 🚩 cờ đỏ cần xem **ngay**), cảnh báo cảm xúc, điểm chờ duyệt, đơn xin phép.

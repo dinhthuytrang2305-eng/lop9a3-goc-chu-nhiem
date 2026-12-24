@@ -43,7 +43,7 @@ async function viewTake(ctx, body) {
     setHTML(body, html`
       <div class="row-between" style="margin-bottom:10px">
         <div class="week-pick"><a class="icon-btn" href="${link(addDays(date, -1), session)}" aria-label="Hôm trước">‹</a>
-          <input type="date" id="attDate" value="${date}" style="min-height:36px;border:0;width:auto">
+          <input type="date" id="attDate" aria-label="Ngày điểm danh" value="${date}" style="min-height:36px;border:0;width:auto">
           <a class="icon-btn" href="${link(addDays(date, 1), session)}" aria-label="Hôm sau">›</a></div>
         ${sessions.length > 1 ? html`<div class="seg">${sessions.map((ss) => html`<a class="seg-btn ${ss === session ? 'active' : ''}" style="text-decoration:none;text-align:center" href="${link(date, ss)}">${SESSIONS[ss]}</a>`)}</div>` : html`<span class="chip chip-blue">${SESSIONS[session]}</span>`}
       </div>

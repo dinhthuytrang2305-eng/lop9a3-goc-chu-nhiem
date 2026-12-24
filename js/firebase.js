@@ -22,7 +22,7 @@ if (USE_EMULATOR) sessionStorage.setItem('useEmulator', '1');
 
 const DEMO_CONFIG = { apiKey: 'demo-key', authDomain: 'localhost', projectId: 'demo-lop9a3', appId: 'demo-app' };
 export const ready = USE_EMULATOR || isConfigured();
-const cfg = USE_EMULATOR && !isConfigured() ? DEMO_CONFIG : firebaseConfig;
+const cfg = USE_EMULATOR ? DEMO_CONFIG : firebaseConfig; // chạy thử thì không bao giờ dùng dự án thật
 
 export const app = ready ? initializeApp(cfg) : null;
 export const auth = app ? getAuth(app) : null;
