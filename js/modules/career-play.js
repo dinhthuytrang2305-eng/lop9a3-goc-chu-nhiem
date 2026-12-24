@@ -3,6 +3,7 @@ import { html, setHTML, $, on, toast, showError, emptyState, modal, confirmDelet
 import { state, list, getStudents } from './store.js';
 import { burst, originOf, celebrate, calmMode, firstTime } from './fx.js';
 import { CAREERS, ROUTES, careerOf, careerNames, fitOf, fitLabel, DAYS, QUALITIES, COMPASS, compassResult, INTERVIEW, STAMPS } from './careers-data.js';
+import { pickedNames, readPick, getSetupSafe } from './subject-pick.js';
 import { getCareer, saveCareer, loadBox, updateBox, boxNote } from './mybox.js';
 import { TYPES } from './riasec.js';
 import { riskCheck, safetyBox } from './risk.js';
@@ -15,7 +16,7 @@ export const stampsOf = (c) => STAMPS.filter((s) => s.has(c));
 const stampView = (s, on) => html`<a class="stamp ${on ? 'on' : ''}" href="${url(s.tab)}" title="${s.hint}"><span class="stamp-ink" aria-hidden="true">${s.emoji}</span><b>${s.name}</b><small>${on ? 'Đã đóng dấu' : s.hint}</small></a>`;
 export async function viewPassport(ctx, body) {
   if (ctx.isAdmin) return adminPassport(ctx, body);
-  const { user } = ctx; const c = await getCareer(user.studentId);
+  const { user } = ctx; const [c, setup] = await Promise.all([getCareer(user.studentId), getSetupSafe()]); const subs = pickedNames(c, setup);
   const got = stampsOf(c); const next = STAMPS.find((s) => !s.has(c)); const saved = careerNames(c.saved);
   setHTML(body, html`<div class="passport">
       <div class="pp-cover"><div class="pp-globe" aria-hidden="true">🧭</div><small>HỘ CHIẾU NGHỀ NGHIỆP</small><b>${user.displayName}</b><span>Lớp ${state.settings.className}</span>
@@ -29,6 +30,7 @@ export async function viewPassport(ctx, body) {
       <div class="card"><div class="card-head"><h3>🧩 Về em</h3></div>
         ${c.riasecTop ? html`<p>Nhóm nổi bật: <b>${c.riasecTop.split('').map((t) => `${TYPES[t].emoji} ${TYPES[t].name}`).join(' · ')}</b></p>` : html`<p class="muted">Làm trắc nghiệm để web gợi ý nghề hợp với em.</p>`}
         ${c.dreamJob ? html`<p>💭 Ước mơ: <b>${c.dreamJob}</b></p>` : ''}${c.dreamSchool ? html`<p>🏫 Trường mơ ước: <b>${c.dreamSchool}</b></p>` : ''}
+        ${subs.length ? html`<p>🎒 Môn chọn ở lớp 10: <b>${subs.map((s) => s.name).join(', ')}</b></p>` : html`<p>🎒 <a href="${url('chon-mon')}">${readPick(c).ans ? 'Chốt bộ môn em chọn ở lớp 10' : 'Lên lớp 10 em chọn môn nào? Làm thử trắc nghiệm'}</a></p>`}
         ${c.interview?.job ? html`<p>🎙️ Đã phỏng vấn: <b>${c.interview.who || 'một người'}</b> – ${c.interview.job}</p>` : ''}</div></div>`);
   on(body, 'click', '[data-job]', (e, t) => jobDialog(ctx, careerOf(t.dataset.job), c));
   if (!next && ctx.alive() && firstTime(`ho-chieu:${user.studentId}`)) ctx.cleanup(celebrate());
@@ -173,7 +175,7 @@ export function compassCard(ctx, box) {
     setHTML(box, html`<div class="card compass"><h3>🧭 ${top.length > 1 ? `Em đang ở giữa ${top.length} hướng` : `Kim đang nghiêng về: ${r[0].emoji} ${r[0].name}`}</h3>
       <div class="stack" style="gap:8px">${r.map((x) => html`<div class="way"><span>${x.emoji} ${x.name}</span><div class="progress"><span style="width:${x.pct}%"></span></div><small>${x.pct}%</small></div>`)}</div>
       ${top.slice(0, 2).map((x) => html`<div class="try-box"><b>${x.emoji} ${x.name}</b>${x.why.length ? html`<p>Vì em chọn: ${x.why.slice(0, 3).map((w) => `“${w}”`).join(', ')}.</p>` : ''}<p style="margin-bottom:0"><b>Việc nên làm tiếp:</b></p><ul>${x.next.map((w) => html`<li>${w}</li>`)}</ul></div>`)}
-      <p class="note">La bàn chỉ gợi ý để em suy nghĩ, không quyết định thay em. Hãy mang kết quả này nói chuyện với bố mẹ và cô.</p><button class="btn" data-again>🔁 Làm lại</button></div>`);
+      <p class="note">La bàn chỉ gợi ý để em suy nghĩ, không quyết định thay em. Hãy mang kết quả này nói chuyện với bố mẹ và cô.</p><div class="row" style="flex-wrap:wrap">${top.some((x) => x.key === 'thpt') ? html`<a class="btn btn-primary" href="${url('chon-mon')}">🎒 Chọn môn lớp 10</a>` : ''}<button class="btn" data-again>🔁 Làm lại</button></div></div>`);
     box.scrollIntoView({ block: 'start', behavior: calmMode() ? 'auto' : 'smooth' });
     if (ctx.isAdmin) return;
     try { const c = await getCareer(ctx.user.studentId); if (!(c.done || []).includes('la-ban')) { await saveCareer(ctx.user, { done: [...(c.done || []), 'la-ban'] }); toast('🧭 Em có thêm con dấu “Có la bàn”!'); } } catch (err) { showError(err); }

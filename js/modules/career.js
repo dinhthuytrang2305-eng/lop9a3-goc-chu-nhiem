@@ -1,4 +1,4 @@
-// 4.8 Hướng nghiệp lớp 9: hộ chiếu, trắc nghiệm Holland, thẻ nghề, thử một ngày, la bàn, con đường sau lớp 9, tuyển sinh 10, kế hoạch, ước mơ.
+// 4.8 Hướng nghiệp lớp 9: hộ chiếu, trắc nghiệm Holland, thẻ nghề, thử một ngày, la bàn, con đường sau lớp 9, chọn môn lớp 10, tuyển sinh 10, kế hoạch, ước mơ.
 import { serverTimestamp } from '../firebase.js';
 import { html, setHTML, $, on, toast, showError, formDialog, emptyState, tabBar, todayKey, daysBetween, fmtDate, fmtDateTime, normalizeVN } from './ui.js';
 import { state, list, getStudents, getContent, saveContent } from './store.js';
@@ -7,6 +7,7 @@ import { radarChart, barChart } from './charts.js';
 import { burst, originOf, celebrate, calmMode } from './fx.js';
 import { CAREERS, fitOf, fitLabel, PATHS } from './careers-data.js';
 import { getCareer, saveCareer } from './mybox.js';
+import { viewSubjects } from './subject-pick.js';
 import { viewPassport, viewCards, viewDays, compassCard, interviewCard, futureCard } from './career-play.js';
 
 const THN_PATH = { emoji: '🧰', name: 'Trung học nghề (mới)', desc: 'Bậc học mới theo Luật Giáo dục nghề nghiệp 2025, có hiệu lực từ 01/01/2026, dành cho học sinh tốt nghiệp THCS: vừa học văn hóa, vừa học một nghề, cùng trình độ với THPT.',
@@ -40,7 +41,7 @@ export const countdownBox = (s) => {
 
 export async function render(ctx) {
   const { el, query } = ctx;
-  const tabs = [['ho-chieu', '🛂 Hộ chiếu'], ['trac-nghiem', '🧩 Hiểu mình'], ['the-nghe', '🃏 Thẻ nghề'], ['mot-ngay', '🎬 Thử một ngày'], ['con-duong', '🧭 Sau lớp 9'], ['ke-hoach', '🎯 Kế hoạch'], ['uoc-mo', '💭 Ước mơ'], ['tuyen-sinh', '📣 Tuyển sinh 10']];
+  const tabs = [['ho-chieu', '🛂 Hộ chiếu'], ['trac-nghiem', '🧩 Hiểu mình'], ['the-nghe', '🃏 Thẻ nghề'], ['mot-ngay', '🎬 Thử một ngày'], ['con-duong', '🧭 Sau lớp 9'], ['chon-mon', '🎒 Chọn môn lớp 10'], ['ke-hoach', '🎯 Kế hoạch'], ['uoc-mo', '💭 Ước mơ'], ['tuyen-sinh', '📣 Tuyển sinh 10']];
   const tab = tabs.some((t) => t[0] === query.get('tab')) ? query.get('tab') : 'ho-chieu';
   setHTML(el, html`<div class="page">
     <div class="page-head"><div><h2>🧭 Hướng nghiệp lớp 9</h2><p>Hiểu mình – biết nghề – chọn đường phù hợp.</p></div>
@@ -52,6 +53,7 @@ export async function render(ctx) {
   if (tab === 'the-nghe') return viewCards(ctx, body);
   if (tab === 'mot-ngay') return viewDays(ctx, body);
   if (tab === 'con-duong') return viewPaths(ctx, body);
+  if (tab === 'chon-mon') return viewSubjects(ctx, body);
   if (tab === 'tuyen-sinh') return viewAdmissions(ctx, body);
   if (tab === 'ke-hoach') return viewPlan(ctx, body);
   if (tab === 'uoc-mo') return viewDream(ctx, body);

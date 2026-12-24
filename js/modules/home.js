@@ -77,14 +77,15 @@ export async function render(ctx) {
 
 /** Mỗi ngày một gợi ý nhỏ, cả lớp cùng thấy một nội dung nên dễ trò chuyện với nhau. */
 function todayCard() {
-  const n = Math.round(parseKey(todayKey()).getTime() / 86400000); const at = (arr) => arr[Math.floor(n / 4) % arr.length];
-  const job = CAREERS[(Math.floor(n / 4) * 7) % CAREERS.length]; const sc = at(SCENES); const day = at(DAYS); const [tid, tool] = at(Object.entries(TOOLS));
+  const n = Math.round(parseKey(todayKey()).getTime() / 86400000); const at = (arr) => arr[Math.floor(n / 5) % arr.length];
+  const job = CAREERS[(Math.floor(n / 5) * 7) % CAREERS.length]; const sc = at(SCENES); const day = at(DAYS); const [tid, tool] = at(Object.entries(TOOLS));
   const x = [
     { e: job.emoji, k: 'Nghề của ngày', t: job.name, d: job.tryIt, h: `#/huong-nghiep?tab=the-nghe&nghe=${job.id}`, b: 'Xem thẻ nghề' },
     { e: sc.emoji, k: 'Nếu là em…', t: sc.title, d: 'Em sẽ xử lí thế nào?', h: `#/tam-li?tab=neu-la-em&th=${sc.id}`, b: 'Thử chọn' },
     { e: tool.emoji, k: `Sạc pin ${tool.time}`, t: tool.name, d: tool.desc, h: tool.href || `#/tam-li?tab=tram-sac&ct=${tid}`, b: 'Thử ngay' },
-    { e: '🎬', k: 'Sống thử một nghề', t: day.title, d: 'Ba cảnh, ba quyết định, khoảng 3 phút.', h: `#/huong-nghiep?tab=mot-ngay&nghe=${day.id}`, b: 'Bắt đầu' }
-  ][n % 4];
+    { e: '🎬', k: 'Sống thử một nghề', t: day.title, d: 'Ba cảnh, ba quyết định, khoảng 3 phút.', h: `#/huong-nghiep?tab=mot-ngay&nghe=${day.id}`, b: 'Bắt đầu' },
+    { e: '🎒', k: 'Lên lớp 10', t: 'Em chọn môn nào?', d: 'Trắc nghiệm 4 phút, rồi thử ghép tổ hợp xem ngành nào mở ra.', h: '#/huong-nghiep?tab=chon-mon', b: 'Vào xem' }
+  ][n % 5];
   return html`<div class="card"><div class="card-head"><h3>✨ Khám phá hôm nay</h3></div><div class="next-step" style="margin-top:0"><span class="ns-emoji" aria-hidden="true">${x.e}</span><div class="grow"><small class="muted">${x.k}</small><h3>${x.t}</h3><p class="small muted" style="margin:2px 0 0">${x.d}</p></div></div><a class="btn btn-primary btn-block" href="${x.h}" style="margin-top:12px">${x.b} →</a></div>`;
 }
 

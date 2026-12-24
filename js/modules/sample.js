@@ -5,6 +5,7 @@ import { state, list, ref, getStudents, getCriteria, groupList } from './store.j
 import { DEFAULT_CRITERIA, recomputeAll } from './scoring.js';
 import { ORDER, MAX, topCode } from './riasec.js';
 import { CAREERS, DAYS } from './careers-data.js';
+import { writePick, DOORS, LIKES, SUBJECTS, scoreSubjects, suggest, RULES } from './subjects-data.js';
 
 // ---------- Ngẫu nhiên có hạt giống (để mỗi lần tạo giống nhau) ----------
 function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -21,6 +22,13 @@ const TEN_NAM = ['An', 'Bình', 'Cường', 'Dũng', 'Đạt', 'Hải', 'Huy', '
 const TEN_NU = ['Anh', 'Châu', 'Diệp', 'Giang', 'Hà', 'Hân', 'Hương', 'Lan', 'Linh', 'Ly', 'My', 'Ngân', 'Nhi', 'Oanh', 'Phương', 'Quỳnh', 'Thảo', 'Trang', 'Uyên', 'Vy'];
 const HOBBIES = ['Đọc truyện', 'Đá bóng', 'Vẽ tranh', 'Chơi cầu lông', 'Nghe nhạc', 'Nấu ăn', 'Chơi cờ vua', 'Lập trình', 'Hát', 'Bơi lội', 'Chụp ảnh'];
 const TALENTS = ['Hát hay', 'Vẽ đẹp', 'Giỏi Toán', 'Viết văn hay', 'Thể thao', 'Dẫn chương trình', 'Tiếng Anh tốt', 'Khéo tay'];
+
+/** Bài chọn môn lớp 10 mẫu (khoảng 6 trên 10 em đã làm, một nửa trong số đó đã chốt). */
+function samplePick(int, chance, pick) {
+  if (!chance(0.6)) return [];
+  const ans = { like: LIKES.map(() => int(0, 2)), able: SUBJECTS.map(() => int(0, 2)), dirs: chance(0.7) ? [pick(DOORS).id] : [] };
+  return writePick([], { ans, picked: chance(0.5) ? suggest(scoreSubjects(ans), RULES.nay) : [] });
+}
 
 export const SAMPLE_IDS = Array.from({ length: 40 }, (_, i) => `mau${pad(i + 1)}`);
 
@@ -139,7 +147,7 @@ export async function createSample({ accounts = false, onProgress = () => {} } =
     const r = Object.fromEntries(ORDER.map((k) => [k, int(1, MAX)]));
     const when = addDays(t, -int(1, 50));
     set('career', s.id, { uid: `mau-uid-${s.id}`, studentId: s.id, name: s.name, riasec: r, riasecTop: topCode(r), riasecAt: ts(when, 20), targetScore: chance(0.6) ? int(18, 27) : null, dreamSchool: chance(0.5) ? 'THPT … (mẫu)' : '', tasks: [], dreamJob: chance(0.7) ? pick(JOBS) : '', dreamReason: '',
-      saved: chance(0.7) ? [...new Set(Array.from({ length: int(3, 8) }, () => pick(CAREERS).id))] : [], done: [chance(0.5) && `ngay:${pick(DAYS).id}`, chance(0.4) && 'la-ban', chance(0.2) && 'thu'].filter(Boolean),
+      saved: chance(0.7) ? [...new Set(Array.from({ length: int(3, 8) }, () => pick(CAREERS).id))] : [], done: [chance(0.5) && `ngay:${pick(DAYS).id}`, chance(0.4) && 'la-ban', chance(0.2) && 'thu', ...samplePick(int, chance, pick)].filter(Boolean),
       interview: chance(0.25) ? { who: 'Bác hàng xóm (mẫu)', job: pick(CAREERS).name, learned: 'Nghề nào cũng có lúc vất vả, nhưng được khách cảm ơn là vui cả ngày.' } : {}, updatedAt: ts(when, 20) });
   });
 

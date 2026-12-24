@@ -137,3 +137,21 @@
 .openers { margin: 4px 0 8px; } .openers > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .steps-line { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; } .steps-line span { padding: 4px 12px; border-radius: 999px; font-size: .8rem; font-weight: 600; color: var(--text-2); background: var(--surface-2); opacity: .7; } .steps-line span.on { opacity: 1; background: var(--ok-soft); color: var(--ok); }
 @media print { .doors, .deck-actions, .deck-bar { display: none; } }
+
+/* ---------- Chọn môn lớp 10 ---------- */
+.sp-steps { display: grid; gap: 6px; padding-left: 22px; margin: 12px 0 16px; }
+.sp-intro .chip.big { background: var(--surface); border: 1px solid var(--border); }
+.rate { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--border); } .rate small { display: block; color: var(--text-2); }
+.rate-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .rate-row .opt { text-align: center; padding: 8px 4px; min-height: 44px; font-size: .86rem; }
+@media (min-width: 640px) { .rate { grid-template-columns: 1fr 300px; align-items: center; } }
+.dir-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); margin-bottom: 16px; }
+.signal[aria-pressed='true'] { border: 2px solid var(--sec-ink); background: color-mix(in srgb, var(--secb) 24%, var(--surface)); }
+.sp-best { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin: 10px 0 14px; }
+.sp-tile { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 14px 8px; text-align: center; border-radius: 18px; background: var(--surface); border: 2px solid color-mix(in srgb, var(--sec-ink) 45%, var(--border)); }
+.sp-tile span { font-size: 36px; line-height: 1.15; } .sp-tile small { color: var(--text-2); line-height: 1.4; }
+.sp-row > small { display: block; margin-top: 2px; } .sp-row .way { grid-template-columns: 110px 1fr 44px; }
+.sp-sum { padding: 12px 14px; border-radius: 14px; background: var(--surface-2); } .sp-sum b { font-size: 1.3rem; }
+.door-group { margin: 12px 0; } .door-group .word-row { margin-top: 6px; } .door-group .word { text-align: left; } .word.mine { border: 2px solid var(--sec-ink); }
+.sp-combo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border); } .sp-combo .grow { min-width: 180px; } .sp-combo .chip:not(.chip-yellow) { background: var(--surface); }
+.sp-fit { text-align: center; } .sp-fit b { display: block; font-size: 1.2rem; } .sp-fit small { color: var(--text-2); }
+#build { scroll-margin-top: 80px; } .sp-hint { margin: 10px 0 0; }

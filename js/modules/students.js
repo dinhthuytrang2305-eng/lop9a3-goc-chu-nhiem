@@ -6,6 +6,7 @@ import {
 } from './ui.js';
 import { state, list, getOne, ref, getStudents, groupName, groupList, moodOf, currentWeek } from './store.js';
 import { STAMPS, careerNames } from './careers-data.js';
+import { pickedNames, getSetupSafe } from './subject-pick.js';
 import { SERIES } from './charts.js';
 
 export async function render(ctx) {
@@ -116,7 +117,7 @@ async function viewDetail(ctx, id) {
     list('journal', where('studentId', '==', id)), list('moods', where('studentId', '==', id)), getOne('career', id)
   ]);
   if (!s) { setHTML(el, html`<div class="page">${emptyState('🔎', 'Không tìm thấy học sinh này.')}<div class="center"><a class="btn" href="#/hoc-sinh">← Danh sách</a></div></div>`); return; }
-  const pv = p || {};
+  const pv = p || {}; const subs = pickedNames(career, await getSetupSafe());
   const mk = monthOf(todayKey());
   const approved = scores.filter((x) => x.status === 'approved');
   const recentMoods = moods.filter((m) => m.date >= addDays(todayKey(), -13)).sort((a, b) => a.date.localeCompare(b.date));
@@ -150,6 +151,7 @@ async function viewDetail(ctx, id) {
         ${career?.riasecTop ? html`<p>Nhóm nổi bật (Holland): <b>${career.riasecTop}</b></p>` : html`<p class="muted">Chưa làm trắc nghiệm.</p>`}
         ${career?.dreamJob ? html`<p>Ước mơ: <b>${career.dreamJob}</b></p>` : ''}
         ${career?.dreamSchool ? html`<p>Trường mơ ước: ${career.dreamSchool}${career.targetScore ? ` · mục tiêu ${career.targetScore} điểm` : ''}</p>` : ''}
+        ${subs.length ? html`<p>🎒 Môn chọn ở lớp 10: <b>${subs.map((x) => x.name).join(', ')}</b></p>` : ''}
         ${career?.saved?.length ? html`<p>Nghề em thích: ${careerNames(career.saved).slice(0, 8).map((j) => `${j.emoji} ${j.name}`).join(', ')}${career.saved.length > 8 ? '…' : ''}</p>` : ''}
         ${career?.interview?.job ? html`<p>Đã phỏng vấn: ${career.interview.who || 'một người'} – ${career.interview.job}</p>` : ''}
         ${career ? html`<p class="muted small" style="margin:0">🛂 Hộ chiếu nghề nghiệp: ${STAMPS.filter((x) => x.has(career)).length}/${STAMPS.length} con dấu</p>` : ''}</div>
