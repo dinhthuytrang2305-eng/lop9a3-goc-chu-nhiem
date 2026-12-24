@@ -35,7 +35,7 @@ if (USE_EMULATOR && app) {
 
 let secondary = null;
 /**
- * Auth của "app phụ": dùng để tạo tài khoản học sinh/phụ huynh
+ * Auth của "app phụ": dùng để tạo tài khoản học sinh
  * mà không làm GVCN bị đăng xuất khỏi app chính.
  */
 export function secondaryAuth() {

@@ -56,23 +56,22 @@ export async function render(ctx) {
 }
 
 // ---------- Trắc nghiệm ----------
-function resultView(c, who = 'em') {
+function resultView(c) {
   const s = c.riasec || {};
   const top = (c.riasecTop || topCode(s)).split('');
   return html`<div class="grid">
-    <div class="card"><h3>🧩 Nhóm nổi bật của ${who}: <span style="color:var(--primary)">${top.join(' – ')}</span></h3>
+    <div class="card"><h3>🧩 Nhóm nổi bật của em: <span style="color:var(--primary)">${top.join(' – ')}</span></h3>
       ${radarChart({ axes: ORDER.map((t) => ({ label: `${TYPES[t].emoji} ${TYPES[t].name}`, value: s[t] || 0 })), max: MAX, size: 320 })}
       <p class="small muted">Làm lúc ${fmtDateTime(c.riasecAt)} · Điểm tối đa mỗi nhóm: ${MAX}</p></div>
     <div class="stack">${top.map((t, i) => html`<div class="card ${i === 0 ? 'warm' : ''}"><h3>${i + 1}. ${TYPES[t].emoji} ${TYPES[t].name} (${t}) · ${s[t] || 0}/${MAX}</h3><p>${TYPES[t].desc}</p>
       <p class="small"><b>Gợi ý ngành nghề:</b> ${TYPES[t].jobs.join(' · ')}</p></div>`)}
-      <p class="note">💡 Kết quả chỉ mang tính tham khảo, giúp ${who} hiểu sở thích của mình. Hãy trao đổi thêm với bố mẹ, thầy cô và tìm hiểu thực tế các nghề nhé.</p></div>
+      <p class="note">💡 Kết quả chỉ mang tính tham khảo, giúp em hiểu sở thích của mình. Hãy trao đổi thêm với bố mẹ, thầy cô và tìm hiểu thực tế các nghề nhé.</p></div>
   </div>`;
 }
 async function viewTest(ctx, body) {
-  const { user, isAdmin, role } = ctx;
+  const { user, isAdmin } = ctx;
   if (isAdmin) return testSummary(ctx, body);
   const c = await getCareer(user.studentId);
-  if (role === 'parent') { setHTML(body, c.riasec ? resultView(c, 'con') : html`<div class="card">${emptyState('🧩', 'Con chưa làm trắc nghiệm sở thích nghề nghiệp.', 'Khi con làm xong, kết quả sẽ hiện ở đây để gia đình cùng trao đổi.')}</div>`); return; }
   if (c.riasec && ctx.query.get('lam') !== '1') {
     setHTML(body, html`${resultView(c)}<div class="center" style="margin-top:14px"><a class="btn" href="#/huong-nghiep?tab=trac-nghiem&lam=1">🔁 Làm lại trắc nghiệm</a></div>`);
     return;
@@ -166,7 +165,7 @@ async function viewAdmissions(ctx, body) {
 
 // ---------- Kế hoạch ôn tập ----------
 async function viewPlan(ctx, body) {
-  const { user, isAdmin, role } = ctx;
+  const { user, isAdmin } = ctx;
   if (isAdmin) {
     const [students, careers] = await Promise.all([getStudents(), list('career')]);
     setHTML(body, html`<div class="card"><h3>🎯 Kế hoạch ôn tập của lớp</h3><div class="table-wrap"><table class="table"><thead><tr><th>Học sinh</th><th class="num">Điểm mục tiêu</th><th>Trường mơ ước</th><th class="num">Việc đã xong</th></tr></thead><tbody>
@@ -175,22 +174,19 @@ async function viewPlan(ctx, body) {
     return;
   }
   let c = await getCareer(user.studentId);
-  const readOnly = role === 'parent';
   let tasks = c.tasks || [];
   const draw = () => setHTML(body, html`<div class="grid">
-    <div class="card warm"><h3>🎯 Mục tiêu${readOnly ? ' của con' : ''}</h3>
-      ${readOnly ? html`<p>Điểm mục tiêu: <b>${c.targetScore ?? '—'}</b></p><p>Trường mơ ước: <b>${c.dreamSchool || '—'}</b></p>` : html`
+    <div class="card warm"><h3>🎯 Mục tiêu</h3>
       <div class="field"><label for="pTarget">Điểm mục tiêu (tổng điểm xét tuyển)</label><input id="pTarget" type="number" step="0.25" min="0" max="100" value="${c.targetScore ?? ''}"></div>
       <div class="field"><label for="pSchool">Trường mơ ước</label><input id="pSchool" maxlength="150" value="${c.dreamSchool || ''}" placeholder="VD: THPT …"></div>
-      <button class="btn btn-primary" id="pSave">Lưu mục tiêu</button>`}</div>
+      <button class="btn btn-primary" id="pSave">Lưu mục tiêu</button></div>
     <div class="card"><h3>✅ Việc cần làm (${tasks.filter((x) => x.done).length}/${tasks.length})</h3>
       <div class="progress" style="margin-bottom:10px"><span style="width:${tasks.length ? (tasks.filter((x) => x.done).length / tasks.length) * 100 : 0}%;background:var(--ok)"></span></div>
-      <div class="stack" style="gap:6px">${tasks.map((t, i) => html`<div class="task-row ${t.done ? 'done' : ''}">${readOnly ? html`<span>${t.done ? '✅' : '⬜'}</span>` : html`<input type="checkbox" data-done="${i}" ${t.done ? 'checked' : ''} aria-label="Đánh dấu xong" style="width:22px;height:22px">`}<span class="task-text grow">${t.text}</span>${readOnly ? '' : html`<button class="icon-btn" data-rm="${i}" aria-label="Xóa">✕</button>`}</div>`)}</div>
-      ${readOnly ? '' : html`<form class="chat-box" id="tf"><input id="tText" maxlength="150" placeholder="VD: Ôn chuyên đề hàm số – thứ 3"><button class="btn btn-primary" type="submit">Thêm</button></form>`}
-      ${!tasks.length ? html`<p class="muted small">${readOnly ? 'Con chưa lập danh sách việc cần làm.' : 'Gợi ý: chia nhỏ từng chủ đề cần ôn, mỗi việc làm trong 1–2 buổi.'}</p>` : ''}</div>
+      <div class="stack" style="gap:6px">${tasks.map((t, i) => html`<div class="task-row ${t.done ? 'done' : ''}"><input type="checkbox" data-done="${i}" ${t.done ? 'checked' : ''} aria-label="Đánh dấu xong" style="width:22px;height:22px"><span class="task-text grow">${t.text}</span><button class="icon-btn" data-rm="${i}" aria-label="Xóa">✕</button></div>`)}</div>
+      <form class="chat-box" id="tf"><input id="tText" maxlength="150" placeholder="VD: Ôn chuyên đề hàm số – thứ 3"><button class="btn btn-primary" type="submit">Thêm</button></form>
+      ${!tasks.length ? html`<p class="muted small">Gợi ý: chia nhỏ từng chủ đề cần ôn, mỗi việc làm trong 1–2 buổi.</p>` : ''}</div>
   </div>`);
   draw();
-  if (readOnly) return;
   const persist = async (patch) => { try { await saveCareer(user, patch); c = { ...c, ...patch }; } catch (err) { showError(err); } };
   on(body, 'click', '#pSave', async () => {
     const v = $('#pTarget', body).value;
@@ -211,7 +207,7 @@ async function viewPlan(ctx, body) {
 
 // ---------- Ước mơ của em ----------
 async function viewDream(ctx, body) {
-  const { user, isAdmin, role } = ctx;
+  const { user, isAdmin } = ctx;
   if (isAdmin) {
     const careers = (await list('career')).filter((c) => c.dreamJob);
     const groups = new Map();
@@ -225,7 +221,6 @@ async function viewDream(ctx, body) {
     return;
   }
   const c = await getCareer(user.studentId);
-  if (role === 'parent') { setHTML(body, html`<div class="card warm"><h3>💭 Ước mơ của con</h3>${c.dreamJob ? html`<p style="font-size:1.3rem"><b>${c.dreamJob}</b></p><p>${c.dreamReason || ''}</p>` : html`<p class="muted">Con chưa chia sẻ ước mơ.</p>`}</div>`); return; }
   setHTML(body, html`<div class="card warm"><h3>💭 Ước mơ của em</h3><p class="muted">Em mơ ước làm nghề gì? Vì sao? Cô sẽ dựa vào đây để tổ chức các buổi hướng nghiệp phù hợp.</p>
     <div class="field"><label for="dJob">Nghề em mơ ước</label><input id="dJob" maxlength="100" value="${c.dreamJob || ''}" placeholder="VD: Bác sĩ nhi khoa"></div>
     <div class="field"><label for="dWhy">Vì sao em thích nghề này?</label><textarea id="dWhy" rows="4" maxlength="500">${c.dreamReason || ''}</textarea></div>

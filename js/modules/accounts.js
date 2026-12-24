@@ -1,14 +1,14 @@
-// Quản lý tài khoản học sinh/phụ huynh (chỉ GVCN).
-// – Mã đăng nhập (hs01, ph01) được đổi thành email ảo <mã>@<ACCOUNT_DOMAIN> để dùng Email/Password của Firebase.
+// Quản lý tài khoản học sinh (chỉ GVCN).
+// – Mã đăng nhập (hs01, hs02…) được đổi thành email ảo <mã>@<ACCOUNT_DOMAIN> để dùng Email/Password của Firebase.
 // – Tạo tài khoản bằng "app Firebase phụ" nên GVCN không bị đăng xuất.
 // – Khóa = cờ status trong Firestore. Đặt lại mật khẩu = tạo tài khoản thay thế và vô hiệu tài khoản cũ.
 import {
   db, secondaryAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, deleteUser,
   doc, setDoc, updateDoc, writeBatch, where, serverTimestamp
 } from '../firebase.js';
-import { ACCOUNT_DOMAIN, STUDENT_CODE_PREFIX, PARENT_CODE_PREFIX } from '../config.js';
+import { ACCOUNT_DOMAIN, STUDENT_CODE_PREFIX } from '../config.js';
 import { html, setHTML, $, $$, on, toast, showError, confirmDialog, emptyState, modal, pad, randomCode, sleep, esc, raw } from './ui.js';
-import { state, list, ref, getStudents, groupName, groupList, OFFICERS, OFFICER_LABEL, ROLE_LABEL } from './store.js';
+import { state, list, ref, getStudents, groupName, groupList, OFFICERS, OFFICER_LABEL } from './store.js';
 
 const PW_ALPHA = 'abcdefghjkmnpqrstuvwxyz23456789';
 export const newPassword = () => randomCode(8, PW_ALPHA);
@@ -39,39 +39,36 @@ export async function deleteAuthAccount(email, password) {
 }
 
 /** Ghi hồ sơ tài khoản vào Firestore (users, loginCodes, accountSlips). */
-async function writeAccount({ uid, email, password }, { code, role, student, isSample = false }) {
-  const b = writeBatch(db);
-  const displayName = role === 'student' ? student.name : `PH em ${student.name}`;
-  b.set(ref('users', uid), { role, studentId: student.id, displayName, status: 'active', loginCode: code, email, officer: '', createdAt: serverTimestamp(), ...(isSample ? { isSample: true } : {}) });
+async function writeAccount({ uid, email, password }, { code, student, isSample = false }) {
+  const b = writeBatch(db); const role = 'student';
+  b.set(ref('users', uid), { role, studentId: student.id, displayName: student.name, status: 'active', loginCode: code, email, officer: '', createdAt: serverTimestamp(), ...(isSample ? { isSample: true } : {}) });
   b.set(ref('loginCodes', code), { email });
   b.set(ref('accountSlips', code), { code, password, role, studentId: student.id, name: student.name, email, uid, createdAt: serverTimestamp(), ...(isSample ? { isSample: true } : {}) });
   await b.commit();
 }
 
 /** Chọn mã đăng nhập chưa dùng: hs + số thứ tự (2 chữ số). */
-function pickCode(prefix, student, used) {
+function pickCode(student, used) {
   let n = Number(student.order) || 1;
-  let code = `${prefix}${pad(n)}`;
-  while (used.has(code)) { n++; code = `${prefix}${pad(n)}`; }
+  let code = `${STUDENT_CODE_PREFIX}${pad(n)}`;
+  while (used.has(code)) { n++; code = `${STUDENT_CODE_PREFIX}${pad(n)}`; }
   used.add(code);
   return code;
 }
 
 /** Cấp tài khoản cho danh sách học sinh. onProgress(i, total, text). */
-export async function provision(students, { roles = ['student', 'parent'], onProgress = () => {}, isSample = false, existing = null } = {}) {
+export async function provision(students, { onProgress = () => {}, isSample = false, existing = null } = {}) {
   const [users, codes] = existing || await Promise.all([list('users'), list('loginCodes')]);
   const used = new Set(codes.map((c) => c.id));
-  const has = (sid, role) => users.some((u) => u.studentId === sid && u.role === role && u.status !== 'disabled');
-  const jobs = [];
-  for (const st of students) for (const role of roles) if (!has(st.id, role)) jobs.push({ st, role });
+  const jobs = students.filter((st) => !users.some((u) => u.studentId === st.id && u.role === 'student' && u.status !== 'disabled'));
   let done = 0; const created = [];
-  for (const { st, role } of jobs) {
-    const code = pickCode(role === 'student' ? STUDENT_CODE_PREFIX : PARENT_CODE_PREFIX, st, used);
-    onProgress(done, jobs.length, `${ROLE_LABEL[role]} – ${st.name} (${code})`);
+  for (const st of jobs) {
+    const code = pickCode(st, used);
+    onProgress(done, jobs.length, `${st.name} (${code})`);
     const pw = newPassword();
     const acc = await createAuthAccount(code, pw);
-    await writeAccount(acc, { code, role, student: st, isSample });
-    created.push({ code, role, student: st, password: acc.password });
+    await writeAccount(acc, { code, student: st, isSample });
+    created.push({ code, student: st, password: acc.password });
     done++;
     await sleep(120);
   }
@@ -90,13 +87,13 @@ export function printSlips(slips) {
   const sheet = document.createElement('div');
   sheet.className = 'print-sheet';
   setHTML(sheet, html`<div class="print-toolbar no-print"><b>🖨️ ${slips.length} phiếu đăng nhập</b><div class="row"><button class="btn btn-primary" data-ps="print">In phiếu</button><button class="btn" data-ps="close">Đóng</button></div></div>
-    <p class="note no-print" style="margin:0 0 10px">Cắt theo đường nét đứt và phát riêng cho từng em/từng gia đình. Nhắc các em không đưa mật khẩu cho người khác.</p>
-    <div class="slips">${slips.map((x) => html`<div class="slip"><h4>${x.role === 'student' ? '👧 Phiếu đăng nhập HỌC SINH' : '👪 Phiếu đăng nhập PHỤ HUYNH'}</h4>
-      <p><b>${x.role === 'student' ? x.name : `Phụ huynh em ${x.name}`}</b> · Lớp ${s.className}</p>
+    <p class="note no-print" style="margin:0 0 10px">Cắt theo đường nét đứt và phát riêng cho từng em. Nhắc các em không đưa mật khẩu cho người khác.</p>
+    <div class="slips">${slips.map((x) => html`<div class="slip"><h4>👧 Phiếu đăng nhập HỌC SINH</h4>
+      <p><b>${x.name}</b> · Lớp ${s.className}</p>
       <p>Trang web: <b>${url}</b></p>
       <p>Mã đăng nhập: <span class="slip-code">${x.code}</span></p>
       <p>Mật khẩu: <span class="slip-code">${x.password}</span></p>
-      <small>Mở trang web → chọn “${x.role === 'student' ? 'Học sinh' : 'Phụ huynh'}” → nhập mã và mật khẩu. Quên mật khẩu? Báo cô chủ nhiệm cấp lại.${s.teacherName ? ` GVCN: ${s.teacherName}.` : ''}</small></div>`)}</div>`);
+      <small>Mở trang web → chọn “Học sinh” → nhập mã và mật khẩu. Quên mật khẩu? Báo cô chủ nhiệm cấp lại.${s.teacherName ? ` GVCN: ${s.teacherName}.` : ''}</small></div>`)}</div>`);
   document.body.append(sheet); document.body.classList.add('printing-sheet');
   const close = () => { sheet.remove(); document.body.classList.remove('printing-sheet'); window.removeEventListener('hashchange', close); };
   window.addEventListener('hashchange', close);
@@ -107,44 +104,43 @@ export function printSlips(slips) {
 export async function render(ctx) {
   const { el } = ctx;
   const [students, users, slips] = await Promise.all([getStudents(true), list('users'), list('accountSlips')]);
-  const live = users.filter((u) => u.status !== 'disabled');
-  const acc = (sid, role) => live.find((u) => u.studentId === sid && u.role === role);
+  const live = users.filter((u) => u.role === 'student' && u.status !== 'disabled');
+  const acc = (sid) => live.find((u) => u.studentId === sid);
   const slipOf = (code) => slips.find((x) => x.id === code);
-  const missing = students.reduce((n, st) => n + (acc(st.id, 'student') ? 0 : 1) + (acc(st.id, 'parent') ? 0 : 1), 0);
+  const missing = students.filter((st) => !acc(st.id)).length;
   const cell = (u) => (u ? html`<div class="acc-cell"><span class="slip-code">${u.loginCode}</span>
       <span class="chip ${u.status === 'active' ? 'chip-green' : 'chip-red'}">${u.status === 'active' ? 'Hoạt động' : '🔒 Đã khóa'}</span>
       <span class="row" style="gap:2px"><button class="icon-btn" data-lock="${u.id}" aria-label="${u.status === 'active' ? 'Khóa' : 'Mở khóa'} ${u.loginCode}" title="${u.status === 'active' ? 'Khóa' : 'Mở khóa'}">${u.status === 'active' ? '🔒' : '🔓'}</button>
       <button class="icon-btn" data-reset="${u.id}" aria-label="Cấp lại mật khẩu ${u.loginCode}" title="Cấp lại mật khẩu">🔑</button></span></div>`
     : html`<span class="muted small">Chưa có</span>`);
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>🔑 Tài khoản học sinh & phụ huynh</h2><p>Mỗi học sinh có 1 tài khoản học sinh và 1 tài khoản phụ huynh. Mật khẩu chỉ cô xem được.</p></div>
+    <div class="page-head"><div><h2>🔑 Tài khoản học sinh</h2><p>Mỗi em có 1 tài khoản. Mật khẩu chỉ cô xem được.</p></div>
       <div class="row" style="flex-wrap:wrap"><button class="btn btn-primary" data-act="provision" ${students.length ? '' : 'disabled'}>✨ Cấp tài khoản${missing ? ` (${missing} còn thiếu)` : ''}</button>
         <button class="btn" data-act="print-all" ${slips.length ? '' : 'disabled'}>🖨️ In tất cả phiếu</button></div></div>
     <div class="note blue" style="margin-bottom:12px">ℹ️ <b>Khóa</b>: tài khoản không đọc/ghi được gì nữa (mở lại bất cứ lúc nào). <b>Cấp lại mật khẩu</b>: tạo tài khoản mới cùng mã đăng nhập, tài khoản cũ bị vô hiệu. <b>Cán sự</b> (lớp trưởng, tổ trưởng) được nhập điểm thi đua ở trạng thái chờ duyệt.</div>
     <div id="leaderBox"></div>
-    ${students.length ? html`<div class="card"><div class="table-wrap"><table class="table acc-table"><thead><tr><th>Học sinh</th><th>Tài khoản học sinh</th><th>Tài khoản phụ huynh</th><th>Cán sự</th><th class="no-print">Phiếu</th></tr></thead><tbody>
-      ${students.map((st) => { const su = acc(st.id, 'student'); const pu = acc(st.id, 'parent'); return html`<tr>
-        <td><b>${st.name}</b><div class="small muted">${groupName(st.group)}</div></td><td>${cell(su)}</td><td>${cell(pu)}</td>
+    ${students.length ? html`<div class="card"><div class="table-wrap"><table class="table acc-table"><thead><tr><th>Học sinh</th><th>Tài khoản</th><th>Cán sự</th><th class="no-print">Phiếu</th></tr></thead><tbody>
+      ${students.map((st) => { const su = acc(st.id); return html`<tr>
+        <td><b>${st.name}</b><div class="small muted">${groupName(st.group)}</div></td><td>${cell(su)}</td>
         <td><select data-officer="${su?.id || ''}" ${su ? '' : 'disabled'} aria-label="Cán sự – ${st.name}">${OFFICERS.map(([v, l]) => html`<option value="${v}" ${(su?.officer || '') === v ? 'selected' : ''}>${l}</option>`)}</select></td>
-        <td class="no-print">${su || pu ? html`<button class="btn btn-sm" data-slip="${st.id}">🖨️</button>` : ''}</td></tr>`; })}
+        <td class="no-print">${su ? html`<button class="btn btn-sm" data-slip="${st.id}">🖨️</button>` : ''}</td></tr>`; })}
     </tbody></table></div></div>` : html`<div class="card">${emptyState('🧑‍🎓', 'Chưa có học sinh nào.', 'Hãy thêm danh sách học sinh (trang Học sinh hoặc Dữ liệu → nhập CSV) trước khi cấp tài khoản.')}</div>`}
-    <p class="small muted" style="margin-top:10px">Lưu ý: Firebase giới hạn khoảng 100 tài khoản mới mỗi giờ từ một địa chỉ mạng. Lớp 40 em (80 tài khoản) tạo được trong một lần; nếu bị gián đoạn, bấm “Cấp tài khoản” lại sau – web chỉ tạo phần còn thiếu.</p>
+    <p class="small muted" style="margin-top:10px">Lưu ý: Firebase giới hạn khoảng 100 tài khoản mới mỗi giờ từ một địa chỉ mạng. Lớp 40–45 em tạo được trong một lần; nếu bị gián đoạn, bấm “Cấp tài khoản” lại sau – web chỉ tạo phần còn thiếu.</p>
   </div>`);
 
-  const slipFor = (u) => { const sl = slipOf(u.loginCode); return sl ? { role: u.role, name: students.find((s) => s.id === u.studentId)?.name || sl.name, code: u.loginCode, password: sl.password } : null; };
+  const slipFor = (u) => { const sl = slipOf(u.loginCode); return sl ? { name: students.find((s) => s.id === u.studentId)?.name || sl.name, code: u.loginCode, password: sl.password } : null; };
   on(el, 'click', '[data-act="print-all"]', () => {
-    const arr = [];
-    students.forEach((st) => ['student', 'parent'].forEach((r) => { const u = acc(st.id, r); const s = u && slipFor(u); if (s) arr.push(s); }));
+    const arr = students.map((st) => acc(st.id)).filter(Boolean).map(slipFor).filter(Boolean);
     if (!arr.length) return toast('Chưa có phiếu nào để in.', 'err');
     printSlips(arr);
   });
   on(el, 'click', '[data-slip]', (e, t) => {
-    const arr = ['student', 'parent'].map((r) => acc(t.dataset.slip, r)).filter(Boolean).map(slipFor).filter(Boolean);
+    const arr = [acc(t.dataset.slip)].filter(Boolean).map(slipFor).filter(Boolean);
     if (arr.length) printSlips(arr); else toast('Không tìm thấy mật khẩu đã lưu – hãy cấp lại mật khẩu.', 'err');
   });
   // Giao tổ trưởng theo từng tổ: chọn em mới thì em cũ tự thôi quyền nhập điểm.
   const inGroup = (g) => students.filter((st) => Number(st.group) === g);
-  const leadersOf = (g) => inGroup(g).filter((st) => acc(st.id, 'student')?.officer === 'to_truong');
+  const leadersOf = (g) => inGroup(g).filter((st) => acc(st.id)?.officer === 'to_truong');
   const drawLeaders = () => {
     if (!students.length) return;
     const lack = groupList().filter((g) => !leadersOf(g).length).length;
@@ -152,7 +148,7 @@ export async function render(ctx) {
       ${students.some((st) => !Number(st.group)) ? html`<p class="note">Còn ${students.filter((st) => !Number(st.group)).length} em chưa chia tổ. Cô vào <a href="#/hoc-sinh">Hồ sơ học sinh → 👥 Chia tổ</a> trước nhé.</p>` : ''}
       <p class="small muted">Mỗi tổ trưởng chỉ nhập được điểm cho các bạn trong tổ mình. Điểm chờ cô duyệt ở <a href="#/thi-dua?tab=duyet">Thi đua → Duyệt điểm</a> rồi mới được tính.</p>
       <div class="grid-sm" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))">${groupList().map((g) => { const cur = leadersOf(g); return html`<div class="field" style="margin:0"><label for="ld${g}">${groupName(g)}</label>
-        <select id="ld${g}" data-leader="${g}"><option value="">— Chưa giao —</option>${inGroup(g).map((st) => { const u = acc(st.id, 'student'); const off = !u ? ' (chưa có tài khoản)' : u.officer === 'lop_truong' ? ' (lớp trưởng)' : ''; return html`<option value="${st.id}" ${off ? 'disabled' : ''} ${cur[0]?.id === st.id ? 'selected' : ''}>${st.name}${off}</option>`; })}</select>
+        <select id="ld${g}" data-leader="${g}"><option value="">— Chưa giao —</option>${inGroup(g).map((st) => { const u = acc(st.id); const off = !u ? ' (chưa có tài khoản)' : u.officer === 'lop_truong' ? ' (lớp trưởng)' : ''; return html`<option value="${st.id}" ${off ? 'disabled' : ''} ${cur[0]?.id === st.id ? 'selected' : ''}>${st.name}${off}</option>`; })}</select>
         ${cur.length > 1 ? html`<span class="help">Đang có ${cur.length} tổ trưởng: ${cur.map((x) => x.name).join(', ')}</span>` : ''}</div>`; })}</div></div>`);
   };
   drawLeaders();
@@ -162,7 +158,7 @@ export async function render(ctx) {
     try {
       const b = writeBatch(db); const title = `Tổ trưởng ${groupName(g).toLowerCase()}`; const local = [];
       const change = (st, officer) => {
-        const u = acc(st.id, 'student'); b.update(ref('users', u.id), { officer }); local.push(() => { u.officer = officer; });
+        const u = acc(st.id); b.update(ref('users', u.id), { officer }); local.push(() => { u.officer = officer; });
         // Cập nhật luôn chức vụ ở mục Ban cán sự, nhưng không đụng tới chức vụ khác cô đã ghi.
         const isLead = /^tổ trưởng/i.test(st.position || '');
         const position = officer ? (st.position && !isLead ? st.position : title) : (isLead ? '' : st.position || '');
@@ -170,7 +166,7 @@ export async function render(ctx) {
       };
       prev.forEach((st) => change(st, '')); if (next) change(next, 'to_truong');
       await b.commit(); local.forEach((f) => f());
-      [...prev, next].filter(Boolean).forEach((st) => { const s = $(`[data-officer="${acc(st.id, 'student').id}"]`, el); if (s) s.value = acc(st.id, 'student').officer; });
+      [...prev, next].filter(Boolean).forEach((st) => { const s = $(`[data-officer="${acc(st.id).id}"]`, el); if (s) s.value = acc(st.id).officer; });
       toast(next ? `Đã giao ${next.name} làm tổ trưởng ${groupName(g)}. Em ấy tải lại trang là nhập điểm được.` : `${groupName(g)} chưa có tổ trưởng nhập điểm.`);
     } catch (err) { showError(err); }
     drawLeaders();
@@ -193,7 +189,7 @@ export async function render(ctx) {
     try {
       const s = await resetAccount(u, slipOf(u.loginCode));
       toast('Đã cấp mật khẩu mới.');
-      printSlips([{ role: u.role, name: students.find((x) => x.id === u.studentId)?.name || u.displayName, code: u.loginCode, password: s.password }]);
+      printSlips([{ name: students.find((x) => x.id === u.studentId)?.name || u.displayName, code: u.loginCode, password: s.password }]);
       ctx.rerender();
     } catch (err) { showError(err); t.disabled = false; }
   });
@@ -233,21 +229,16 @@ function provisionDialog(ctx, students) {
   const m = modal({
     title: '✨ Cấp tài khoản hàng loạt', onClose: () => { if (changed) ctx.rerender(); },
     body: html`<div class="stack">
-      <p>Web sẽ tạo tài khoản cho các em <b>chưa có</b> tài khoản, với mã đăng nhập theo số thứ tự (VD: ${STUDENT_CODE_PREFIX}01, ${PARENT_CODE_PREFIX}01) và mật khẩu ngẫu nhiên 8 kí tự.</p>
-      <label class="check"><input type="checkbox" id="pvS" checked> Tài khoản học sinh</label>
-      <label class="check"><input type="checkbox" id="pvP" checked> Tài khoản phụ huynh</label>
+      <p>Web sẽ tạo tài khoản cho các em <b>chưa có</b> tài khoản, với mã đăng nhập theo số thứ tự (VD: ${STUDENT_CODE_PREFIX}01…) và mật khẩu ngẫu nhiên 8 kí tự.</p>
       <div id="pvProg" hidden><div class="progress"><span id="pvBar" style="width:0%"></span></div><p class="small muted" id="pvText"></p></div>
       <div class="row" style="justify-content:flex-end"><button class="btn" data-x>Đóng</button><button class="btn btn-primary" id="pvGo">Bắt đầu</button></div></div>`
   });
   on(m.body, 'click', '[data-x]', () => m.close());
   $('#pvGo', m.body).onclick = async (e) => {
-    const roles = [$('#pvS', m.body).checked && 'student', $('#pvP', m.body).checked && 'parent'].filter(Boolean);
-    if (!roles.length) return;
     e.target.disabled = true; $('#pvProg', m.body).hidden = false;
     let created = [];
     try {
       created = await provision(students, {
-        roles,
         onProgress: (i, n, text) => { $('#pvBar', m.body).style.width = `${n ? (i / n) * 100 : 100}%`; $('#pvText', m.body).textContent = n ? `${i}/${n} · ${text}` : 'Tất cả các em đã có tài khoản.'; }
       });
       changed = created.length > 0;
@@ -259,7 +250,7 @@ function provisionDialog(ctx, students) {
     if (created.length) {
       setHTML(m.body, html`<div class="stack"><p>✅ Đã tạo <b>${created.length}</b> tài khoản.</p>
         <div class="row" style="justify-content:flex-end"><button class="btn" data-x>Đóng</button><button class="btn btn-primary" id="pvPrint">🖨️ In phiếu vừa tạo</button></div></div>`);
-      $('#pvPrint', m.body).onclick = () => { printSlips(created.map((c) => ({ role: c.role, name: c.student.name, code: c.code, password: c.password }))); };
+      $('#pvPrint', m.body).onclick = () => { printSlips(created.map((c) => ({ name: c.student.name, code: c.code, password: c.password }))); };
     }
     e.target.disabled = false;
   };

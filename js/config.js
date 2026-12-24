@@ -19,7 +19,7 @@ export const firebaseConfig = {
 // Phải trùng tuyệt đối với email ghi trong file firestore.rules.
 export const ADMIN_EMAIL = 'dinhthuytrang2305@gmail.com';
 
-// Tên miền ảo để đổi mã đăng nhập (hs01, ph01…) thành email cho Firebase.
+// Tên miền ảo để đổi mã đăng nhập (hs01, hs02…) thành email cho Firebase.
 // Tên miền ".invalid" được dành riêng, không tồn tại thật nên không ai nhận được thư.
 // Không cần sửa. Nếu sửa sau khi đã cấp tài khoản, các tài khoản cũ sẽ không đăng nhập được.
 export const ACCOUNT_DOMAIN = 'lop9a3.invalid';
@@ -28,9 +28,8 @@ export const ACCOUNT_DOMAIN = 'lop9a3.invalid';
 export const CLASS_NAME = '9A3';
 export const APP_TITLE = 'Lớp 9A3 – Góc chủ nhiệm';
 
-// Tiền tố mã đăng nhập: học sinh hs01, hs02…; phụ huynh ph01, ph02…
+// Tiền tố mã đăng nhập của học sinh: hs01, hs02…
 export const STUDENT_CODE_PREFIX = 'hs';
-export const PARENT_CODE_PREFIX = 'ph';
 
 /** true nếu cô chưa dán firebaseConfig thật. */
 export const isConfigured = () =>

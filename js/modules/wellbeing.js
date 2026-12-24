@@ -62,8 +62,8 @@ export function moodAlerts(moods, students, days = state.settings?.moodAlertDays
 }
 
 export async function render(ctx) {
-  const { el, query, role } = ctx;
-  const tabs = [role !== 'parent' && ['cam-xuc', '🌡️ Cảm xúc'], ['tu-cham-soc', '🌿 Tự chăm sóc'], ['hit-tho', '🫁 Hít thở'], role !== 'parent' && ['dat-lich', '📅 Đặt lịch gặp'], ['ho-tro', '☎️ Danh bạ hỗ trợ']].filter(Boolean);
+  const { el, query } = ctx;
+  const tabs = [['cam-xuc', '🌡️ Cảm xúc'], ['tu-cham-soc', '🌿 Tự chăm sóc'], ['hit-tho', '🫁 Hít thở'], ['dat-lich', '📅 Đặt lịch gặp'], ['ho-tro', '☎️ Danh bạ hỗ trợ']];
   const tab = tabs.some((t) => t[0] === query.get('tab')) ? query.get('tab') : tabs[0][0];
   setHTML(el, html`<div class="page">
     <div class="page-head"><div><h2>🌈 Tư vấn tâm lí</h2><p>Chăm sóc cảm xúc cũng quan trọng như chăm chỉ học bài.</p></div></div>

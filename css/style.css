@@ -422,18 +422,6 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .week-pick { display: flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 4px; }
 .week-pick span { font-weight: 600; padding: 0 6px; font-size: .92rem; white-space: nowrap; }
 
-/* ---------- Điểm danh ---------- */
-.att-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); }
-.att-tile { position: relative; display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; border: 2px solid var(--ok-soft); background: var(--surface); cursor: pointer; text-align: left; min-height: 60px; }
-.att-tile .att-state { font-size: .76rem; font-weight: 700; color: var(--ok); }
-.att-tile.att-p { border-color: var(--primary); background: var(--primary-soft); }
-.att-tile.att-p .att-state { color: var(--primary-strong); }
-.att-tile.att-k { border-color: var(--danger); background: var(--danger-soft); }
-.att-tile.att-k .att-state { color: var(--danger); }
-.att-tile.att-t { border-color: var(--accent); background: var(--accent-soft); }
-.att-tile.att-t .att-state { color: var(--accent-strong); }
-.att-tile .att-reason { font-size: .74rem; color: var(--text-2); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px; }
-.att-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: .84rem; color: var(--text-2); }
 .sticky-actions { position: sticky; bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom)); z-index: 5; display: flex; gap: 8px; justify-content: flex-end; padding: 10px; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); margin-top: 14px; backdrop-filter: blur(6px); }
 @media (min-width: 900px) { .sticky-actions { bottom: 12px; } }
 
@@ -454,7 +442,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .cal-ev { font-size: .68rem; line-height: 1.2; background: var(--surface); border-radius: 5px; padding: 1px 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 @media (max-width: 600px) { .cal-ev .ev-text { display: none; } .cal-d { min-height: 52px; } }
 
-/* ---------- Trò chuyện (Khi em cần, sổ liên lạc) ---------- */
+/* ---------- Trò chuyện (Khi em cần, góp ý) ---------- */
 .chat { display: flex; flex-direction: column; gap: 10px; padding: 6px 0; }
 .bubble { max-width: 86%; padding: 10px 14px; border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; }
 .bubble small { display: block; font-size: .72rem; opacity: .75; margin-top: 4px; }

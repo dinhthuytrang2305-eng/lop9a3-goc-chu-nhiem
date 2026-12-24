@@ -1,10 +1,10 @@
-// 4.3 Hồ sơ học sinh (GVCN quản lý; học sinh/phụ huynh xem hồ sơ của mình/của con).
-import { db, doc, collection, setDoc, deleteDoc, writeBatch, where, serverTimestamp } from '../firebase.js';
+// 4.3 Hồ sơ học sinh (GVCN quản lý; học sinh xem hồ sơ của mình).
+import { db, doc, collection, setDoc, writeBatch, where, serverTimestamp } from '../firebase.js';
 import {
   html, setHTML, $, on, modal, toast, showError, confirmDelete, formDialog, emptyState, avatar, fmtDate, fmtDM, todayKey,
-  monthOf, monthRange, normalizeVN, sum, fmtPoints, fmtDateTime, addDays
+  monthOf, normalizeVN, sum, fmtPoints, fmtDateTime, addDays
 } from './ui.js';
-import { state, list, getOne, ref, getStudents, groupName, groupList, ATT, moodOf, currentWeek } from './store.js';
+import { state, list, getOne, ref, getStudents, groupName, groupList, moodOf, currentWeek } from './store.js';
 import { SERIES } from './charts.js';
 
 export async function render(ctx) {
@@ -20,7 +20,7 @@ export async function editStudent(s = {}, p = {}) {
     title: s.id ? `Sửa hồ sơ · ${s.name}` : 'Thêm học sinh', wide: true,
     fields: [
       { name: 'name', label: 'Họ và tên', value: s.name, required: true, max: 100 },
-      { name: 'order', label: 'Số thứ tự (STT)', type: 'number', value: s.order ?? students.length + 1, half: true, min: 1, maxv: 99, help: 'Dùng để tạo mã đăng nhập hs01, ph01…' },
+      { name: 'order', label: 'Số thứ tự (STT)', type: 'number', value: s.order ?? students.length + 1, half: true, min: 1, maxv: 99, help: 'Dùng để tạo mã đăng nhập hs01, hs02…' },
       { name: 'gender', label: 'Giới tính', type: 'select', value: s.gender || 'Nữ', options: [['Nữ', 'Nữ'], ['Nam', 'Nam']], half: true },
       { name: 'group', label: 'Tổ', type: 'select', value: s.group || 1, options: groupList().map((g) => [g, groupName(g)]), half: true },
       { name: 'dob', label: 'Ngày sinh', type: 'date', value: p.dob, half: true },
@@ -109,16 +109,14 @@ function groupDialog(students, onSaved) {
 async function viewDetail(ctx, id) {
   const { el } = ctx;
   await getStudents();
-  const [s, p, note, att, scores, journal, moods, career] = await Promise.all([
+  const [s, p, note, scores, journal, moods, career] = await Promise.all([
     getOne('students', id), getOne('studentPrivate', id), getOne('adminNotes', id),
-    list('attendance', where('studentId', '==', id)), list('scores', where('studentId', '==', id)),
+    list('scores', where('studentId', '==', id)),
     list('journal', where('studentId', '==', id)), list('moods', where('studentId', '==', id)), getOne('career', id)
   ]);
   if (!s) { setHTML(el, html`<div class="page">${emptyState('🔎', 'Không tìm thấy học sinh này.')}<div class="center"><a class="btn" href="#/hoc-sinh">← Danh sách</a></div></div>`); return; }
   const pv = p || {};
   const mk = monthOf(todayKey());
-  const [m0, m1] = monthRange(mk);
-  const attMonth = att.filter((a) => a.date >= m0 && a.date <= m1);
   const approved = scores.filter((x) => x.status === 'approved');
   const recentMoods = moods.filter((m) => m.date >= addDays(todayKey(), -13)).sort((a, b) => a.date.localeCompare(b.date));
   journal.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -139,14 +137,6 @@ async function viewDetail(ctx, id) {
         <p class="muted small">Chỉ GVCN xem được. Ẩn khi trình chiếu.</p>
         <textarea id="adminNote" rows="6" maxlength="5000" placeholder="Hoàn cảnh gia đình, điểm mạnh, điều cần lưu ý…">${note?.note || ''}</textarea>
         <div class="row" style="margin-top:8px;justify-content:flex-end"><small class="muted">${note?.updatedAt ? 'Cập nhật ' + fmtDateTime(note.updatedAt) : ''}</small><button class="btn btn-primary btn-sm" id="saveNote">Lưu ghi chú</button></div></div>
-      <div class="card"><div class="card-head"><h3>📅 Chuyên cần</h3></div>
-        <div class="stats">
-          <div class="stat"><div class="stat-label">Vắng có phép (tháng)</div><div class="stat-value">${attMonth.filter((a) => a.status === 'P').length}</div></div>
-          <div class="stat"><div class="stat-label">Vắng không phép (tháng)</div><div class="stat-value">${attMonth.filter((a) => a.status === 'K').length}</div></div>
-          <div class="stat"><div class="stat-label">Đi trễ (tháng)</div><div class="stat-value">${attMonth.filter((a) => a.status === 'T').length}</div></div>
-          <div class="stat"><div class="stat-label">Cả năm (vắng)</div><div class="stat-value">${att.filter((a) => a.status !== 'T').length}</div></div>
-        </div>
-        <div class="list pv" style="margin-top:10px">${att.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5).map((a) => html`<div class="list-item"><div class="li-main"><div class="li-title">${ATT[a.status]?.emoji} ${ATT[a.status]?.label} · ${fmtDate(a.date)}</div><div class="li-sub">${a.reason || ''}</div></div></div>`)}</div></div>
       <div class="card"><div class="card-head"><h3>🏆 Thi đua</h3><a class="card-link" href="#/thi-dua?tab=cham">Chấm điểm →</a></div>
         <div class="stats">
           <div class="stat"><div class="stat-label">Tuần này</div><div class="stat-value">${fmtPoints(sum(approved.filter((x) => x.week === currentWeek()), (x) => x.points))}</div></div>
@@ -167,7 +157,7 @@ async function viewDetail(ctx, id) {
     try { await setDoc(ref('adminNotes', id), { note: $('#adminNote', el).value.slice(0, 5000), updatedAt: serverTimestamp() }); toast('Đã lưu ghi chú riêng.'); } catch (err) { showError(err); }
   };
   $('#btnDel', el).onclick = async () => {
-    if (!(await confirmDelete(`hồ sơ của ${s.name} (điểm thi đua và điểm danh đã ghi vẫn được giữ lại)`))) return;
+    if (!(await confirmDelete(`hồ sơ của ${s.name} (điểm thi đua đã ghi vẫn được giữ lại)`))) return;
     try {
       const b = writeBatch(db);
       ['students', 'studentPrivate', 'adminNotes'].forEach((c) => b.delete(ref(c, id)));
@@ -177,28 +167,23 @@ async function viewDetail(ctx, id) {
   };
 }
 
-// ---------- Hồ sơ của em / Tình hình của con ----------
+// ---------- Hồ sơ của em ----------
 async function viewOwn(ctx) {
   const { el, user } = ctx;
   const id = user.studentId;
-  const isParent = user.role === 'parent';
-  const [s, p, att, scores, career] = await Promise.all([
-    getOne('students', id), getOne('studentPrivate', id), list('attendance', where('studentId', '==', id)),
+  const [s, p, scores, career] = await Promise.all([
+    getOne('students', id), getOne('studentPrivate', id),
     list('scores', where('studentId', '==', id)), getOne('career', id)
   ]);
   if (!s) { setHTML(el, html`<div class="page">${emptyState('🔎', 'Chưa tìm thấy hồ sơ. Hãy báo cô chủ nhiệm.')}</div>`); return; }
   const pv = p || {};
   const wk = currentWeek();
-  const weekAtt = att.filter((a) => a.date >= wk && a.date <= addDays(wk, 6));
   const approved = scores.filter((x) => x.status === 'approved');
   const weekScores = approved.filter((x) => x.week === wk);
   setHTML(el, html`<div class="page">
-    <div class="hero"><div class="row">${avatar(s.name, 'lg')}<div><h2>${isParent ? `Tình hình của ${s.name}` : s.name}</h2>
+    <div class="hero"><div class="row">${avatar(s.name, 'lg')}<div><h2>${s.name}</h2>
       <p>Lớp ${state.settings.className} · ${groupName(s.group)}${s.position ? ' · ' + s.position : ''}</p></div></div></div>
     <div class="grid" style="margin-top:14px">
-      <div class="card"><div class="card-head"><h3>📅 Chuyên cần tuần này</h3><a class="card-link" href="#/chuyen-can">Xem tất cả →</a></div>
-        ${weekAtt.length ? html`<div class="list">${weekAtt.map((a) => html`<div class="list-item"><div class="li-main"><div class="li-title">${ATT[a.status]?.emoji} ${ATT[a.status]?.label}</div><div class="li-sub">${fmtDate(a.date)}${a.reason ? ' · ' + a.reason : ''}</div></div></div>`)}</div>`
-          : html`<p>✅ ${isParent ? 'Con' : 'Em'} đi học đầy đủ, đúng giờ trong tuần này.</p>`}</div>
       <div class="card"><div class="card-head"><h3>🏆 Thi đua tuần này</h3><a class="card-link" href="#/thi-dua?tab=cua-em">Chi tiết →</a></div>
         <div class="stats">
           <div class="stat"><div class="stat-label">Điểm cộng</div><div class="stat-value pts-plus">${fmtPoints(sum(weekScores.filter((x) => x.points > 0), (x) => x.points))}</div></div>
@@ -212,7 +197,7 @@ async function viewOwn(ctx) {
           <div class="list-item"><div class="li-main"><div class="li-sub">Năng khiếu</div><div class="li-title">${pv.talents || '—'}</div></div></div>
         </div><p class="muted small" style="margin-top:8px">Thông tin chưa đúng? Hãy báo cô chủ nhiệm để cập nhật.</p></div>
       <div class="card"><div class="card-head"><h3>🧭 Hướng nghiệp</h3><a class="card-link" href="#/huong-nghiep">Mở →</a></div>
-        ${career?.riasecTop ? html`<p>Nhóm sở thích nghề nghiệp nổi bật: <b>${career.riasecTop}</b></p>` : html`<p class="muted">${isParent ? 'Con' : 'Em'} chưa làm trắc nghiệm sở thích nghề nghiệp.</p>`}
+        ${career?.riasecTop ? html`<p>Nhóm sở thích nghề nghiệp nổi bật: <b>${career.riasecTop}</b></p>` : html`<p class="muted">Em chưa làm trắc nghiệm sở thích nghề nghiệp.</p>`}
         ${career?.dreamJob ? html`<p>Ước mơ: <b>${career.dreamJob}</b></p>` : ''}</div>
     </div></div>`);
 }

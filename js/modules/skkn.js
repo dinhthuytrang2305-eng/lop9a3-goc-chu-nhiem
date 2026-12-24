@@ -5,18 +5,18 @@ import { state, getOne, ref } from './store.js';
 import { loadAll, metrics, METRICS, firstDataDate, defaultPeriods, overlapNote } from './stats.js';
 
 export const DEFAULT_SKKN = {
-  title: 'Ứng dụng web “Góc chủ nhiệm” trong công tác chủ nhiệm lớp 9 nhằm tăng cường kết nối nhà trường – gia đình và chăm sóc sức khỏe tinh thần học sinh',
+  title: 'Ứng dụng web “Góc chủ nhiệm” trong công tác chủ nhiệm lớp 9 nhằm tăng cường gắn kết cô trò và chăm sóc sức khỏe tinh thần học sinh',
   author: '', field: 'Công tác chủ nhiệm lớp – THCS',
-  problem: 'Học sinh lớp 9 chịu nhiều áp lực thi cử, tâm lí lứa tuổi biến động; phụ huynh bận rộn, ít nắm được tình hình của con; việc theo dõi thi đua, chuyên cần còn thủ công, tốn thời gian và khó tổng hợp minh chứng.',
+  problem: 'Học sinh lớp 9 chịu nhiều áp lực thi cử, tâm lí lứa tuổi biến động, nhiều em ngại chia sẻ trực tiếp với giáo viên; việc theo dõi thi đua còn thủ công, tốn thời gian và khó tổng hợp minh chứng.',
   goals: [
-    'Theo dõi thi đua, chuyên cần minh bạch, kịp thời; học sinh tự giác điều chỉnh.',
-    'Tăng kết nối giữa giáo viên chủ nhiệm – học sinh – phụ huynh.',
+    'Theo dõi thi đua minh bạch, kịp thời; học sinh tự giác điều chỉnh.',
+    'Tăng gắn kết giữa giáo viên chủ nhiệm với học sinh và giữa các bạn trong lớp.',
     'Tạo kênh an toàn để học sinh chia sẻ khó khăn, phát hiện sớm học sinh cần hỗ trợ.',
     'Hỗ trợ học sinh định hướng nghề nghiệp và lựa chọn con đường sau lớp 9.'
   ],
   measures: [
     { title: 'Thi đua minh bạch theo tổ', desc: 'Tiêu chí rõ ràng, cán sự nhập điểm – GVCN duyệt, xếp hạng tự động theo tuần/tháng/học kì, vinh danh trên lớp.' },
-    { title: 'Sổ liên lạc điện tử & bảng tin', desc: 'Nhận xét định kì, thông báo có nhãn và đếm lượt đọc; phụ huynh phản hồi, xin phép cho con nghỉ trực tuyến.' },
+    { title: 'Bảng tin & lịch lớp', desc: 'Thông báo có nhãn, ghim và đếm lượt đọc; lịch kiểm tra, hoạt động, hạn nộp dùng chung cho cả lớp.' },
     { title: 'Hộp thư “Khi em cần”', desc: 'Học sinh gửi thư có tên hoặc ẩn danh; hệ thống đánh dấu thư khẩn, hiển thị đường dây nóng 111; chỉ GVCN đọc được.' },
     { title: 'Nhiệt kế cảm xúc & góc tự chăm sóc', desc: 'Check-in cảm xúc hằng ngày, cảnh báo khi học sinh buồn nhiều ngày liền; bài thở 4-4-4-4, bài viết kĩ năng, đặt lịch gặp riêng.' },
     { title: 'Hướng nghiệp lớp 9', desc: 'Trắc nghiệm sở thích Holland, tìm hiểu các con đường sau lớp 9, kế hoạch ôn tập cá nhân, chia sẻ ước mơ.' }

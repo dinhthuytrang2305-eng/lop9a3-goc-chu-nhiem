@@ -21,14 +21,7 @@ export async function getOne(name, id) {
 export const ROLE_LABEL = { admin: 'GVCN', student: 'Học sinh', parent: 'Phụ huynh' };
 export const OFFICERS = [['', 'Không'], ['lop_truong', 'Lớp trưởng'], ['to_truong', 'Tổ trưởng']];
 export const OFFICER_LABEL = Object.fromEntries(OFFICERS);
-export const SESSIONS = { sang: 'Buổi sáng', chieu: 'Buổi chiều' };
-export const ATT = {
-  P: { label: 'Vắng có phép', short: 'P', emoji: '📝', cls: 'att-p' },
-  K: { label: 'Vắng không phép', short: 'K', emoji: '❌', cls: 'att-k' },
-  T: { label: 'Đi trễ', short: 'T', emoji: '⏰', cls: 'att-t' }
-};
 export const ANN_TAGS = { khan: { label: 'Khẩn', emoji: '🚨' }, hoc_tap: { label: 'Học tập', emoji: '📚' }, hoat_dong: { label: 'Hoạt động', emoji: '🎉' } };
-export const AUDIENCE = { all: 'Cả lớp (HS + PH)', students: 'Học sinh', parents: 'Phụ huynh' };
 export const EVENT_TYPES = {
   hop_ph: { label: 'Họp phụ huynh', emoji: '👪' },
   kiem_tra: { label: 'Kiểm tra', emoji: '📝' },
@@ -68,7 +61,7 @@ export function defaultSettings() {
     yearStart: ys, hk1End: `${y + 1}-01-17`, hk2End: `${y + 1}-05-31`,
     examDate: '', examName: 'Kỳ thi tuyển sinh vào lớp 10',
     groupCount: 4, groupNames: ['Tổ 1', 'Tổ 2', 'Tổ 3', 'Tổ 4'],
-    sessions: ['sang'], absenceWarn: 3, moodAlertDays: 3, webUrl: ''
+    moodAlertDays: 3, webUrl: ''
   };
 }
 export async function getSettings(force = false) {

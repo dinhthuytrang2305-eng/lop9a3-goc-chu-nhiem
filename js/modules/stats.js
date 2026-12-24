@@ -11,15 +11,14 @@ const keyOf = (ts) => { const d = toDate(ts); return d ? dateKey(d) : null; };
 
 /** Tải toàn bộ dữ liệu cần cho thống kê, từ ngày `from`. */
 export async function loadAll(from) {
-  const [students, totals, sessions, letters, anns, users, moods, careers] = await Promise.all([
+  const [students, totals, letters, anns, users, moods, careers] = await Promise.all([
     getStudents(true), getTotals(),
-    list('attendanceSessions', where('date', '>=', from)),
     list('letters'), list('announcements'),
-    list('users', where('role', '==', 'parent')),
+    list('users', where('role', '==', 'student')),
     list('moods', where('date', '>=', from)),
     list('career')
   ]);
-  return { students, totals, sessions, letters, anns, parents: users.filter((u) => u.status === 'active'), moods, careers };
+  return { students, totals, letters, anns, readers: users.filter((u) => u.status === 'active'), moods, careers };
 }
 
 /** Tính các chỉ số trong khoảng ngày [a, b]. */
@@ -31,30 +30,26 @@ export function metrics(D, a, b) {
   let net = 0;
   wks.forEach((w) => Object.values(D.totals.weeks[w].s || {}).forEach(([p, m]) => { net += p + m; }));
   const avgPoints = wks.length ? r1(net / n / wks.length) : null;
-  // 2. Tỉ lệ chuyên cần
-  const ss = D.sessions.filter((x) => inR(x.date));
-  const slots = sum(ss, (x) => x.total); const abs = sum(ss, (x) => (x.absentP || 0) + (x.absentK || 0));
-  const attendance = slots ? r1((1 - abs / slots) * 100) : null;
-  // 3. Số thư "Khi em cần" và thời gian phản hồi trung bình (giờ)
+  // 2. Số thư "Khi em cần" và thời gian phản hồi trung bình (giờ)
   const ls = D.letters.filter((l) => inR(keyOf(l.createdAt)));
   const replied = ls.filter((l) => l.firstReplyAt && l.createdAt);
   const respHours = replied.length ? r1(sum(replied, (l) => (toDate(l.firstReplyAt) - toDate(l.createdAt)) / 3600000) / replied.length) : null;
-  // 4. Tỉ lệ phụ huynh đọc thông báo
-  const pa = D.anns.filter((x) => ['all', 'parents'].includes(x.audience) && inR(keyOf(x.createdAt)));
-  const nParents = D.parents.length;
-  const readRate = pa.length && nParents ? r1((sum(pa, (x) => Object.values(x.readBy || {}).filter((r) => r === 'parent').length) / (pa.length * nParents)) * 100) : null;
-  // 5. Chỉ số cảm xúc lớp (1–5)
+  // 3. Tỉ lệ học sinh đọc thông báo
+  const pa = D.anns.filter((x) => ['all', 'students'].includes(x.audience) && inR(keyOf(x.createdAt)));
+  const nReaders = D.readers.length;
+  const readRate = pa.length && nReaders ? r1((sum(pa, (x) => Object.values(x.readBy || {}).filter((r) => r === 'student').length) / (pa.length * nReaders)) * 100) : null;
+  // 4. Chỉ số cảm xúc lớp (1–5)
   const ms = D.moods.filter((m) => inR(m.date));
   const mood = ms.length ? Math.round((sum(ms, (m) => m.mood) / ms.length) * 100) / 100 : null;
-  // 6. Tỉ lệ hoàn thành trắc nghiệm hướng nghiệp (tính dồn đến ngày b)
+  // 5. Tỉ lệ hoàn thành trắc nghiệm hướng nghiệp (tính dồn đến ngày b)
   const done = D.careers.filter((c) => c.riasec && (keyOf(c.riasecAt) || '0000') <= b).length;
   const career = D.students.length ? r1((done / D.students.length) * 100) : null;
-  return { avgPoints, attendance, letters: ls.length, respHours, readRate, mood, career, moodCount: ms.length, sessions: ss.length, anns: pa.length };
+  return { avgPoints, letters: ls.length, respHours, readRate, mood, career, moodCount: ms.length, anns: pa.length };
 }
 
 /** Ngày sớm nhất có dữ liệu (để mặc định giai đoạn "trước"). */
 export function firstDataDate(D, fallback) {
-  const c = [...Object.keys(D.totals.weeks || {}), ...D.sessions.map((x) => x.date), ...D.moods.map((m) => m.date)].filter(Boolean).sort();
+  const c = [...Object.keys(D.totals.weeks || {}), ...D.moods.map((m) => m.date)].filter(Boolean).sort();
   return c[0] && c[0] > fallback ? c[0] : fallback;
 }
 
@@ -69,10 +64,9 @@ export const overlapNote = (a1, a2, b1, b2) => (a1 <= b2 && b1 <= a2
 
 export const METRICS = [
   ['avgPoints', 'Điểm thi đua TB / học sinh / tuần', ''],
-  ['attendance', 'Tỉ lệ chuyên cần', '%'],
   ['letters', 'Số thư “Khi em cần”', ' thư'],
   ['respHours', 'Thời gian phản hồi thư TB', ' giờ'],
-  ['readRate', 'Tỉ lệ phụ huynh đọc thông báo', '%'],
+  ['readRate', 'Tỉ lệ học sinh đọc thông báo', '%'],
   ['mood', 'Chỉ số cảm xúc lớp (1–5)', ''],
   ['career', 'Hoàn thành trắc nghiệm hướng nghiệp', '%']
 ];
@@ -120,18 +114,17 @@ export async function render(ctx) {
     <h3 style="margin:16px 0 8px">📅 Diễn biến theo tháng</h3>
     <div class="grid">
       ${chart('avgPoints', 'Điểm thi đua TB / học sinh / tuần', '', 'line')}
-      ${chart('attendance', 'Tỉ lệ chuyên cần', '%', 'line', { yMin: Math.min(80, ...rows.filter((r) => r.attendance != null).map((r) => Math.floor(r.attendance / 10) * 10)), yMax: 100 })}
       <div class="card"><h3>💌 Thư “Khi em cần” & thời gian phản hồi</h3>${rows.some((r) => r.letters)
         ? html`${barChart({ labels: lbl, series: [{ name: 'Số thư', values: rows.map((r) => r.letters), color: 'var(--series-1)' }], unit: ' thư', height: 170 })}
           <p class="small muted" style="margin:6px 0 0">Thời gian phản hồi trung bình: ${rows.filter((r) => r.respHours != null).map((r) => `T${Number(r.m.slice(5))}: ${fmtV(r.respHours, ' giờ')}`).join(' · ') || '—'}</p>`
         : emptyState('💌', 'Chưa có thư.')}</div>
-      ${chart('readRate', 'Tỉ lệ phụ huynh đọc thông báo', '%', 'bar')}
+      ${chart('readRate', 'Tỉ lệ học sinh đọc thông báo', '%', 'bar')}
       ${chart('mood', 'Chỉ số cảm xúc lớp (1 = buồn … 5 = rất vui)', '', 'line', { yMin: 1, yMax: 5 })}
       ${chart('career', 'Hoàn thành trắc nghiệm hướng nghiệp (dồn)', '%', 'line', { yMin: 0, yMax: 100 })}
     </div>
     <div class="card" style="margin-top:14px"><h3>📋 Bảng số liệu theo tháng</h3><div class="table-wrap"><table class="table"><thead><tr><th>Tháng</th>${METRICS.map(([, name]) => html`<th class="num">${name}</th>`)}</tr></thead><tbody>
       ${rows.map((r) => html`<tr><td>${fmtMonth(r.m)}</td>${METRICS.map(([k, , u]) => html`<td class="num">${fmtV(r[k], u)}</td>`)}</tr>`)}</tbody></table></div>
-      <p class="small muted">Nguồn: điểm thi đua đã duyệt, phiên điểm danh, thư “Khi em cần”, lượt đọc thông báo của ${D.parents.length} tài khoản phụ huynh, ${D.moods.length} lượt chia sẻ cảm xúc, ${D.careers.filter((c) => c.riasec).length}/${D.students.length} bài trắc nghiệm.</p></div>
+      <p class="small muted">Nguồn: điểm thi đua đã duyệt, thư “Khi em cần”, lượt đọc thông báo của ${D.readers.length} tài khoản học sinh, ${D.moods.length} lượt chia sẻ cảm xúc, ${D.careers.filter((c) => c.riasec).length}/${D.students.length} bài trắc nghiệm.</p></div>
   </div>`);
   $('#cmpForm', el).addEventListener('submit', (e) => {
     e.preventDefault();

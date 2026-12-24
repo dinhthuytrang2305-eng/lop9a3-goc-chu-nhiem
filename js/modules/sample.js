@@ -3,7 +3,6 @@ import { db, doc, collection, writeBatch, getDocs, query, where, Timestamp, serv
 import { todayKey, addDays, weekOf, parseKey, pad, sleep } from './ui.js';
 import { state, list, ref, getStudents, getCriteria, groupList } from './store.js';
 import { DEFAULT_CRITERIA, recomputeAll } from './scoring.js';
-import { attId } from './attendance.js';
 import { ORDER, MAX, topCode } from './riasec.js';
 
 // ---------- Ngẫu nhiên có hạt giống (để mỗi lần tạo giống nhau) ----------
@@ -72,7 +71,7 @@ function svgScene(i, title) {
 }
 
 /**
- * Tạo dữ liệu mẫu. opts: { accounts: true để tạo 2 tài khoản dùng thử, onProgress(text) }.
+ * Tạo dữ liệu mẫu. opts: { accounts: true để tạo 1 tài khoản học sinh dùng thử, onProgress(text) }.
  */
 export async function createSample({ accounts = false, onProgress = () => {} } = {}) {
   R = rng(9);
@@ -118,29 +117,7 @@ export async function createSample({ accounts = false, onProgress = () => {} } =
   // Vài điểm chờ duyệt (do cán sự nhập)
   S.slice(8, 12).forEach((s) => { const c = pick(pos); set('scores', null, { studentId: s.id, group: s.group, criterionId: c.id, criterionName: c.name, points: c.points, note: 'Cán sự nhập (mẫu)', week: cw, date: t, status: 'pending', createdBy: 'mau-can-su', createdByName: `${S[0].name} (lớp trưởng)`, createdAt: ts(t, 9) }); });
 
-  onProgress('Đang tạo dữ liệu điểm danh…');
-  const sessions = state.settings.sessions?.length ? state.settings.sessions : ['sang'];
-  weeks.forEach((wk, wi) => {
-    for (let d = 0; d < 6; d++) {
-      const date = addDays(wk, d);
-      if (date >= t) continue;
-      sessions.forEach((ss) => {
-        let P = 0; let K = 0; let T = 0;
-        S.forEach((s, si) => {
-          let st = '';
-          const pAbs = 0.035 - wi * 0.003 + (si === 6 && wi >= 5 ? 0.25 : 0);
-          if (chance(pAbs)) st = chance(0.7) ? 'P' : 'K';
-          else if (chance(0.025 - wi * 0.002)) st = 'T';
-          if (!st) return;
-          if (st === 'P') P++; else if (st === 'K') K++; else T++;
-          set('attendance', attId(date, ss, s.id), { date, session: ss, studentId: s.id, status: st, reason: st === 'P' ? pick(['Ốm, gia đình xin phép', 'Đi khám bệnh', 'Việc gia đình']) : st === 'T' ? 'Đến muộn 10 phút' : '', updatedAt: ts(date, 7, 30) });
-        });
-        set('attendanceSessions', `${date}_${ss}`, { date, session: ss, total: S.length, absentP: P, absentK: K, late: T, takenAt: ts(date, 7, 15), takenAtText: '07:15' });
-      });
-    }
-  });
-
-  onProgress('Đang tạo cảm xúc, hướng nghiệp, sổ liên lạc…');
+  onProgress('Đang tạo cảm xúc, hướng nghiệp…');
   weeks.forEach((wk, wi) => {
     for (let d = 0; d < 7; d++) {
       const date = addDays(wk, d);
@@ -162,16 +139,13 @@ export async function createSample({ accounts = false, onProgress = () => {} } =
     const when = addDays(t, -int(1, 50));
     set('career', s.id, { uid: `mau-uid-${s.id}`, studentId: s.id, name: s.name, riasec: r, riasecTop: topCode(r), riasecAt: ts(when, 20), targetScore: chance(0.6) ? int(18, 27) : null, dreamSchool: chance(0.5) ? 'THPT … (mẫu)' : '', tasks: [], dreamJob: chance(0.7) ? pick(JOBS) : '', dreamReason: '', updatedAt: ts(when, 20) });
   });
-  S.slice(0, 6).forEach((s, i) => {
-    set('contactBook', null, { studentId: s.id, period: 'week', title: 'Nhận xét tuần', content: pick(['Con tích cực phát biểu, chuẩn bị bài đầy đủ. Gia đình tiếp tục động viên con nhé.', 'Tuần này con còn quên làm bài tập 2 lần, mong gia đình nhắc con sắp xếp thời gian.', 'Con có tiến bộ rõ ở môn Toán, hăng hái giúp đỡ bạn.']), date: addDays(t, -i - 1), createdAt: ts(addDays(t, -i - 1), 16) });
-  });
 
   onProgress('Đang tạo thông báo, lịch, gương tốt…');
   [
-    { title: 'Họp phụ huynh giữa học kì', body: 'Kính mời quý phụ huynh dự họp tại phòng học lớp vào 8h00 sáng Chủ nhật tuần này. Nội dung: kết quả học tập giữa kì và kế hoạch ôn thi vào 10.', tag: 'khan', audience: 'parents', pinned: true, d: -1 },
+    { title: 'Đổi lịch học thứ Bảy', body: 'Thứ Bảy tuần này lớp học bù môn Tiếng Anh lúc 7h30. Các em nhớ mang vở bài tập và báo cho gia đình biết.', tag: 'khan', audience: 'all', pinned: true, d: -1 },
     { title: 'Lịch kiểm tra giữa kì', body: 'Tuần sau lớp kiểm tra Toán (thứ Ba) và Ngữ văn (thứ Năm). Các em ôn kĩ theo đề cương cô đã phát.', tag: 'hoc_tap', audience: 'all', pinned: false, d: -3 },
-    { title: 'Đăng kí tiết mục văn nghệ', body: 'Mỗi tổ chuẩn bị ít nhất 1 tiết mục cho hội diễn. Tổ trưởng gửi danh sách cho lớp phó văn thể trước thứ Sáu.', tag: 'hoat_dong', audience: 'students', pinned: false, d: -6 },
-    { title: 'Nộp đơn đăng kí nguyện vọng', body: 'Các gia đình tham khảo thông tin tuyển sinh chính thức của Sở GD&ĐT ở mục Hướng nghiệp, trao đổi cùng con trước khi đăng kí.', tag: 'hoc_tap', audience: 'all', pinned: false, d: -10 },
+    { title: 'Đăng kí tiết mục văn nghệ', body: 'Mỗi tổ chuẩn bị ít nhất 1 tiết mục cho hội diễn. Tổ trưởng gửi danh sách cho lớp phó văn thể trước thứ Sáu.', tag: 'hoat_dong', audience: 'all', pinned: false, d: -6 },
+    { title: 'Nộp đơn đăng kí nguyện vọng', body: 'Các em xem thông tin tuyển sinh chính thức của Sở GD&ĐT ở mục Hướng nghiệp và bàn với bố mẹ trước khi đăng kí.', tag: 'hoc_tap', audience: 'all', pinned: false, d: -10 },
     { title: 'Phong trào “Mỗi tuần một việc tốt”', body: 'Các em ghi nhận việc tốt của bạn ở mục Gương tốt nhé. Cuối tháng lớp sẽ vinh danh!', tag: 'hoat_dong', audience: 'all', pinned: false, d: -20 }
   ].forEach((a) => { const { d, ...rest } = a; set('announcements', null, { ...rest, readBy: {}, createdAt: ts(addDays(t, d), 18) }); });
   [
@@ -184,7 +158,7 @@ export async function createSample({ accounts = false, onProgress = () => {} } =
   [[3, 'Nhặt được ví và trả lại cho bạn lớp bên.'], [14, 'Kèm bạn cùng tổ ôn Toán mỗi giờ ra chơi.'], [21, 'Ở lại giúp cô dọn dẹp phòng học sau hội diễn.'], [30, 'Quyên góp sách cũ cho thư viện lớp.']]
     .forEach(([i, content], k) => set('goodDeeds', null, { nomineeId: S[i].id, nomineeName: S[i].name, content, status: 'approved', createdAt: ts(addDays(t, -k * 4 - 1), 12), hearts: {}, heartCount: int(3, 15) }));
   set('polls', null, { question: 'Cuối học kì lớp mình đi dã ngoại ở đâu?', options: ['Khu sinh thái', 'Bảo tàng', 'Công viên nước'], open: true, counts: { a: 12, b: 7, c: 15, d: 0, e: 0, f: 0 }, total: 34, voters: {}, createdAt: ts(addDays(t, -2), 19) });
-  set('journal', null, { date: addDays(t, -4), type: 'trao_doi_ph', studentId: S[6].id, method: 'Điện thoại', content: 'Trao đổi với phụ huynh về việc em vắng nhiều trong tháng (mẫu).', followUp: 'Gia đình hứa nhắc nhở, cô theo dõi thêm 2 tuần.', typeLabel: '📞 Trao đổi với phụ huynh', createdAt: ts(addDays(t, -4), 17) });
+  set('journal', null, { date: addDays(t, -4), type: 'trao_doi_ph', studentId: S[6].id, method: 'Điện thoại', content: 'Trao đổi với phụ huynh về việc em hay quên bài tập trong tháng (mẫu).', followUp: 'Gia đình hứa nhắc nhở, cô theo dõi thêm 2 tuần.', typeLabel: '📞 Trao đổi với phụ huynh', createdAt: ts(addDays(t, -4), 17) });
 
   // Album ảnh minh họa
   const albumRef = doc(collection(db, 'albums'));
@@ -218,9 +192,9 @@ export async function createSample({ accounts = false, onProgress = () => {} } =
 
   let demo = null;
   if (accounts) {
-    onProgress('Đang tạo 2 tài khoản dùng thử…');
+    onProgress('Đang tạo tài khoản dùng thử…');
     const { provision } = await import('./accounts.js');
-    const created = await provision([S[0]], { roles: ['student', 'parent'], isSample: true });
+    const created = await provision([S[0]], { isSample: true });
     const su = (await list('users', where('studentId', '==', S[0].id))).find((u) => u.role === 'student' && u.status === 'active');
     if (su) await updateDoc(ref('users', su.id), { officer: 'lop_truong' });
     demo = created;
@@ -231,6 +205,7 @@ export async function createSample({ accounts = false, onProgress = () => {} } =
 
 /** Xóa toàn bộ dữ liệu mẫu (isSample == true) và dữ liệu gắn với học sinh mẫu. */
 export async function deleteSample({ onProgress = () => {} } = {}) {
+  // Gồm cả các mục đã bỏ (điểm danh, sổ liên lạc) để dọn sạch dữ liệu mẫu do bản cũ tạo.
   const cols = ['students', 'studentPrivate', 'scores', 'attendance', 'attendanceSessions', 'announcements', 'events', 'moods', 'goodDeeds', 'polls', 'contactBook', 'career', 'albums', 'photos', 'photoData', 'journal'];
   const refs = new Map();
   const add = (r) => refs.set(r.path, r);

@@ -17,11 +17,11 @@ export async function render(ctx) {
       ${isAdmin ? html`<p class="small muted pv" style="margin:6px 0 0">${s.authorName} · ${ROLE_LABEL[s.role] || ''}</p>` : ''}
       <div class="chat"><div class="bubble ${isAdmin ? 'them' : 'me'}">${s.text}</div>
       ${s.reply ? html`<div class="bubble ${isAdmin ? 'me' : 'them'}">${s.reply}<small>Cô trả lời · ${timeAgo(s.repliedAt)}</small></div>` : (isAdmin ? '' : html`<small class="muted">⏳ Cô sẽ trả lời sớm.</small>`)}</div>
-      ${isAdmin ? html`<div class="chat-box"><textarea data-rt="${s.id}" rows="2" maxlength="2000" placeholder="${s.reply ? 'Sửa câu trả lời…' : 'Trả lời em/phụ huynh…'}"></textarea><button class="btn btn-primary" data-reply="${s.id}">Gửi</button><button class="icon-btn" data-del="${s.id}" aria-label="Xóa">🗑️</button></div>` : ''}
+      ${isAdmin ? html`<div class="chat-box"><textarea data-rt="${s.id}" rows="2" maxlength="2000" placeholder="${s.reply ? 'Sửa câu trả lời…' : 'Trả lời em…'}"></textarea><button class="btn btn-primary" data-reply="${s.id}">Gửi</button><button class="icon-btn" data-del="${s.id}" aria-label="Xóa">🗑️</button></div>` : ''}
     </div>`) : emptyState('📬', isAdmin ? 'Không có góp ý nào trong mục này.' : 'Bạn chưa gửi góp ý nào.'));
   };
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>💡 Hộp thư góp ý</h2><p>${isAdmin ? 'Ý kiến của học sinh và phụ huynh về lớp.' : 'Góp ý để lớp mình tốt hơn. Chỉ cô đọc được góp ý của bạn.'}</p></div></div>
+    <div class="page-head"><div><h2>💡 Hộp thư góp ý</h2><p>${isAdmin ? 'Ý kiến của học sinh về lớp.' : 'Góp ý để lớp mình tốt hơn. Chỉ cô đọc được góp ý của bạn.'}</p></div></div>
     ${isAdmin ? html`<div class="tabs">${[['new', '🆕 Chưa trả lời'], ['done', '✅ Đã trả lời'], ['', 'Tất cả']].map(([k, l]) => html`<button class="tab ${k === filter ? 'active' : ''}" data-f="${k}">${l}</button>`)}</div>`
       : html`<div class="card" style="margin-bottom:14px"><h3>✍️ Gửi góp ý</h3>
         <div class="field"><label for="sgCat">Chủ đề</label><select id="sgCat">${CATS.map((c) => html`<option>${c}</option>`)}</select></div>

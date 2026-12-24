@@ -180,10 +180,6 @@ body::before {
 .mau-btn[aria-pressed='true'] { border-color: var(--primary); }
 .mau-btn[aria-pressed='true'] b::before { content: '✓ '; }
 .mau-chip { display: grid; place-items: center; width: 100%; max-width: 128px; height: 58px; border-radius: 14px; font-size: 26px; background: linear-gradient(120deg, var(--mau1), var(--mau2) 58%, var(--mau3)); }
-/* Vắng có phép luôn màu xanh, không đổi theo màu đã chọn, để khỏi lẫn với đi trễ / không phép. */
-.att-tile.att-p { border-color: #2563eb; background: color-mix(in srgb, #3b82f6 18%, var(--surface)); }
-.att-tile.att-p .att-state { color: #1d4ed8; }
-:root[data-theme='dark'] .att-tile.att-p .att-state { color: #93b4ff; }
 
 /* ---------- Chuyển động ---------- */
 .route-host.enter .page > *, .route-host.enter .page > :is(.grid, .grid-2, .stats, .album-grid) > * { animation: rise .45s cubic-bezier(.2, .8, .3, 1) both; }

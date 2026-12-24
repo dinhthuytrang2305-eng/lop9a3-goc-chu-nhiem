@@ -17,7 +17,7 @@ export async function render(ctx) {
   const { el, user, query } = ctx;
   const tabs = user.role === 'admin'
     ? [['cham', '⚡ Chấm nhanh'], ['duyet', '✅ Duyệt điểm'], ['xep-hang', '📊 Xếp hạng'], ['tieu-chi', '📋 Tiêu chí']]
-    : [['xep-hang', '📊 Xếp hạng tổ'], ['cua-em', user.role === 'parent' ? '🧒 Điểm của con' : '🙋 Điểm của em'], isOfficer(user) && ['nhap', '✍️ Nhập điểm tổ']].filter(Boolean);
+    : [['xep-hang', '📊 Xếp hạng tổ'], ['cua-em', '🙋 Điểm của em'], isOfficer(user) && ['nhap', '✍️ Nhập điểm tổ']].filter(Boolean);
   const tab = tabs.some((t) => t[0] === query.get('tab')) ? query.get('tab') : tabs[0][0];
   let pendingCount = 0;
   if (user.role === 'admin') {
@@ -233,7 +233,7 @@ async function viewApprove(ctx, body) {
 async function viewCriteria(ctx, body) {
   let crit = await getCriteria(true);
   const draw = () => setHTML(body, html`
-    <div class="row-between" style="margin-bottom:10px"><p class="muted" style="margin:0">Cô tự đặt tiêu chí cộng/trừ và số điểm. Học sinh và phụ huynh xem được danh mục này.</p>
+    <div class="row-between" style="margin-bottom:10px"><p class="muted" style="margin:0">Cô tự đặt tiêu chí cộng/trừ và số điểm. Học sinh xem được danh mục này.</p>
       <div class="row">${!crit.length ? html`<button class="btn" data-act="sample">✨ Dùng bộ tiêu chí gợi ý</button>` : ''}<button class="btn btn-primary" data-act="add">${'＋'} Thêm tiêu chí</button></div></div>
     ${crit.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th></th><th>Tiêu chí</th><th class="num">Điểm</th><th></th></tr></thead><tbody>
       ${crit.map((c) => html`<tr><td>${c.emoji || ''}</td><td>${c.name}</td><td class="num ${c.points > 0 ? 'pts-plus' : 'pts-minus'}">${fmtPoints(c.points)}</td>
@@ -320,7 +320,7 @@ async function viewRanking(ctx, body) {
       <div class="card"><div class="card-head"><h3>🏅 Bảng xếp hạng tổ</h3></div>
         ${weeks.length && ranked.some((r) => r.points !== 0) ? html`<div class="rank-list">${ranked.map((r, i) => html`<div class="rank-row ${r.group === myGroup ? 'me' : ''}">
           <span class="rank-medal">${medal(i)}</span>
-          <div><b>${groupName(r.group)}</b>${r.group === myGroup ? html` <span class="chip chip-yellow">Tổ của ${user.role === 'parent' ? 'con' : 'em'}</span>` : ''}
+          <div><b>${groupName(r.group)}</b>${r.group === myGroup ? html` <span class="chip chip-yellow">Tổ của em</span>` : ''}
             <div class="rank-bar"><span style="width:${Math.max(4, (Math.abs(r.points) / maxAbs) * 100)}%;background:${SERIES[(r.group - 1) % SERIES.length]}"></span></div></div>
           <b class="num">${fmtPoints(r.points)}</b></div>`)}</div>` : emptyState('📭', 'Chưa có điểm thi đua trong khoảng thời gian này.')}
       </div>
@@ -360,10 +360,9 @@ async function viewMine(ctx, body) {
   const thisWeek = byWeek.get(cw) || [];
   const plus = sum(thisWeek.filter((e) => e.points > 0), (e) => e.points);
   const minus = sum(thisWeek.filter((e) => e.points < 0), (e) => e.points);
-  const who = user.role === 'parent' ? 'con' : 'em';
   const sorted = [...all].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   setHTML(body, html`
-    <p class="note blue">🔒 Chi tiết điểm cộng/trừ chỉ ${user.role === 'parent' ? 'phụ huynh, con' : 'em, bố mẹ em'} và cô chủ nhiệm xem được.</p>
+    <p class="note blue">🔒 Chi tiết điểm cộng/trừ chỉ em và cô chủ nhiệm xem được.</p>
     <div class="stats" style="margin:12px 0">
       <div class="stat"><span class="stat-emoji">➕</span><div class="stat-label">Điểm cộng tuần này</div><div class="stat-value pts-plus">${fmtPoints(plus)}</div></div>
       <div class="stat"><span class="stat-emoji">➖</span><div class="stat-label">Điểm trừ tuần này</div><div class="stat-value pts-minus">${fmtPoints(minus)}</div></div>
@@ -371,7 +370,7 @@ async function viewMine(ctx, body) {
       <div class="stat"><span class="stat-emoji">📅</span><div class="stat-label">Tổng cả năm</div><div class="stat-value">${fmtPoints(sum(approved, (e) => e.points))}</div></div>
     </div>
     <div class="grid">
-      <div class="card"><div class="card-head"><h3>📈 Điểm của ${who} qua các tuần</h3></div>
+      <div class="card"><div class="card-head"><h3>📈 Điểm của em qua các tuần</h3></div>
         ${recent.length ? lineChart({ labels: recent.map((w) => `T${weekNumber(w)}`), series: [{ name: 'Điểm tuần', values: recent.map((w) => sum(byWeek.get(w), (e) => e.points)) }] }) : emptyState('📈', 'Chưa có dữ liệu.')}
       </div>
       <div class="card"><div class="card-head"><h3>🧾 Chi tiết</h3></div>

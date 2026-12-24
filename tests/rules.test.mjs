@@ -44,7 +44,7 @@ beforeEach(async () => {
     await set('journal/j1', { studentId: 'A', content: 'riêng tư' });
     await set('loginCodes/hs01', { email: 'hs01@lop9a3.invalid' });
     await set('announcements/a1', { title: 'HS', audience: 'students', readBy: {} });
-    await set('announcements/a2', { title: 'PH', audience: 'parents', readBy: {} });
+    await set('announcements/a2', { title: 'PH (tin cũ)', audience: 'parents', readBy: {} });
     await set('letters/named1', { mode: 'named', uid: 's1', studentId: 'A', topic: 'hoc_tap', level: 'tam_su', flagged: false, status: 'new', preview: 'x', lastFrom: 'student', teacherUnread: true, studentUnread: false });
     await set('letters/SECRETCODE12', { mode: 'anon', topic: 'ban_be', level: 'tam_su', flagged: false, status: 'new', preview: 'x', lastFrom: 'student', teacherUnread: true, studentUnread: false });
     await set('letters/named1/messages/m1', { from: 'student', text: 'Em chào cô' });
@@ -103,8 +103,6 @@ test('Học sinh: dữ liệu chung + của mình, không xem của bạn, khôn
   await assertFails(getDoc(doc(ctx.s1, 'journal/j1')));
   await assertFails(getDoc(doc(ctx.s1, 'adminData/skkn')));
   await assertFails(setDoc(doc(ctx.s1, 'students/A'), { name: 'Hack', group: 1 }));
-  await assertSucceeds(getDocs(query(collection(ctx.s1, 'attendance'), where('studentId', '==', 'A'))));
-  await assertFails(getDoc(doc(ctx.s1, 'attendance/2026-12-01_sang_B')));
 });
 
 test('Cán sự: nhập điểm chờ duyệt cho tổ mình', async () => {
@@ -120,24 +118,35 @@ test('Cán sự: nhập điểm chờ duyệt cho tổ mình', async () => {
   await assertSucceeds(getDocs(query(collection(ctx.lead, 'scores'), where('createdBy', '==', 'lead'))));
 });
 
-test('Phụ huynh: chỉ dữ liệu của con', async () => {
-  await assertSucceeds(getDoc(doc(ctx.p1, 'studentPrivate/A')));
-  await assertFails(getDoc(doc(ctx.p1, 'studentPrivate/B')));
-  await assertSucceeds(getDocs(query(collection(ctx.p1, 'scores'), where('studentId', '==', 'A'))));
-  await assertFails(getDocs(query(collection(ctx.p1, 'scores'), where('studentId', '==', 'B'))));
-  await assertFails(getDoc(doc(ctx.p1, 'moods/A_2026-12-01')));
-  await assertFails(getDoc(doc(ctx.p1, 'letters/named1')));
-  await assertSucceeds(updateDoc(doc(ctx.p1, 'contactBook/cb1'), { parentReply: 'Cảm ơn cô', parentReplyAt: serverTimestamp(), parentName: 'PH An' }));
-  await assertFails(updateDoc(doc(ctx.p1, 'contactBook/cb1'), { content: 'sửa' }));
-  const leave = (sid) => ({ studentId: sid, studentName: 'An', parentUid: 'p1', parentName: 'PH An', fromDate: '2026-12-03', toDate: '2026-12-03', session: 'ca_ngay', reason: 'Ốm', status: 'pending', createdAt: serverTimestamp() });
-  await assertSucceeds(addDoc(collection(ctx.p1, 'leaveRequests'), leave('A')));
-  await assertFails(addDoc(collection(ctx.p1, 'leaveRequests'), leave('B')));
+test('Tài khoản phụ huynh cũ (đã bỏ): không đọc/ghi được dữ liệu nào', async () => {
+  for (const p of ['settings/app', 'students/A', 'studentPrivate/A', 'scores/x1', 'criteria/c1', 'announcements/a2', 'contactBook/cb1', 'attendance/2026-12-01_sang_A',
+    'moods/A_2026-12-01', 'letters/named1', 'polls/p1', 'goodDeeds/g1', 'photos/ph1', 'career/A']) await assertFails(getDoc(doc(ctx.p1, p)));
+  await assertFails(getDocs(query(collection(ctx.p1, 'scores'), where('studentId', '==', 'A'))));
+  await assertFails(updateDoc(doc(ctx.p1, 'announcements/a2'), { 'readBy.p1': 'parent' }));
+  await assertFails(updateDoc(doc(ctx.p1, 'contactBook/cb1'), { parentReply: 'x', parentReplyAt: serverTimestamp(), parentName: 'PH An' }));
+  await assertFails(addDoc(collection(ctx.p1, 'leaveRequests'), { studentId: 'A', studentName: 'An', parentUid: 'p1', parentName: 'PH An', fromDate: '2026-12-03', toDate: '2026-12-03', session: 'ca_ngay', reason: 'Ốm', status: 'pending', createdAt: serverTimestamp() }));
+  await assertFails(addDoc(collection(ctx.p1, 'suggestions'), { uid: 'p1', role: 'parent', authorName: 'PH An', category: 'Khác', text: 'x', status: 'new', createdAt: serverTimestamp() }));
+});
+
+test('Mục đã bỏ (điểm danh, sổ liên lạc, đơn xin phép): chỉ GVCN đọc, xóa', async () => {
+  await assertFails(getDoc(doc(ctx.s1, 'attendance/2026-12-01_sang_A')));
+  await assertFails(getDoc(doc(ctx.s1, 'contactBook/cb1')));
+  await assertSucceeds(getDocs(collection(ctx.admin, 'attendance')));
+  await assertSucceeds(deleteDoc(doc(ctx.admin, 'attendance/2026-12-01_sang_A')));
+  await assertSucceeds(deleteDoc(doc(ctx.admin, 'contactBook/cb1')));
+});
+
+test('Góp ý: học sinh gửi và chỉ đọc góp ý của mình', async () => {
+  const g = { uid: 's1', role: 'student', authorName: 'An', category: 'Khác', text: 'Thêm giá sách', status: 'new', createdAt: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(ctx.s1, 'suggestions/g1'), g));
+  await assertSucceeds(getDoc(doc(ctx.s1, 'suggestions/g1')));
+  await assertFails(getDoc(doc(ctx.s2, 'suggestions/g1')));
+  await assertFails(setDoc(doc(ctx.s1, 'suggestions/g2'), { ...g, uid: 's2' }));
 });
 
 test('Bảng tin: đúng đối tượng, đánh dấu đã đọc cho chính mình', async () => {
   await assertSucceeds(getDoc(doc(ctx.s1, 'announcements/a1')));
   await assertFails(getDoc(doc(ctx.s1, 'announcements/a2')));
-  await assertSucceeds(getDoc(doc(ctx.p1, 'announcements/a2')));
   await assertSucceeds(getDocs(query(collection(ctx.s1, 'announcements'), where('audience', 'in', ['all', 'students']))));
   await assertSucceeds(updateDoc(doc(ctx.s1, 'announcements/a1'), { 'readBy.s1': 'student' }));
   await assertFails(updateDoc(doc(ctx.s1, 'announcements/a1'), { 'readBy.s2': 'student' }));
@@ -213,7 +222,6 @@ test('Đặt lịch gặp: khung giờ không lộ người đặt', async () =>
 test('Hướng nghiệp & ảnh', async () => {
   await assertSucceeds(setDoc(doc(ctx.s1, 'career/A'), { uid: 's1', studentId: 'A', name: 'An', dreamJob: 'Bác sĩ', tasks: [], updatedAt: serverTimestamp() }));
   await assertFails(setDoc(doc(ctx.s1, 'career/B'), { uid: 's1', studentId: 'B', updatedAt: serverTimestamp() }));
-  await assertSucceeds(getDoc(doc(ctx.p1, 'career/A')));
   await assertSucceeds(getDoc(doc(ctx.s1, 'photos/ph1')));
   await assertFails(getDoc(doc(ctx.s1, 'photos/ph2')));
   await assertSucceeds(getDoc(doc(ctx.s2, 'photos/ph2')));

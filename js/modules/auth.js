@@ -31,16 +31,16 @@ export function renderLogin(el) {
     <div class="login-card">
       <div class="login-brand"><span class="brand-logo big">🏫</span><div><h1>${APP_TITLE}</h1><p>Ngôi nhà chung của lớp ${CLASS_NAME} – nơi cô và các em cùng nhau lớn lên.</p></div></div>
       <div class="seg" role="tablist">
-        <button class="seg-btn active" data-tab="code" role="tab">👧 Học sinh / 👪 Phụ huynh</button>
+        <button class="seg-btn active" data-tab="code" role="tab">👧 Học sinh</button>
         <button class="seg-btn" data-tab="teacher" role="tab">👩‍🏫 Giáo viên</button>
       </div>
       <form id="codeForm" class="login-form" autocomplete="on">
         <div class="field"><label for="code">Mã đăng nhập</label>
-          <input id="code" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="VD: hs01 hoặc ph01" required></div>
+          <input id="code" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="VD: hs01" required></div>
         <div class="field"><label for="pw">Mật khẩu</label>
           <div class="pw-wrap"><input id="pw" type="password" autocomplete="current-password" required placeholder="Mật khẩu trên phiếu cô phát">
           <button type="button" class="icon-btn" id="pwToggle" aria-label="Hiện mật khẩu">${icons.eye}</button></div></div>
-        <label class="check"><input type="checkbox" id="remember"> <span>Ghi nhớ đăng nhập <small>(chỉ chọn nếu đây là máy riêng của em/của gia đình)</small></span></label>
+        <label class="check"><input type="checkbox" id="remember"> <span>Ghi nhớ đăng nhập <small>(chỉ chọn nếu đây là máy riêng của em)</small></span></label>
         <p class="form-err" id="loginErr" role="alert" ${pendingError ? '' : 'hidden'}>${pendingError || ''}</p>
         <button class="btn btn-primary btn-block btn-lg" id="btnLogin" type="submit">Đăng nhập</button>
         <p class="muted small center">Quên mật khẩu? Hãy báo cô chủ nhiệm để được cấp lại phiếu đăng nhập mới.</p>

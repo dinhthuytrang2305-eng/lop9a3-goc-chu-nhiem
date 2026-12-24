@@ -58,7 +58,7 @@ async function viewDuty(ctx, body) {
           ${day === today ? html` <span class="chip chip-yellow">Hôm nay</span>` : ''}
           <div class="stack" style="gap:6px;margin-top:8px">${ids.length ? ids.map((id) => html`<div class="row" style="gap:6px">${avatar(name(id), 'sm')}<span class="small">${name(id)}</span></div>`) : html`<span class="muted small">—</span>`}</div></div>`;
       })}</div>
-      ${user.studentId && Object.entries(duty.days || {}).some(([, ids]) => ids.includes(user.studentId)) ? html`<p class="note blue" style="margin-top:12px">🧹 ${user.role === 'parent' ? 'Con' : 'Em'} có lịch trực nhật trong tuần này – nhớ đến sớm 15 phút nhé!</p>` : ''}`
+      ${user.studentId && Object.entries(duty.days || {}).some(([, ids]) => ids.includes(user.studentId)) ? html`<p class="note blue" style="margin-top:12px">🧹 Em có lịch trực nhật trong tuần này – nhớ đến sớm 15 phút nhé!</p>` : ''}`
       : emptyState('🧹', 'Chưa có lịch trực nhật cho tuần này.', isAdmin ? 'Bấm “Tự xếp theo tổ” để tạo nhanh.' : '')}`);
   draw();
   if (!isAdmin) return;

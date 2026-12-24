@@ -1,6 +1,6 @@
-// Cài đặt lớp (chỉ GVCN): thông tin lớp, năm học, ngày thi vào 10, tổ, buổi học, ngưỡng cảnh báo.
+// Cài đặt lớp (chỉ GVCN): thông tin lớp, năm học, ngày thi vào 10, tổ, ngưỡng cảnh báo cảm xúc.
 import { html, setHTML, $, $$, on, toast, showError, weekOf } from './ui.js';
-import { state, saveSettings, defaultSettings, SESSIONS } from './store.js';
+import { state, saveSettings, defaultSettings } from './store.js';
 import { ADMIN_EMAIL, firebaseConfig } from '../config.js';
 import { USE_EMULATOR } from '../firebase.js';
 
@@ -30,9 +30,7 @@ export async function render(ctx) {
         <div class="field half"></div>
         <div id="groupNames" class="form-grid" style="grid-column:1/-1">${groupInputs(Number(s.groupCount))}</div>
       </div></div>
-      <div class="card"><h3>✅ Điểm danh & cảnh báo</h3><div class="form-grid">
-        <div class="field"><span class="label">Các buổi học cần điểm danh</span><div class="row">${Object.entries(SESSIONS).map(([k, l]) => html`<label class="check"><input type="checkbox" data-sess="${k}" ${s.sessions?.includes(k) ? 'checked' : ''}> ${l}</label>`)}</div></div>
-        <div class="field half"><label for="absenceWarn">Cảnh báo khi vắng từ (buổi/tháng)</label><input id="absenceWarn" type="number" min="1" max="20" value="${s.absenceWarn}"></div>
+      <div class="card"><h3>💛 Cảnh báo cảm xúc</h3><div class="form-grid">
         <div class="field half"><label for="moodAlertDays">Cảnh báo khi buồn/lo lắng liên tiếp (ngày)</label><input id="moodAlertDays" type="number" min="2" max="14" value="${s.moodAlertDays}"></div>
       </div></div>
       <p class="form-err" id="setErr" hidden></p>
@@ -52,10 +50,8 @@ export async function render(ctx) {
     e.preventDefault();
     const v = (id) => $(`#${id}`, el).value.trim();
     const err = $('#setErr', el); err.hidden = true;
-    const sessions = $$('[data-sess]', el).filter((c) => c.checked).map((c) => c.dataset.sess);
     const fail = (m) => { err.textContent = m; err.hidden = false; };
     if (!v('className')) return fail('Hãy nhập tên lớp.');
-    if (!sessions.length) return fail('Chọn ít nhất một buổi học.');
     if (v('hk1End') && v('yearStart') && v('hk1End') <= v('yearStart')) return fail('Ngày kết thúc học kì I phải sau ngày bắt đầu năm học.');
     if (v('hk2End') && v('hk1End') && v('hk2End') <= v('hk1End')) return fail('Ngày kết thúc học kì II phải sau học kì I.');
     if (v('webUrl') && !/^https?:\/\//.test(v('webUrl'))) return fail('Địa chỉ trang web phải bắt đầu bằng https://');
@@ -63,7 +59,7 @@ export async function render(ctx) {
       className: v('className'), schoolYear: v('schoolYear'), schoolName: v('schoolName'), teacherName: v('teacherName'), webUrl: v('webUrl'),
       yearStart: v('yearStart') ? weekOf(v('yearStart')) : s.yearStart, hk1End: v('hk1End'), hk2End: v('hk2End'), examDate: v('examDate'), examName: v('examName'),
       groupCount: Number(v('groupCount')), groupNames: $$('[data-gname]', el).map((i, n) => i.value.trim() || `Tổ ${n + 1}`),
-      sessions, absenceWarn: Number(v('absenceWarn')) || 3, moodAlertDays: Number(v('moodAlertDays')) || 3
+      moodAlertDays: Number(v('moodAlertDays')) || 3
     };
     try { await saveSettings(patch); toast('Đã lưu cài đặt.'); window.dispatchEvent(new Event('app:settings')); } catch (er) { showError(er); }
   });

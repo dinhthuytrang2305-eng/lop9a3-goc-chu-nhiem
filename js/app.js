@@ -7,7 +7,7 @@ import { openMusic, stopMusic, syncButton as syncMusicButton } from './modules/n
 import { applyUserMau, resetMau, syncThemeColor, openMauPicker, mauLabel } from './modules/mau.js';
 import { state, ref, col, getSettings, ROLE_LABEL, OFFICER_LABEL } from './modules/store.js';
 
-const ALL = ['admin', 'student', 'parent'];
+const ALL = ['admin', 'student'];
 /** Danh mục chức năng. roles: ai được vào; private: ẩn khi trình chiếu. */
 export const NAV = [
   { section: 'Tổng quan', sec: 'tongquan', items: [
@@ -19,16 +19,12 @@ export const NAV = [
   ] },
   { section: 'Học sinh', sec: 'hocsinh', items: [
     { path: '/hoc-sinh', label: 'Hồ sơ học sinh', emoji: '🧑‍🎓', roles: ['admin'], mod: 'students' },
-    { path: '/ho-so', label: 'Hồ sơ của em', labelParent: 'Tình hình của con', emoji: '🧑‍🎓', roles: ['student', 'parent'], mod: 'students' },
-    { path: '/diem-danh', label: 'Điểm danh', emoji: '✅', roles: ['admin'], mod: 'attendance' },
-    { path: '/chuyen-can', label: 'Chuyên cần', emoji: '📅', roles: ['student', 'parent'], mod: 'attendance' },
+    { path: '/ho-so', label: 'Hồ sơ của em', emoji: '🧑‍🎓', roles: ['student'], mod: 'students' },
     { path: '/nhat-ky', label: 'Nhật ký chủ nhiệm', emoji: '📓', roles: ['admin'], mod: 'journal', private: true }
   ] },
   { section: 'Kết nối', sec: 'ketnoi', items: [
     { path: '/bang-tin', label: 'Bảng tin', emoji: '📢', roles: ALL, mod: 'announcements' },
-    { path: '/lich', label: 'Lịch lớp', emoji: '🗓️', roles: ALL, mod: 'calendar' },
-    { path: '/so-lien-lac', label: 'Sổ liên lạc', emoji: '📒', roles: ['admin', 'parent'], mod: 'contactbook', private: true },
-    { path: '/xin-phep', label: 'Đơn xin phép', emoji: '📝', roles: ['admin', 'parent'], mod: 'leave', private: true }
+    { path: '/lich', label: 'Lịch lớp', emoji: '🗓️', roles: ALL, mod: 'calendar' }
   ] },
   { section: 'Góc học sinh', sec: 'goc', items: [
     { path: '/lop-minh', label: 'Lớp mình', emoji: '🏫', roles: ALL, mod: 'classinfo' },
@@ -55,13 +51,12 @@ export const NAV = [
   ] }
 ];
 const PRIMARY = {
-  admin: ['/', '/thi-dua', '/diem-danh', '/khi-em-can'],
-  student: ['/', '/thi-dua', '/khi-em-can', '/bang-tin'],
-  parent: ['/', '/ho-so', '/bang-tin', '/so-lien-lac']
+  admin: ['/', '/thi-dua', '/bang-tin', '/khi-em-can'],
+  student: ['/', '/thi-dua', '/khi-em-can', '/bang-tin']
 };
 const allItems = () => NAV.flatMap((s) => s.items);
 const secOf = (it) => NAV.find((s) => s.items.includes(it))?.sec || 'tongquan';
-const itemLabel = (it) => (state.user?.role === 'parent' && it.labelParent) || it.label;
+const itemLabel = (it) => it.label;
 const allowed = (it) => it.roles.includes(state.user?.role);
 
 // ---------- Giao diện sáng/tối & trình chiếu ----------
@@ -248,7 +243,6 @@ async function refreshBadges() {
     ['/khi-em-can', query(col('letters'), where('teacherUnread', '==', true))],
     ['/thi-dua', query(col('scores'), where('status', '==', 'pending'))],
     ['/gop-y', query(col('suggestions'), where('status', '==', 'new'))],
-    ['/xin-phep', query(col('leaveRequests'), where('status', '==', 'pending'))],
     ['/guong-tot', query(col('goodDeeds'), where('status', '==', 'pending'))],
     ['/anh', query(col('photos'), where('status', '==', 'pending'))]
   ];
@@ -272,16 +266,17 @@ async function resolveProfile(fbUser) {
     return { uid: fbUser.uid, role: 'admin', displayName: fbUser.displayName || 'GVCN', email };
   }
   if (fbUser.providerData.some((p) => p.providerId === 'google.com')) {
-    throw new Error(`Tài khoản Google ${fbUser.email} không phải tài khoản GVCN của lớp. Học sinh và phụ huynh hãy đăng nhập bằng mã và mật khẩu được cô cấp.`);
+    throw new Error(`Tài khoản Google ${fbUser.email} không phải tài khoản GVCN của lớp. Học sinh hãy đăng nhập bằng mã và mật khẩu được cô cấp.`);
   }
   let snap;
   try { snap = await getDoc(ref('users', fbUser.uid)); } catch (e) {
-    if (e.code === 'permission-denied') throw new Error('Tài khoản này đã bị khóa hoặc không còn hiệu lực. Em/Quý phụ huynh hãy liên hệ GVCN.');
+    if (e.code === 'permission-denied') throw new Error('Tài khoản này đã bị khóa hoặc không còn hiệu lực. Hãy liên hệ GVCN.');
     throw e;
   }
   if (!snap.exists()) throw new Error('Tài khoản chưa được kích hoạt. Hãy liên hệ GVCN.');
   const d = snap.data();
   if (d.status !== 'active') throw new Error('Tài khoản này đã bị khóa. Hãy liên hệ GVCN.');
+  if (d.role !== 'student') throw new Error('Web hiện chỉ dành cho học sinh và cô chủ nhiệm. Tài khoản phụ huynh không còn dùng nữa.');
   return { uid: fbUser.uid, role: d.role, displayName: d.displayName || d.loginCode, studentId: d.studentId, officer: d.officer || '', loginCode: d.loginCode };
 }
 
