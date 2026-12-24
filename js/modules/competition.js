@@ -80,7 +80,8 @@ async function viewScoring(ctx, body, mode) {
           ${multi && selected.size ? html`<button class="btn btn-accent" data-act="score-multi">Chấm cho ${selected.size} em</button>` : ''}
         </div>
       </div>
-      ${mode === 'officer' ? html`<p class="note blue">Điểm em nhập sẽ ở trạng thái <b>chờ duyệt</b> cho đến khi cô xác nhận. ${user.officer === 'to_truong' ? 'Tổ trưởng nhập điểm cho các bạn trong tổ mình.' : 'Lớp trưởng nhập được cho cả lớp.'}</p>` : ''}
+      ${mode === 'admin' && scope.some((s) => !Number(s.group)) ? html`<p class="note">Có em chưa chia tổ: điểm chấm lúc này không được cộng cho tổ nào. <a href="#/hoc-sinh">Chia tổ</a> trước khi chấm.</p>` : ''}
+      ${mode === 'officer' ? html`<p class="note blue">Điểm em nhập sẽ ở trạng thái <b>chờ duyệt</b> cho đến khi cô xác nhận. ${user.officer === 'to_truong' ? 'Tổ trưởng nhập điểm cho các bạn trong tổ mình; điểm em tự chấm cho mình sẽ được đánh dấu để cô xem lại.' : 'Lớp trưởng nhập được cho cả lớp.'}</p>` : ''}
       ${[...byGroup.keys()].sort().map((g) => html`
         <div class="group-title"><span class="group-dot" style="background:${SERIES[(g - 1) % SERIES.length]}"></span>${groupName(g)} <span class="muted small">· ${byGroup.get(g).length} em</span></div>
         <div class="student-grid">${byGroup.get(g).map((s) => {
@@ -141,24 +142,34 @@ async function viewScoring(ctx, body, mode) {
       const note = $('#scNote', m.el).value.trim().slice(0, 300);
       t.disabled = true;
       try {
-        const batch = writeBatch(db);
         const created = [];
-        for (const s of targets) {
+        const make = (s) => {
           const r = doc(collection(db, 'scores'));
           const data = {
             studentId: s.id, group: Number(s.group) || 0, criterionId: c.id, criterionName: c.name, points: c.points, note, week: wk, date,
             status: mode === 'admin' ? 'approved' : 'pending', createdBy: user.uid, createdByName: user.displayName, createdAt: serverTimestamp()
           };
-          batch.set(r, data);
-          created.push({ id: r.id, ...data });
-        }
+          return { r, data };
+        };
         const at = originOf(t);
-        await batch.commit();
+        // Quy tắc bảo mật phải tra hồ sơ từng em; Firebase chỉ cho tra 20 lần mỗi lượt ghi nên chia nhóm 10 em.
+        try {
+          for (let i = 0; i < targets.length; i += 10) {
+            const batch = writeBatch(db); const part = targets.slice(i, i + 10).map(make);
+            part.forEach(({ r, data }) => batch.set(r, data));
+            await batch.commit();
+            created.push(...part.map(({ r, data }) => ({ id: r.id, ...data })));
+          }
+        } catch (err) {
+          if (!created.length) throw err;
+          console.warn(err);
+          toast(`Mới lưu được ${created.length}/${targets.length} em. Còn lại: ${targets.slice(created.length).map((s) => s.name).join(', ')}.`, 'err');
+        }
         entries.push(...created);
         if (mode === 'admin') queueRecompute(wk);
         drawList(); draw();
         if (c.points > 0) burst(at, [fmtPoints(c.points), '⭐'], { count: 6, spread: 60 }); // chỉ mừng điểm cộng
-        toast(`${c.name} ${fmtPoints(c.points)} → ${single ? firstName(single.name) : targets.length + ' em'}${mode === 'officer' ? ' (chờ duyệt)' : ''}`, 'ok', {
+        toast(`${c.name} ${fmtPoints(c.points)} → ${single ? firstName(single.name) : created.length + ' em'}${mode === 'officer' ? ' (chờ duyệt)' : ''}`, 'ok', {
           action: { label: 'Hoàn tác', run: async () => {
             const b = writeBatch(db); created.forEach((x) => b.delete(ref('scores', x.id)));
             await b.commit(); entries = entries.filter((x) => !created.some((y) => y.id === x.id));
@@ -174,18 +185,29 @@ async function viewScoring(ctx, body, mode) {
 
 // ---------- Duyệt điểm cán sự ----------
 async function viewApprove(ctx, body) {
-  let items = await list('scores', where('status', '==', 'pending'));
-  await getStudents();
+  let [items, officers] = await Promise.all([
+    list('scores', where('status', '==', 'pending')), list('users', where('officer', 'in', ['lop_truong', 'to_truong'])), getStudents()
+  ]);
+  const nameOf = (sid) => state.students.find((s) => s.id === sid)?.name || '(?)';
+  const groupOf = (sid) => state.students.find((s) => s.id === sid)?.group;
+  const leaders = groupList().map((g) => ({ g, names: officers.filter((u) => u.status === 'active' && u.officer === 'to_truong' && groupOf(u.studentId) === g).map((u) => nameOf(u.studentId)) }));
+  const selfScored = (e) => officers.some((u) => u.id === e.createdBy && u.studentId === e.studentId);
   const draw = () => {
     items.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-    setHTML(body, items.length ? html`
+    const byGroup = groupBy(items, (e) => e.group || 0);
+    setHTML(body, html`
+      <div class="note blue" style="margin-bottom:12px">🎖️ <b>Tổ trưởng nhập điểm:</b> ${leaders.map((l, i) => html`${i ? ' · ' : ''}${groupName(l.g)}: ${l.names.length ? l.names.join(', ') : html`<b>chưa giao</b>`}`)}. <a href="#/tai-khoan">Giao hoặc đổi tổ trưởng</a></div>
+      ${items.length ? html`
       <div class="row-between" style="margin-bottom:10px"><p class="muted" style="margin:0">${items.length} lượt điểm do cán sự nhập đang chờ cô duyệt.</p>
         <button class="btn btn-primary" data-act="all">✅ Duyệt tất cả</button></div>
-      <div class="list">${items.map((e) => html`<div class="list-item">
-        <div class="li-main"><div class="li-title">${state.students.find((s) => s.id === e.studentId)?.name || '(?)'} · ${e.criterionName} <span class="${e.points > 0 ? 'pts-plus' : 'pts-minus'}">${fmtPoints(e.points)}</span></div>
-        <div class="li-sub">${fmtDate(e.date)} · ${groupName(e.group)} · nhập bởi ${e.createdByName || 'cán sự'}${e.note ? ' · “' + e.note + '”' : ''}</div></div>
-        <button class="btn btn-sm btn-primary" data-ok="${e.id}">Duyệt</button><button class="btn btn-sm btn-danger-ghost" data-no="${e.id}">Không duyệt</button></div>`)}</div>`
-      : html`<div class="card">${emptyState('🎉', 'Không có điểm nào chờ duyệt.')}</div>`);
+      ${[...byGroup.keys()].sort((a, b) => a - b).map((g) => html`
+      <div class="row-between" style="margin:14px 0 8px"><div class="group-title" style="margin:0"><span class="group-dot" style="background:${SERIES[(g - 1) % SERIES.length]}"></span>${groupName(g)} <span class="muted small">· ${byGroup.get(g).length} lượt</span></div>
+        <button class="btn btn-sm" data-okgroup="${g}">✅ Duyệt ${groupName(g)}</button></div>
+      <div class="list">${byGroup.get(g).map((e) => html`<div class="list-item">
+        <div class="li-main"><div class="li-title">${nameOf(e.studentId)} · ${e.criterionName} <span class="${e.points > 0 ? 'pts-plus' : 'pts-minus'}">${fmtPoints(e.points)}</span>${selfScored(e) ? html` <span class="chip chip-yellow">⚠️ tự chấm cho mình</span>` : ''}</div>
+        <div class="li-sub">${fmtDate(e.date)} · nhập bởi ${e.createdByName || 'cán sự'}${e.note ? ' · “' + e.note + '”' : ''}</div></div>
+        <button class="btn btn-sm btn-primary" data-ok="${e.id}">Duyệt</button><button class="btn btn-sm btn-danger-ghost" data-no="${e.id}">Không duyệt</button></div>`)}</div>`)}`
+      : html`<div class="card">${emptyState('🎉', 'Không có điểm nào chờ duyệt.')}</div>`}`);
   };
   draw();
   const decide = async (ids, status) => {
@@ -203,6 +225,7 @@ async function viewApprove(ctx, body) {
   };
   on(body, 'click', '[data-ok]', (e, t) => decide([t.dataset.ok], 'approved'));
   on(body, 'click', '[data-no]', (e, t) => decide([t.dataset.no], 'rejected'));
+  on(body, 'click', '[data-okgroup]', (e, t) => decide(items.filter((x) => (x.group || 0) === Number(t.dataset.okgroup)).map((x) => x.id), 'approved'));
   on(body, 'click', '[data-act="all"]', () => decide(items.map((e) => e.id), 'approved'));
 }
 

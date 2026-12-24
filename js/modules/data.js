@@ -37,14 +37,18 @@ async function importStudents() {
   if (!(await confirmDialog({ title: 'Nhập danh sách học sinh', message: `Đọc được ${rows.length} học sinh: ${nNew} em mới, ${rows.length - nNew} em đã có (sẽ cập nhật thông tin).`, okText: 'Nhập' }))) return;
   const ops = [];
   rows.forEach((r, i) => {
-    const id = byName.get(norm(r.name))?.id || doc(collection(db, 'students')).id;
+    // Ô trống hoặc thiếu cột: giữ nguyên thông tin đã có, không xóa trắng. Em mới chưa ghi tổ thì để "Chưa chia tổ".
+    const old = byName.get(norm(r.name));
+    const id = old?.id || doc(collection(db, 'students')).id;
     const dob = toDateKey(r.dob);
-    ops.push([ref('students', id), { name: r.name, order: Number(r.order) || i + 1, gender: r.gender, group: Math.max(1, Number(r.group) || 1), position: r.position, bday: dob ? dob.slice(5) : '' }, true]);
-    ops.push([ref('studentPrivate', id), { dob, parentName: r.parentName, parentPhone: r.parentPhone, address: r.address, hobbies: r.hobbies, talents: r.talents }, true]);
+    const priv = Object.fromEntries(Object.entries({ dob, parentName: r.parentName, parentPhone: r.parentPhone, address: r.address, hobbies: r.hobbies, talents: r.talents }).filter(([, v]) => v || !old));
+    ops.push([ref('students', id), { name: r.name, order: Number(r.order) || old?.order || i + 1, gender: r.gender || old?.gender || '', group: Math.max(0, Math.trunc(Number(r.group)) || Number(old?.group) || 0), position: r.position || old?.position || '', bday: dob ? dob.slice(5) : old?.bday || '' }, true]);
+    if (Object.keys(priv).length) ops.push([ref('studentPrivate', id), priv, true]);
   });
   await commitOps(ops);
   await getStudents(true);
-  toast(`Đã nhập ${rows.length} học sinh.`);
+  const noGroup = state.students.filter((s) => !Number(s.group)).length;
+  toast(`Đã nhập ${rows.length} học sinh.${noGroup ? ` ${noGroup} em chưa chia tổ: vào Hồ sơ học sinh → Chia tổ.` : ''}`, 'ok', { duration: 7000 });
 }
 
 // ---------- CSV điểm thi đua ----------
@@ -188,9 +192,9 @@ export async function render(ctx) {
         <p class="small muted" id="smProg" role="status"></p></div>
       <div class="card"><h3>📊 Nhập / xuất CSV (mở bằng Excel)</h3>
         <div class="list">
-          <div class="list-item"><div class="li-main"><div class="li-title">🧑‍🎓 Danh sách học sinh</div><div class="li-sub">Cột: ${ST_HEAD.join(', ')}</div></div><div class="row"><button class="btn btn-sm" data-act="st-tpl">Mẫu</button><button class="btn btn-sm" data-act="st-in">⬆️ Nhập</button><button class="btn btn-sm" data-act="st-out">⬇️ Xuất</button></div></div>
-          <div class="list-item"><div class="li-main"><div class="li-title">⭐ Điểm thi đua</div><div class="li-sub">Cột: Ngày, Họ và tên, Tiêu chí, Điểm, Ghi chú</div></div><div class="row"><button class="btn btn-sm" data-act="sc-tpl">Mẫu</button><button class="btn btn-sm" data-act="sc-in">⬆️ Nhập</button><button class="btn btn-sm" data-act="sc-out">⬇️ Xuất</button></div></div>
-          <div class="list-item"><div class="li-main"><div class="li-title">✅ Điểm danh</div><div class="li-sub">Cột: Ngày, Buổi, Họ và tên, Trạng thái (P = có phép, K = không phép, T = trễ), Lý do</div></div><div class="row"><button class="btn btn-sm" data-act="at-tpl">Mẫu</button><button class="btn btn-sm" data-act="at-in">⬆️ Nhập</button><button class="btn btn-sm" data-act="at-out">⬇️ Xuất</button></div></div>
+          <div class="list-item csv-item"><div class="li-main"><div class="li-title">🧑‍🎓 Danh sách học sinh</div><div class="li-sub">Cột: ${ST_HEAD.join(', ')}</div></div><div class="row"><button class="btn btn-sm" data-act="st-tpl">Mẫu</button><button class="btn btn-sm" data-act="st-in">⬆️ Nhập</button><button class="btn btn-sm" data-act="st-out">⬇️ Xuất</button></div></div>
+          <div class="list-item csv-item"><div class="li-main"><div class="li-title">⭐ Điểm thi đua</div><div class="li-sub">Cột: Ngày, Họ và tên, Tiêu chí, Điểm, Ghi chú</div></div><div class="row"><button class="btn btn-sm" data-act="sc-tpl">Mẫu</button><button class="btn btn-sm" data-act="sc-in">⬆️ Nhập</button><button class="btn btn-sm" data-act="sc-out">⬇️ Xuất</button></div></div>
+          <div class="list-item csv-item"><div class="li-main"><div class="li-title">✅ Điểm danh</div><div class="li-sub">Cột: Ngày, Buổi, Họ và tên, Trạng thái (P = có phép, K = không phép, T = trễ), Lý do</div></div><div class="row"><button class="btn btn-sm" data-act="at-tpl">Mẫu</button><button class="btn btn-sm" data-act="at-in">⬆️ Nhập</button><button class="btn btn-sm" data-act="at-out">⬇️ Xuất</button></div></div>
         </div>
         <p class="small muted">Tệp xuất có BOM UTF-8 nên Excel hiển thị đúng tiếng Việt. Khi lưu từ Excel, chọn “CSV UTF-8”. Ngày viết dạng dd/mm/yyyy.</p></div>
       <div class="card"><h3>🗄️ Sao lưu & khôi phục</h3>

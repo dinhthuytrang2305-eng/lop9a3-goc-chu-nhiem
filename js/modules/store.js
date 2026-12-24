@@ -82,7 +82,7 @@ export async function saveSettings(patch) {
   await setDoc(ref('settings', 'app'), patch, { merge: true });
   state.settings = { ...(state.settings || defaultSettings()), ...patch };
 }
-export const groupName = (g, s = state.settings) => (s?.groupNames?.[Number(g) - 1]) || `Tổ ${g}`;
+export const groupName = (g, s = state.settings) => (Number(g) ? s?.groupNames?.[Number(g) - 1] || `Tổ ${g}` : 'Chưa chia tổ');
 export const groupList = (s = state.settings) => Array.from({ length: s?.groupCount || 4 }, (_, i) => i + 1);
 
 // ---------- Học sinh ----------

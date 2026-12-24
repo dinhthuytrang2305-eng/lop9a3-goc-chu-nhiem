@@ -1,7 +1,7 @@
 // 4.3 Hồ sơ học sinh (GVCN quản lý; học sinh/phụ huynh xem hồ sơ của mình/của con).
 import { db, doc, collection, setDoc, deleteDoc, writeBatch, where, serverTimestamp } from '../firebase.js';
 import {
-  html, setHTML, $, on, toast, showError, confirmDelete, formDialog, emptyState, avatar, fmtDate, fmtDM, todayKey,
+  html, setHTML, $, on, modal, toast, showError, confirmDelete, formDialog, emptyState, avatar, fmtDate, fmtDM, todayKey,
   monthOf, monthRange, normalizeVN, sum, fmtPoints, fmtDateTime, addDays
 } from './ui.js';
 import { state, list, getOne, ref, getStudents, groupName, groupList, ATT, moodOf, currentWeek } from './store.js';
@@ -52,17 +52,18 @@ async function viewList(ctx) {
   const draw = () => {
     const f = normalizeVN(filter);
     const shown = students.filter((s) => (!f || normalizeVN(s.name).includes(f)) && (!grp || String(s.group) === grp));
-    const boys = students.filter((s) => s.gender === 'Nam').length;
+    const boys = students.filter((s) => s.gender === 'Nam').length; const girls = students.filter((s) => s.gender === 'Nữ').length;
+    const noSex = students.length - boys - girls; const noGroup = students.filter((s) => !Number(s.group)).length;
     setHTML($('#stList', el), shown.length ? html`<div class="list">${shown.map((s) => html`
       <a class="list-item clickable" href="#/hoc-sinh/${s.id}">${avatar(s.name)}
         <div class="li-main"><div class="li-title">${s.order ? `${s.order}. ` : ''}${s.name}</div>
         <div class="li-sub">${groupName(s.group)}${s.position ? ' · ' + s.position : ''}${s.bday ? ' · 🎂 ' + s.bday.split('-').reverse().join('/') : ''}</div></div>
         <span class="chip">${s.gender || ''}</span></a>`)}</div>` : emptyState('🔎', students.length ? 'Không tìm thấy học sinh phù hợp.' : 'Chưa có học sinh nào.', students.length ? '' : 'Bấm “Thêm học sinh”, nhập CSV ở trang Dữ liệu, hoặc tạo dữ liệu mẫu.'));
-    $('#stCount', el).textContent = `${students.length} học sinh · ${boys} nam, ${students.length - boys} nữ`;
+    $('#stCount', el).textContent = `${students.length} học sinh · ${boys} nam, ${girls} nữ${noSex ? `, ${noSex} em chưa ghi giới tính` : ''}${noGroup ? ` · ${noGroup} em chưa chia tổ` : ''}`;
   };
   setHTML(el, html`<div class="page">
     <div class="page-head"><div><h2>🧑‍🎓 Hồ sơ học sinh</h2><p id="stCount"></p></div>
-      <div class="row"><a class="btn" href="#/du-lieu">📥 Nhập/xuất CSV</a><button class="btn btn-primary" id="btnAdd">＋ Thêm học sinh</button></div></div>
+      <div class="row"><button class="btn" id="btnGroups">👥 Chia tổ</button><a class="btn" href="#/du-lieu">📥 Nhập/xuất CSV</a><button class="btn btn-primary" id="btnAdd">＋ Thêm học sinh</button></div></div>
     <div class="row" style="margin-bottom:12px">
       <input type="search" id="stSearch" placeholder="🔎 Tìm theo tên…" style="max-width:320px">
       <select id="stGroup" aria-label="Lọc theo tổ" style="max-width:160px"><option value="">Tất cả các tổ</option>${groupList().map((g) => html`<option value="${g}">${groupName(g)}</option>`)}</select>
@@ -71,8 +72,36 @@ async function viewList(ctx) {
   draw();
   $('#stSearch', el).addEventListener('input', (e) => { filter = e.target.value; draw(); });
   $('#stGroup', el).addEventListener('change', (e) => { grp = e.target.value; draw(); });
+  $('#btnGroups', el).onclick = () => (students.length ? groupDialog(students, () => { students = state.students; draw(); }) : toast('Chưa có học sinh nào.', 'err'));
   $('#btnAdd', el).onclick = async () => {
     try { const id = await editStudent(); if (id) { toast('Đã thêm học sinh.'); students = state.students; draw(); } } catch (err) { showError(err); }
+  };
+}
+
+/** Chia tổ cho cả lớp trên một bảng: bấm số tổ cạnh tên từng em rồi lưu một lần. */
+function groupDialog(students, onSaved) {
+  const pick = new Map(students.map((s) => [s.id, Number(s.group) || 0]));
+  const m = modal({
+    title: '👥 Chia tổ', wide: true,
+    body: html`<p class="muted small" id="gdCount" role="status" style="position:sticky;top:-8px;z-index:1;background:var(--surface);padding:8px 0;margin:0"></p>
+      <div class="list">${students.map((s) => html`<div class="list-item group-row"><div class="li-main"><div class="li-title">${s.order ? `${s.order}. ` : ''}${s.name}</div></div>
+        <div class="group-pick" role="radiogroup" aria-label="Tổ của ${s.name}">${groupList().map((g) => html`<label class="choice" title="${groupName(g)}"><input type="radio" name="gd-${s.id}" value="${g}" ${pick.get(s.id) === g ? 'checked' : ''}><span>${g}</span></label>`)}</div></div>`)}</div>`,
+    actions: html`<button class="btn" data-close>Hủy</button><button class="btn btn-primary" id="gdSave">Lưu</button>`
+  });
+  const count = () => {
+    const none = [...pick.values()].filter((g) => !g).length;
+    $('#gdCount', m.el).textContent = groupList().map((g) => `${groupName(g)}: ${[...pick.values()].filter((x) => x === g).length} em`).join(' · ') + (none ? ` · chưa chia: ${none} em` : '');
+  };
+  count();
+  on(m.el, 'change', 'input[type=radio]', (e, t) => { pick.set(t.name.slice(3), Number(t.value)); count(); });
+  $('#gdSave', m.el).onclick = async (e) => {
+    const changed = students.filter((s) => (Number(s.group) || 0) !== pick.get(s.id));
+    e.target.disabled = true;
+    try {
+      const b = writeBatch(db); changed.forEach((s) => b.update(ref('students', s.id), { group: pick.get(s.id) }));
+      if (changed.length) await b.commit();
+      await getStudents(true); m.close(); toast(changed.length ? `Đã xếp tổ cho ${changed.length} em.` : 'Không có thay đổi.'); onSaved();
+    } catch (err) { showError(err); e.target.disabled = false; }
   };
 }
 

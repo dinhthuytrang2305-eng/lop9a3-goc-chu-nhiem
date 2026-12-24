@@ -149,7 +149,12 @@ Thiếu bước này thì nút "Đăng nhập bằng Google" sẽ báo lỗi *un
 1. **💾 Dữ liệu → Danh sách học sinh → Mẫu**: tải tệp CSV mẫu, mở bằng Excel, điền (STT, Họ và tên, Giới tính, Tổ, Chức vụ, Ngày sinh, Họ tên phụ huynh, SĐT phụ huynh, Địa chỉ, Sở thích, Năng khiếu), lưu dạng **CSV UTF-8** → **Nhập**.
 2. **🔑 Tài khoản → Cấp tài khoản**: web tạo cho mỗi em 1 tài khoản học sinh (hs01, hs02… theo STT) và 1 tài khoản phụ huynh (ph01, ph02…), mật khẩu ngẫu nhiên 8 kí tự. Cô vẫn đăng nhập trong lúc tạo.
 3. **In tất cả phiếu**: mỗi phiếu có địa chỉ web, mã, mật khẩu. Cắt phát cho học sinh; phiếu phụ huynh gửi về gia đình.
-4. Ở cột cán sự, chọn **Lớp trưởng** / **Tổ trưởng** cho các em được giao nhập điểm thi đua.
+4. **🧑‍🎓 Hồ sơ học sinh → 👥 Chia tổ**: bấm số tổ cạnh tên từng em rồi **Lưu** (bỏ qua nếu tệp CSV đã có cột Tổ).
+5. **🔑 Tài khoản → 🎖️ Tổ trưởng nhập điểm**: chọn tổ trưởng cho từng tổ. Mỗi em chỉ nhập được cho tổ mình; đổi người thì em cũ tự thôi quyền. Lớp trưởng chọn ở cột **Cán sự**.
+
+> Nhập lại tệp CSV để bổ sung thông tin: web nhận ra em đã có theo **họ tên**, ô trống không xóa thông tin cũ.
+>
+> 🔒 Danh sách học sinh là thông tin riêng: chỉ giữ trên máy của cô, **không đưa lên kho GitHub** (kho này công khai).
 
 > Firebase giới hạn khoảng **100 tài khoản mới mỗi giờ** trên một mạng. Lớp 40 em = 80 tài khoản, tạo một lượt là xong. Nếu báo *quá nhiều yêu cầu*, chờ khoảng 1 giờ rồi bấm **Cấp tài khoản** lại: web chỉ tạo tiếp các tài khoản còn thiếu.
 
@@ -234,7 +239,7 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 **Mỗi ngày (5 phút):**
 1. **Trang chủ**: xem nhanh vắng hôm nay, thư mới (thư có 🚩 cờ đỏ cần xem **ngay**), cảnh báo cảm xúc, điểm chờ duyệt, đơn xin phép.
 2. **✅ Điểm danh**: chọn ngày, buổi → bấm vào em vắng để chọn P / K / T và lí do → **Lưu**.
-3. **🏆 Thi đua → Chấm nhanh**: chọn em → chọn tiêu chí. **Duyệt điểm**: duyệt điểm cán sự nhập.
+3. **🏆 Thi đua → Chấm nhanh**: chọn em → chọn tiêu chí. **Duyệt điểm**: điểm tổ trưởng nhập xếp theo từng tổ, duyệt từng lượt, cả tổ hoặc tất cả; lượt tự chấm cho mình có nhãn cảnh báo.
 4. **💌 Khi em cần**: đọc và trả lời thư.
 
 **Mỗi tuần:** xem **Xếp hạng** tuần; **🌟 Vinh danh → Trình chiếu vinh danh** trong giờ sinh hoạt lớp (bật **chế độ trình chiếu** 🖥 trước khi chiếu); viết **Sổ liên lạc** cho phụ huynh; đăng **Bảng tin**.

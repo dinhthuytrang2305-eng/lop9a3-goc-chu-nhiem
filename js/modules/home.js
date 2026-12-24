@@ -155,14 +155,14 @@ async function renderStudent(ctx) {
   setHTML(el, html`<div class="page">
     <div class="hero hero-home">${heroDeco(myBday ? ['🎂', '🎉', '🎁'] : null)}<h2>${myBday ? `🎂 Chúc mừng sinh nhật, ${firstName(user.displayName)}!` : `👋 ${greeting()}, ${firstName(user.displayName)}!`}</h2><p>${todayText()} · ${me ? groupName(me.group) : ''}</p>
       ${leading ? html`<span class="hero-pill">🔥 ${groupName(me.group)} đang dẫn đầu tuần này!</span>` : ''}
+      ${isOfficer ? html`<div style="margin-top:12px"><a class="btn btn-accent" href="#/thi-dua?tab=nhap">✍️ ${user.officer === 'to_truong' && me ? `Nhập điểm ${groupName(me.group)}` : 'Nhập điểm thi đua'}</a></div>` : ''}
       <p style="margin-top:10px;font-weight:600">Hôm nay em thấy thế nào?</p><div id="moodBox">${moodPicker(mood)}</div></div>
     <div class="grid colorful" style="margin-top:14px;align-items:start">
       ${annCard(anns, user)}
       ${rankCard(board, me?.group, 'em')}
       <div class="card pv-hide"><div class="card-head"><h3>⭐ Điểm của em tuần này</h3><a class="small" href="#/thi-dua?tab=cua-em">Chi tiết</a></div>
         <div class="stats"><div class="stat"><div class="stat-label">Cộng</div><div class="stat-value pts-plus">${fmtPoints(sum(weekScores.filter((e) => e.points > 0), (e) => e.points))}</div></div>
-        <div class="stat"><div class="stat-label">Trừ</div><div class="stat-value pts-minus">${fmtPoints(sum(weekScores.filter((e) => e.points < 0), (e) => e.points))}</div></div></div>
-        ${isOfficer ? html`<a class="btn btn-primary btn-sm" style="margin-top:10px" href="#/thi-dua?tab=nhap">✍️ Nhập điểm thi đua (cán sự)</a>` : ''}</div>
+        <div class="stat"><div class="stat-label">Trừ</div><div class="stat-value pts-minus">${fmtPoints(sum(weekScores.filter((e) => e.points < 0), (e) => e.points))}</div></div></div></div>
       ${dutyCard(duty, user.studentId)}
       <div class="card"><div class="card-head"><h3>⏳ Đếm ngược thi vào 10</h3><a class="small" href="#/huong-nghiep?tab=ke-hoach">Kế hoạch ôn tập</a></div>${countdownBox(s)}</div>
       ${eventsCard(evs)}

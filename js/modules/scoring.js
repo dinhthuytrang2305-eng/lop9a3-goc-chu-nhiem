@@ -28,7 +28,7 @@ export function summarize(entries) {
     const p = Number(e.points) || 0;
     s[e.studentId] ??= [0, 0];
     if (p >= 0) s[e.studentId][0] += p; else s[e.studentId][1] += p;
-    g[e.group] = (g[e.group] || 0) + p;
+    if (Number(e.group) > 0) g[e.group] = (g[e.group] || 0) + p; // em chưa chia tổ: chỉ tính điểm cá nhân
   }
   return { s, g };
 }

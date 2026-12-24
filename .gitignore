@@ -4,3 +4,10 @@ node_modules/
 .DS_Store
 tests/node_modules
 tests/screenshots/
+
+# Dữ liệu học sinh: không bao giờ đưa lên kho công khai
+*.csv
+*.xlsx
+*.xls
+danh-sach*
+sao-luu*
