@@ -6,6 +6,8 @@ import {
 import { ADMIN_EMAIL, ACCOUNT_DOMAIN, APP_TITLE, CLASS_NAME } from '../config.js';
 import { html, setHTML, icons, friendlyError, $, normalizeVN } from './ui.js';
 import { ref } from './store.js';
+import { yard, bindYard, chin, skyNow, groupColor } from './san-truong.js';
+import { syncThemeColor } from './mau.js';
 
 /** Chuẩn hóa mã đăng nhập: "HS 01" → "hs01". */
 export const normalizeCode = (s) => normalizeVN(s).replace(/\s+/g, '');
@@ -24,15 +26,13 @@ export function renderLogin(el) {
   const pendingError = sessionStorage.getItem('loginError');
   sessionStorage.removeItem('loginError');
   setHTML(el, html`
-  <div class="login-page">
-    <div class="login-art" aria-hidden="true">
-      <div class="login-bubbles"><span>📚</span><span>🌟</span><span>💌</span><span>🏆</span><span>🧭</span><span>📸</span></div>
-    </div>
-    <div class="login-card">
-      <div class="login-brand"><span class="brand-logo big">🏫</span><div><h1>${APP_TITLE}</h1><p>Ngôi nhà chung của lớp ${CLASS_NAME} – nơi cô và các em cùng nhau lớn lên.</p></div></div>
+  <div class="login-page" data-sky="${skyNow()}">
+    ${yard({ head: html`<h1>${APP_TITLE.split('–')[0].trim()}</h1><p>Góc chủ nhiệm, nơi cô và các em cùng lớn lên</p>`, sign: false, look: 'chao', className: CLASS_NAME,
+      kites: [...String(CLASS_NAME)].map((c, i) => ({ label: c, points: null, color: groupColor(i + 1) })) })}
+    <div class="login-wrap"><div class="login-card">
       <div class="seg" role="tablist">
-        <button class="seg-btn active" data-tab="code" role="tab">👧 Học sinh</button>
-        <button class="seg-btn" data-tab="teacher" role="tab">👩‍🏫 Giáo viên</button>
+        <button class="seg-btn active" data-tab="code" role="tab">Học sinh</button>
+        <button class="seg-btn" data-tab="teacher" role="tab">Giáo viên</button>
       </div>
       <form id="codeForm" class="login-form" autocomplete="on">
         <div class="field"><label for="code">Mã đăng nhập</label>
@@ -52,8 +52,9 @@ export function renderLogin(el) {
         <p class="form-err" id="gErr" role="alert" hidden></p>
       </div>
       <p class="login-foot">🔒 Thông tin của lớp chỉ dành cho thành viên đã đăng nhập.</p>
-    </div>
+    </div></div>
   </div>`);
+  bindYard(el); syncThemeColor();
 
   const showErr = (id, msg) => { const e = $(id); e.textContent = msg; e.hidden = !msg; };
   el.querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => {
@@ -103,9 +104,9 @@ export function renderLogin(el) {
 /** Hiện khi chưa dán firebaseConfig vào js/config.js. */
 export function renderSetup(el) {
   setHTML(el, html`
-  <div class="login-page">
+  <div class="login-page" data-sky="${skyNow()}">
     <div class="login-card setup-card">
-      <div class="login-brand"><span class="brand-logo big">🛠️</span><div><h1>Chưa cấu hình Firebase</h1><p>Web đã được tải lên thành công. Chỉ còn vài bước để lớp ${CLASS_NAME} dùng được.</p></div></div>
+      <div class="login-brand"><span style="width:60px;flex:none">${chin(3)}</span><div><h1>Chưa cấu hình Firebase</h1><p>Web đã được tải lên thành công. Chỉ còn vài bước để lớp ${CLASS_NAME} dùng được.</p></div></div>
       <ol class="setup-steps">
         <li>Tạo dự án ở <b>console.firebase.google.com</b> (gói Spark miễn phí).</li>
         <li>Bật <b>Authentication</b> → Sign-in method: <b>Google</b> và <b>Email/Password</b>.</li>

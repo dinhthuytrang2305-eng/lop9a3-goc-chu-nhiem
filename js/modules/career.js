@@ -44,7 +44,7 @@ export async function render(ctx) {
   const tabs = [['ho-chieu', '🛂 Hộ chiếu'], ['trac-nghiem', '🧩 Hiểu mình'], ['the-nghe', '🃏 Thẻ nghề'], ['mot-ngay', '🎬 Thử một ngày'], ['con-duong', '🧭 Sau lớp 9'], ['chon-mon', '🎒 Chọn môn lớp 10'], ['ke-hoach', '🎯 Kế hoạch'], ['uoc-mo', '💭 Ước mơ'], ['tuyen-sinh', '📣 Tuyển sinh 10']];
   const tab = tabs.some((t) => t[0] === query.get('tab')) ? query.get('tab') : 'ho-chieu';
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>🧭 Hướng nghiệp lớp 9</h2><p>Hiểu mình – biết nghề – chọn đường phù hợp.</p></div>
+    <div class="page-head"><div><h2>Hướng nghiệp lớp 9</h2><p>Hiểu mình – biết nghề – chọn đường phù hợp.</p></div>
       ${['ho-chieu', 'ke-hoach', 'tuyen-sinh'].includes(tab) ? html`<div class="card soft" style="padding:10px 14px;min-width:260px"><b class="small">⏳ Đếm ngược thi vào 10</b>${countdownBox(state.settings)}</div>` : ''}</div>
     ${tabBar(tabs.map(([id, label]) => ({ id, label, href: `#/huong-nghiep?tab=${id}` })), tab)}
     <div id="tabBody"></div></div>`);

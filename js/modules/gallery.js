@@ -80,7 +80,7 @@ async function viewAlbums(ctx) {
   albums.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const myPending = mine.filter((p) => p.status === 'pending');
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>🖼️ Góc ảnh & video</h2><p>Kỷ niệm của lớp ${state.settings.className} – chỉ thành viên lớp vào xem được.</p></div>
+    <div class="page-head"><div><h2>Góc ảnh & video</h2><p>Kỷ niệm của lớp ${state.settings.className} – chỉ thành viên lớp vào xem được.</p></div>
       <div class="row">${isAdmin ? html`<a class="btn" href="#/anh/cho-duyet">⏳ Chờ duyệt ${pending.length ? html`<span class="badge" style="position:static">${pending.length}</span>` : ''}</a><button class="btn btn-primary" data-act="new-album">＋ Album mới</button>` : ''}
       ${role === 'student' && albums.length ? html`<button class="btn btn-primary" data-act="upload">📤 Gửi ảnh</button><button class="btn" data-act="video">🎬 Gửi video</button>` : ''}</div></div>
     ${myPending.length ? html`<p class="note blue">⏳ Em có ${countText(myPending.length, myPending.filter(videoOf).length)} đang chờ cô duyệt.</p>` : ''}
@@ -368,7 +368,7 @@ async function viewPending(ctx) {
   const [pending, albums] = await Promise.all([list('photos', where('status', '==', 'pending')), list('albums')]);
   const albumName = (id) => albums.find((a) => a.id === id)?.title || '(album đã xóa)';
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><a class="small" href="#/anh">← Góc ảnh</a><h2>⏳ Ảnh, video chờ duyệt (${pending.length})</h2><p>Bấm vào ảnh hoặc video để xem kĩ trước khi duyệt. Cả lớp chỉ thấy sau khi cô duyệt.</p></div>
+    <div class="page-head"><div><a class="small" href="#/anh">← Góc ảnh</a><h2>Ảnh, video chờ duyệt (${pending.length})</h2><p>Bấm vào ảnh hoặc video để xem kĩ trước khi duyệt. Cả lớp chỉ thấy sau khi cô duyệt.</p></div>
       ${pending.length ? html`<button class="btn btn-primary" data-act="all">✅ Duyệt tất cả</button>` : ''}</div>
     ${pending.length ? html`<div class="album-grid">${pending.map((p) => html`<div class="card" data-pid="${p.id}"><button class="photo" style="width:100%" data-view="${p.id}" aria-label="${videoOf(p) ? 'Xem video' : 'Xem ảnh'}${p.caption ? ': ' + p.caption : ''}">${tileInner(p)}</button>
       <p style="margin:8px 0 2px"><b>${p.caption || '(không chú thích)'}</b></p><p class="small muted" style="margin:0">${videoOf(p) ? '🎬 Video' : '📷 Ảnh'} · ${p.uploaderName} · ${albumName(p.albumId)} · ${timeAgo(p.createdAt)}</p>

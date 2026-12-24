@@ -24,8 +24,8 @@ export async function render(ctx) {
     try { pendingCount = (await list('scores', where('status', '==', 'pending'))).length; } catch { /* bỏ qua */ }
   }
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>🏆 Thi đua nề nếp</h2><p>Cùng nhau rèn nề nếp – mỗi ngày tiến bộ một chút.</p></div>
-      <a class="btn btn-accent" href="#/vinh-danh">🌟 Vinh danh</a></div>
+    <div class="page-head"><div><h2>Thi đua nề nếp</h2><p>Cùng nhau rèn nề nếp – mỗi ngày tiến bộ một chút.</p></div>
+      <a class="btn btn-accent" href="#/vinh-danh">Vinh danh</a></div>
     ${tabBar(tabs.map(([id, label]) => ({ id, label, href: `#/thi-dua?tab=${id}`, badge: id === 'duyet' ? pendingCount : 0 })), tab)}
     <div id="tabBody">${loadingBlock()}</div></div>`);
   const body = $('#tabBody', el);

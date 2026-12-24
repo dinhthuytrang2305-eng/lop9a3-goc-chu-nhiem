@@ -29,7 +29,7 @@ export async function render(ctx) {
   const { el, query } = ctx;
   const tab = ['truc-nhat', 'noi-quy', 'can-su', 'sinh-nhat'].includes(query.get('tab')) ? query.get('tab') : 'truc-nhat';
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>🏫 Lớp ${state.settings.className} của chúng mình</h2><p>Trực nhật, nội quy, ban cán sự và sinh nhật các bạn.</p></div></div>
+    <div class="page-head"><div><h2>Lớp ${state.settings.className} của chúng mình</h2><p>Trực nhật, nội quy, ban cán sự và sinh nhật các bạn.</p></div></div>
     ${tabBar([['truc-nhat', '🧹 Trực nhật'], ['noi-quy', '📜 Nội quy'], ['can-su', '🎖️ Ban cán sự'], ['sinh-nhat', '🎂 Sinh nhật']].map(([id, label]) => ({ id, label, href: `#/lop-minh?tab=${id}` })), tab)}
     <div id="tabBody"></div></div>`);
   const body = $('#tabBody', el);

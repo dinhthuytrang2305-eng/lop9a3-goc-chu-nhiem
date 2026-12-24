@@ -21,7 +21,7 @@ export async function render(ctx) {
     </div>`) : emptyState('📬', isAdmin ? 'Không có góp ý nào trong mục này.' : 'Bạn chưa gửi góp ý nào.'));
   };
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>💡 Hộp thư góp ý</h2><p>${isAdmin ? 'Ý kiến của học sinh về lớp.' : 'Góp ý để lớp mình tốt hơn. Chỉ cô đọc được góp ý của bạn.'}</p></div></div>
+    <div class="page-head"><div><h2>Hộp thư góp ý</h2><p>${isAdmin ? 'Ý kiến của học sinh về lớp.' : 'Góp ý để lớp mình tốt hơn. Chỉ cô đọc được góp ý của bạn.'}</p></div></div>
     ${isAdmin ? html`<div class="tabs">${[['new', '🆕 Chưa trả lời'], ['done', '✅ Đã trả lời'], ['', 'Tất cả']].map(([k, l]) => html`<button class="tab ${k === filter ? 'active' : ''}" data-f="${k}">${l}</button>`)}</div>`
       : html`<div class="card" style="margin-bottom:14px"><h3>✍️ Gửi góp ý</h3>
         <div class="field"><label for="sgCat">Chủ đề</label><select id="sgCat">${CATS.map((c) => html`<option>${c}</option>`)}</select></div>

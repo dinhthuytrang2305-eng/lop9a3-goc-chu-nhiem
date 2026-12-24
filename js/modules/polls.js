@@ -26,7 +26,7 @@ export async function render(ctx) {
     </div>`;
   }) : emptyState('🗳️', 'Chưa có cuộc bình chọn nào.'));
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>🗳️ Bình chọn</h2><p>Ý kiến của mỗi bạn đều quan trọng. Bình chọn hoàn toàn ẩn danh.</p></div>
+    <div class="page-head"><div><h2>Bình chọn</h2><p>Ý kiến của mỗi bạn đều quan trọng. Bình chọn hoàn toàn ẩn danh.</p></div>
       ${isAdmin ? html`<button class="btn btn-primary" id="btnAdd">＋ Tạo bình chọn</button>` : ''}</div>
     <div id="plList"></div></div>`);
   draw();

@@ -64,7 +64,7 @@ async function viewList(ctx) {
     $('#stCount', el).textContent = `${students.length} học sinh · ${boys} nam, ${girls} nữ${noSex ? `, ${noSex} em chưa ghi giới tính` : ''}${noGroup ? ` · ${noGroup} em chưa chia tổ` : ''}`;
   };
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>🧑‍🎓 Hồ sơ học sinh</h2><p id="stCount"></p></div>
+    <div class="page-head"><div><h2>Hồ sơ học sinh</h2><p id="stCount"></p></div>
       <div class="row"><button class="btn" id="btnGroups">👥 Chia tổ</button><a class="btn" href="#/du-lieu">📥 Nhập/xuất CSV</a><button class="btn btn-primary" id="btnAdd">＋ Thêm học sinh</button></div></div>
     <div class="row" style="margin-bottom:12px">
       <input type="search" id="stSearch" placeholder="🔎 Tìm theo tên…" style="max-width:320px">

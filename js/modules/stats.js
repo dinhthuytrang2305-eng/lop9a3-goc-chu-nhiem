@@ -95,7 +95,7 @@ export async function render(ctx) {
     ? (kind === 'line' ? lineChart({ labels: lbl, series: [{ name: title, values: rows.map((r) => r[k]) }], unit, height: 200, ...extra }) : barChart({ labels: lbl, series: [{ name: title, values: rows.map((r) => r[k]), color: 'var(--series-1)' }], unit, height: 200, ...extra }))
     : emptyState('📊', 'Chưa có dữ liệu.')}</div>`;
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>📊 Thống kê & minh chứng</h2><p>Số liệu tự động từ hoạt động của lớp ${s.className} – dùng làm minh chứng cho sáng kiến kinh nghiệm.</p></div>
+    <div class="page-head"><div><h2>Thống kê & minh chứng</h2><p>Số liệu tự động từ hoạt động của lớp ${s.className} – dùng làm minh chứng cho sáng kiến kinh nghiệm.</p></div>
       <div class="row no-print"><button class="btn" id="btnCsv">⬇️ Xuất CSV</button><button class="btn btn-primary" id="btnPrint">🖨️ In báo cáo</button></div></div>
     <div class="print-only"><h2>BÁO CÁO SỐ LIỆU LỚP ${s.className} – ${s.schoolName || ''}</h2><p>Năm học ${s.schoolYear || ''} · GVCN: ${s.teacherName || ''} · In ngày ${fmtDate(t)}</p></div>
 

@@ -140,7 +140,7 @@ export async function render(ctx) {
   const students = await getStudents(true);
   const hasSample = students.some((s) => s.id.startsWith('mau'));
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>💾 Dữ liệu</h2><p>Dữ liệu mẫu, nhập/xuất Excel (CSV) và sao lưu toàn bộ.</p></div></div>
+    <div class="page-head"><div><h2>Dữ liệu</h2><p>Dữ liệu mẫu, nhập/xuất Excel (CSV) và sao lưu toàn bộ.</p></div></div>
     <div class="grid">
       <div class="card warm"><h3>🧪 Dữ liệu mẫu</h3>
         <p>Tạo nhanh 40 học sinh giả, 4 tổ, 8 tuần thi đua, thông báo, lịch, thư mẫu, cảm xúc, ảnh minh họa… để dùng thử và chụp minh họa. Mọi dữ liệu mẫu đều được đánh dấu để xóa sạch sau.</p>

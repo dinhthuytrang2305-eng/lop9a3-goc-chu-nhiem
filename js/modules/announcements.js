@@ -47,7 +47,7 @@ export async function render(ctx) {
     const mb = $('#btnAllRead', el); if (mb) mb.hidden = !unread;
   };
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>📢 Bảng tin lớp</h2><p>${isAdmin ? 'Gửi thông báo đến cả lớp.' : 'Chạm vào thông báo để đọc đầy đủ.'}</p></div>
+    <div class="page-head"><div><h2>Bảng tin lớp</h2><p>${isAdmin ? 'Gửi thông báo đến cả lớp.' : 'Chạm vào thông báo để đọc đầy đủ.'}</p></div>
       <div class="row">${isAdmin ? html`<button class="btn btn-primary" id="btnAdd">＋ Thông báo mới</button>` : html`<button class="btn" id="btnAllRead" hidden>✔ Đánh dấu đã đọc hết</button>`}</div></div>
     <div class="tabs">${[['', 'Tất cả'], ...Object.entries(ANN_TAGS).map(([k, v]) => [k, `${v.emoji} ${v.label}`])].map(([k, l]) => html`<button class="tab ${k === fTag ? 'active' : ''}" data-tag="${k}">${l}</button>`)}</div>
     <div id="annList"></div></div>`);

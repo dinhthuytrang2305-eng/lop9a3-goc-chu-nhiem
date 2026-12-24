@@ -45,7 +45,7 @@ export async function render(ctx) {
       </div>`);
   };
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>🗓️ Lịch lớp</h2><p>Họp phụ huynh, kiểm tra, hoạt động và các hạn nộp.</p></div>
+    <div class="page-head"><div><h2>Lịch lớp</h2><p>Họp phụ huynh, kiểm tra, hoạt động và các hạn nộp.</p></div>
       <div class="week-pick"><a class="icon-btn" href="#/lich?m=${addMonths(mk, -1)}" aria-label="Tháng trước">‹</a><span>${fmtMonth(mk)}</span><a class="icon-btn" href="#/lich?m=${addMonths(mk, 1)}" aria-label="Tháng sau">›</a>
       ${mk !== monthOf(todayKey()) ? html`<a class="btn btn-sm btn-ghost" href="#/lich">Hôm nay</a>` : ''}</div></div>
     <div id="calBody"></div></div>`);

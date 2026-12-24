@@ -26,7 +26,7 @@ export async function render(ctx) {
       ${approved.length ? approved.map((d) => deedCard(d, 'approved')) : emptyState('🌻', 'Chưa có gương tốt nào được đăng.', 'Hãy là người đầu tiên đề cử một bạn tốt bụng!')}`);
   };
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>🌻 Gương tốt việc tốt</h2><p>Lan tỏa những việc làm đẹp trong lớp mình.</p></div>
+    <div class="page-head"><div><h2>Gương tốt việc tốt</h2><p>Lan tỏa những việc làm đẹp trong lớp mình.</p></div>
       ${user.role === 'student' ? html`<button class="btn btn-accent" id="btnNominate">💐 Đề cử một bạn</button>` : ''}
       ${isAdmin ? html`<button class="btn btn-primary" id="btnPost">＋ Cô ghi nhận</button>` : ''}</div>
     <div id="gdBody"></div></div>`);

@@ -128,7 +128,9 @@ export function showError(err, prefix = '') {
 }
 export const loadingBlock = (text = 'Đang tải…') => html`<div class="loading" role="status"><span class="spinner"></span><span>${text}</span></div>`;
 export const errorBlock = (err) => html`<div class="error-box" role="alert"><b>😕 Chưa tải được dữ liệu.</b><p>${friendlyError(err)}</p><button class="btn btn-sm" onclick="location.reload()">Tải lại trang</button></div>`;
-export const emptyState = (emoji, text, sub = '') => html`<div class="empty"><div class="empty-emoji">${emoji}</div><p>${text}</p>${sub ? html`<small>${sub}</small>` : ''}</div>`;
+/** Hình Chín cho trang trống. Do app.js gán để tránh vòng nạp (san-truong.js cần ui.js). */
+export const art = { chin: null };
+export const emptyState = (emoji, text, sub = '') => html`<div class="empty"><div class="empty-emoji"><span>${emoji}</span>${art.chin?.() || ''}</div><p>${text}</p>${sub ? html`<small>${sub}</small>` : ''}</div>`;
 
 // ---------- Hộp thoại ----------
 let modalDepth = 0;
@@ -277,7 +279,7 @@ export const randomId = () => randomCode(20, 'abcdefghijkmnpqrstuvwxyz23456789')
 /** Bỏ dấu tiếng Việt, viết thường. */
 export const normalizeVN = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 export const firstName = (full) => String(full || '').trim().split(/\s+/).pop() || '';
-const AV_COLORS = ['#2563eb', '#a34a07', '#0f766e', '#7c3aed', '#be185d', '#047857', '#0369a1', '#92400e'];
+const AV_COLORS = ['#0b63d1', '#c2410c', '#0b7a75', '#6a3be6', '#c2187a', '#14783d', '#0b7480', '#9a5a00'];
 export function avatar(name, size = '') {
   const parts = String(name || '?').replace(/\([^)]*\)/g, '').replace(/[^\p{L}\p{N}\s]/gu, '').trim().split(/\s+/).filter(Boolean);
   if (!parts.length) parts.push('?');

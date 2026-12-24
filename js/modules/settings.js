@@ -9,7 +9,7 @@ export async function render(ctx) {
   const s = { ...defaultSettings(), ...state.settings };
   const groupInputs = (n) => Array.from({ length: n }, (_, i) => html`<div class="field half"><label for="gn${i}">Tên tổ ${i + 1}</label><input id="gn${i}" data-gname="${i}" maxlength="40" value="${s.groupNames?.[i] || `Tổ ${i + 1}`}"></div>`);
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>⚙️ Cài đặt lớp</h2><p>Các thông tin này dùng chung cho toàn bộ trang web.</p></div></div>
+    <div class="page-head"><div><h2>Cài đặt lớp</h2><p>Các thông tin này dùng chung cho toàn bộ trang web.</p></div></div>
     <form id="setForm" class="stack" novalidate>
       <div class="card"><h3>🏫 Thông tin lớp</h3><div class="form-grid">
         <div class="field half"><label for="className">Tên lớp</label><input id="className" maxlength="20" value="${s.className}" required></div>

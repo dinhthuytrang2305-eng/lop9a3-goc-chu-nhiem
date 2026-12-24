@@ -37,7 +37,7 @@ async function studentHome(ctx) {
   const mine = (await list('letters', where('uid', '==', user.uid))).sort((a, b) => (toDate(b.lastAt)?.getTime() || 0) - (toDate(a.lastAt)?.getTime() || 0));
   const codes = savedCodes();
   setHTML(el, html`<div class="page">
-    <div class="hero"><div class="row-between"><h2>💌 Khi em cần</h2>${EXIT_BTN}</div><p>Em không cần kể hết, cũng không cần viết hay. Chọn một cánh cửa, cô ở phía bên kia.</p></div>
+    <div class="hero"><div class="row-between"><h2>Khi em cần</h2>${EXIT_BTN}</div><p>Em không cần kể hết, cũng không cần viết hay. Chọn một cánh cửa, cô ở phía bên kia.</p></div>
     <div class="doors">
       <button class="door" id="btnSignal" aria-expanded="false"><span aria-hidden="true">📡</span><b>Gửi tín hiệu</b><small>Một chạm, không phải viết gì</small></button>
       <button class="door" id="btnNew"><span aria-hidden="true">✉️</span><b>Viết thư cho cô</b><small>${draft?.uid === user.uid ? 'Em có thư đang viết dở' : 'Có tên hoặc ẩn danh'}</small></button>
@@ -255,7 +255,7 @@ async function adminList(ctx) {
   };
   const nUrgent = letters.filter((l) => isUrgent(l) && l.status !== 'closed').length;
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>💌 Khi em cần</h2><p>🔒 Chỉ cô và người gửi đọc được. Trang tự ẩn khi trình chiếu.</p></div></div>
+    <div class="page-head"><div><h2>Khi em cần</h2><p>🔒 Chỉ cô và người gửi đọc được. Trang tự ẩn khi trình chiếu.</p></div></div>
     ${nUrgent ? html`<div class="card alert" style="margin-bottom:12px"><b>🚩 Có ${nUrgent} thư cần ưu tiên.</b> Hãy đọc và gặp em sớm nhất có thể. Nếu có dấu hiệu nguy hiểm: bảo đảm an toàn cho em, báo Ban giám hiệu/phòng tư vấn, liên hệ gia đình khi cần và gọi 111 để được hướng dẫn.</div>` : ''}
     <div class="tabs">${[['all', 'Tất cả'], ['urgent', `🚩 Ưu tiên (${nUrgent})`], ['unread', 'Chưa đọc'], ['closed', 'Đã đóng']].map(([k, l]) => html`<button class="tab ${k === filter ? 'active' : ''}" data-f="${k}">${l}</button>`)}</div>
     <div id="lList"></div>

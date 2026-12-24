@@ -25,7 +25,7 @@ export async function render(ctx) {
   deeds.forEach((d) => slides.push({ emoji: '🌻', title: 'Gương tốt việc tốt', name: d.nomineeName, sub: d.content }));
 
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>🌟 Vinh danh</h2><p>Ghi nhận những nỗ lực đáng tự hào của lớp mình.</p></div>
+    <div class="page-head"><div><h2>Vinh danh</h2><p>Ghi nhận những nỗ lực đáng tự hào của lớp mình.</p></div>
       ${slides.length ? html`<button class="btn btn-accent btn-lg" id="btnShow">🎬 Trình chiếu vinh danh</button>` : ''}</div>
     <div class="grid">
       <div class="stack">

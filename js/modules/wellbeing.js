@@ -5,6 +5,7 @@ import {
   html, setHTML, $, on, toast, showError, confirmDelete, formDialog, emptyState, tabBar, todayKey, addDays, weekOf, fmtDM,
   fmtDate, weekdayName, WD_SHORT, parseKey, avatar, modal, groupBy, toDate
 } from './ui.js';
+import { moodFace } from './san-truong.js';
 import { state, list, getOne, ref, getStudents, getContent, saveContent, MOODS, moodOf } from './store.js';
 import { stackedBar, MOOD_COLORS } from './charts.js';
 import { burst, originOf } from './fx.js';
@@ -22,7 +23,7 @@ export async function saveMood(user, mood, note = '') {
 }
 /** Ô check-in cảm xúc (dùng ở trang chủ học sinh và trang Tư vấn tâm lí). */
 export function moodPicker(current) {
-  return html`<div class="greet-mood" role="group" aria-label="Hôm nay em thấy thế nào?">${MOODS.map((m) => html`<button class="mood-btn ${current?.mood === m.v ? 'active' : ''}" data-mood="${m.v}" aria-pressed="${String(current?.mood === m.v)}"><span class="m-emoji">${m.emoji}</span>${m.label}</button>`)}</div>`;
+  return html`<div class="greet-mood" role="group" aria-label="Hôm nay em thấy thế nào?">${MOODS.map((m) => html`<button class="mood-btn ${current?.mood === m.v ? 'active' : ''}" data-mood="${m.v}" aria-pressed="${String(current?.mood === m.v)}">${moodFace(m.v)}<span>${m.label}</span></button>`)}</div>`;
 }
 export function bindMoodPicker(root, user, onSaved) {
   on(root, 'click', '[data-mood]', async (e, t) => {
@@ -67,7 +68,7 @@ export async function render(ctx) {
   const tabs = [['cam-xuc', '🌱 Cảm xúc'], ['tram-sac', '🔋 Trạm sạc'], ['neu-la-em', '🎭 Nếu là em…'], ['hit-tho', '🫁 Hít thở'], ['tu-cham-soc', '📖 Bài đọc'], ['dat-lich', '📅 Đặt lịch gặp'], ['ho-tro', '☎️ Danh bạ hỗ trợ']];
   const tab = tabs.some((t) => t[0] === query.get('tab')) ? query.get('tab') : tabs[0][0];
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>🌈 Tư vấn tâm lí</h2><p>Chăm sóc cảm xúc cũng quan trọng như chăm chỉ học bài.</p></div></div>
+    <div class="page-head"><div><h2>Tư vấn tâm lí</h2><p>Chăm sóc cảm xúc cũng quan trọng như chăm chỉ học bài.</p></div></div>
     ${tabBar(tabs.map(([id, label]) => ({ id, label, href: `#/tam-li?tab=${id}` })), tab)}
     <div id="tabBody"></div></div>`);
   const body = $('#tabBody', el);

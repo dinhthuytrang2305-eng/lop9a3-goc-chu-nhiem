@@ -114,7 +114,7 @@ export async function render(ctx) {
       <button class="icon-btn" data-reset="${u.id}" aria-label="Cấp lại mật khẩu ${u.loginCode}" title="Cấp lại mật khẩu">🔑</button></span></div>`
     : html`<span class="muted small">Chưa có</span>`);
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>🔑 Tài khoản học sinh</h2><p>Mỗi em có 1 tài khoản. Mật khẩu chỉ cô xem được.</p></div>
+    <div class="page-head"><div><h2>Tài khoản học sinh</h2><p>Mỗi em có 1 tài khoản. Mật khẩu chỉ cô xem được.</p></div>
       <div class="row" style="flex-wrap:wrap"><button class="btn btn-primary" data-act="provision" ${students.length ? '' : 'disabled'}>✨ Cấp tài khoản${missing ? ` (${missing} còn thiếu)` : ''}</button>
         <button class="btn" data-act="print-all" ${slips.length ? '' : 'disabled'}>🖨️ In tất cả phiếu</button></div></div>
     <div class="note blue" style="margin-bottom:12px">ℹ️ <b>Khóa</b>: tài khoản không đọc/ghi được gì nữa (mở lại bất cứ lúc nào). <b>Cấp lại mật khẩu</b>: tạo tài khoản mới cùng mã đăng nhập, tài khoản cũ bị vô hiệu. <b>Cán sự</b> được nhập điểm thi đua, điểm chờ cô duyệt rồi mới tính.</div>

@@ -30,7 +30,7 @@ export async function render(ctx) {
       : emptyState('📓', 'Chưa có ghi chép nào phù hợp.'));
   };
   setHTML(el, html`<div class="page">
-    <div class="page-head"><div><h2>📓 Nhật ký chủ nhiệm</h2><p>🔒 Chỉ cô xem được. Trang này tự ẩn khi bật chế độ trình chiếu.</p></div>
+    <div class="page-head"><div><h2>Nhật ký chủ nhiệm</h2><p>🔒 Chỉ cô xem được. Trang này tự ẩn khi bật chế độ trình chiếu.</p></div>
       <button class="btn btn-primary" id="btnAdd">＋ Ghi nhật ký</button></div>
     <div class="row" style="margin-bottom:12px">
       <select id="fStudent" style="max-width:240px"><option value="">Tất cả học sinh</option>${students.map((s) => html`<option value="${s.id}" ${s.id === fStudent ? 'selected' : ''}>${s.name}</option>`)}</select>
