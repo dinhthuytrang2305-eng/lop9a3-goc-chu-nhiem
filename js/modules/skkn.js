@@ -2,7 +2,7 @@
 import { setDoc } from '../firebase.js';
 import { html, setHTML, $, on, toast, showError, formDialog, todayKey, addDays, fmtDate } from './ui.js';
 import { state, getOne, ref } from './store.js';
-import { loadAll, metrics, METRICS, firstDataDate } from './stats.js';
+import { loadAll, metrics, METRICS, firstDataDate, defaultPeriods, overlapNote } from './stats.js';
 
 export const DEFAULT_SKKN = {
   title: 'Ứng dụng web “Góc chủ nhiệm” trong công tác chủ nhiệm lớp 9 nhằm tăng cường kết nối nhà trường – gia đình và chăm sóc sức khỏe tinh thần học sinh',
@@ -33,9 +33,9 @@ export async function render(ctx) {
   const D = await loadAll(start);
   if (!ctx.alive()) return;
   const draw = () => {
-    const first = firstDataDate(D, start);
-    const A1 = data.beforeFrom || first; const A2 = data.beforeTo || addDays(first, 27);
-    const B1 = data.afterFrom || addDays(todayKey(), -27); const B2 = data.afterTo || todayKey();
+    const P = defaultPeriods(firstDataDate(D, start), todayKey());
+    const A1 = data.beforeFrom || P.a1; const A2 = data.beforeTo || P.a2;
+    const B1 = data.afterFrom || P.b1; const B2 = data.afterTo || P.b2;
     const before = metrics(D, A1, A2); const after = metrics(D, B1, B2);
     const fmtV = (v, u) => (v == null ? '—' : `${String(v).replace('.', ',')}${u}`);
     setHTML(el, html`<div class="page skkn">
@@ -50,7 +50,7 @@ export async function render(ctx) {
       <h3 style="margin:18px 0 8px">🛠️ Các biện pháp</h3>
       <div class="grid">${data.measures.map((m, i) => html`<div class="card"><h3><span class="chip chip-blue">Biện pháp ${i + 1}</span> ${m.title}</h3><p>${m.desc}</p></div>`)}</div>
       <h3 style="margin:18px 0 8px">📈 Kết quả (số liệu tự động từ web)</h3>
-      <div class="card"><div class="table-wrap"><table class="table metrics"><thead><tr><th>Chỉ số</th><th class="num">Trước (${fmtDate(A1)}–${fmtDate(A2)})</th><th class="num">Sau (${fmtDate(B1)}–${fmtDate(B2)})</th></tr></thead><tbody>
+      <div class="card">${overlapNote(A1, A2, B1, B2)}<div class="table-wrap"><table class="table metrics"><thead><tr><th>Chỉ số</th><th class="num">Trước (${fmtDate(A1)}–${fmtDate(A2)})</th><th class="num">Sau (${fmtDate(B1)}–${fmtDate(B2)})</th></tr></thead><tbody>
         ${METRICS.map(([k, n, u]) => html`<tr><td>${n}</td><td class="num">${fmtV(before[k], u)}</td><td class="num"><b>${fmtV(after[k], u)}</b></td></tr>`)}</tbody></table></div>
         ${data.results ? html`<p style="white-space:pre-wrap;margin-top:10px">${data.results}</p>` : ''}
         <p class="small muted no-print">Xem biểu đồ chi tiết và xuất CSV ở trang <a href="#/thong-ke">Thống kê & minh chứng</a>.</p></div>

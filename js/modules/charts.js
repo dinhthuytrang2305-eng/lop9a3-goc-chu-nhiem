@@ -186,7 +186,9 @@ function stackSvg({ labels, series, height = 220, width = W(), unit = '' }) {
         : `<rect x="${x}" y="${yTop}" width="${bw}" height="${yBot - yTop}" fill="${g.s.color}" data-tip="${esc(tip)}"/>`;
       acc += g.v;
     });
-    out += `<text x="${cx}" y="${height - m.b + 16}" text-anchor="middle">${esc(lab)}</text>`;
+    // Cột hẹp: tách "T2 21/12" thành hai dòng để nhãn không đè lên nhau.
+    const parts = band < 58 ? String(lab).split(' ') : [lab];
+    parts.slice(0, 2).forEach((p, k) => { out += `<text x="${cx}" y="${height - m.b + 15 + k * 13}" text-anchor="middle">${esc(p)}</text>`; });
   });
   out += `<line class="c-axis" x1="${m.l}" x2="${width - m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
   return `<svg class="chart" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Biểu đồ cột chồng">${out}</svg>`;

@@ -1,6 +1,6 @@
 // 4.11 Thống kê & minh chứng SKKN (chỉ GVCN): biểu đồ theo tháng, so sánh trước–sau, xuất CSV, in báo cáo.
 import { where } from '../firebase.js';
-import { html, setHTML, $, on, emptyState, todayKey, addDays, monthOf, fmtMonth, addMonths, fmtDate, toDate, dateKey, downloadFile, sum } from './ui.js';
+import { html, setHTML, $, on, emptyState, todayKey, addDays, monthOf, fmtMonth, addMonths, fmtDate, toDate, dateKey, downloadFile, sum, daysBetween } from './ui.js';
 import { state, list, getStudents } from './store.js';
 import { getTotals } from './scoring.js';
 import { barChart, lineChart } from './charts.js';
@@ -58,6 +58,15 @@ export function firstDataDate(D, fallback) {
   return c[0] && c[0] > fallback ? c[0] : fallback;
 }
 
+/** Hai giai đoạn mặc định dài bằng nhau (tối đa 4 tuần) và không chồng ngày: đầu kì có dữ liệu và gần đây. */
+export function defaultPeriods(first, today) {
+  const n = Math.min(28, Math.max(1, Math.floor((daysBetween(first, today) + 1) / 2)));
+  return { a1: first, a2: addDays(first, n - 1), b1: addDays(today, 1 - n), b2: today };
+}
+/** Cảnh báo khi hai giai đoạn chồng ngày (số liệu so sánh sẽ không có giá trị làm minh chứng). */
+export const overlapNote = (a1, a2, b1, b2) => (a1 <= b2 && b1 <= a2
+  ? html`<p class="note red small">⚠️ Hai giai đoạn đang chồng ngày nhau nên so sánh chưa chính xác. Hãy chọn “Sau” bắt đầu sau ngày kết thúc của “Trước”.</p>` : '');
+
 export const METRICS = [
   ['avgPoints', 'Điểm thi đua TB / học sinh / tuần', ''],
   ['attendance', 'Tỉ lệ chuyên cần', '%'],
@@ -83,9 +92,9 @@ export async function render(ctx) {
   const lbl = months.map((m) => `T${Number(m.slice(5))}`);
   // Trước – sau
   const t = todayKey();
-  const first = firstDataDate(D, start);
-  const A1 = query.get('a1') || first; const A2 = query.get('a2') || addDays(first, 27);
-  const B1 = query.get('b1') || addDays(t, -27); const B2 = query.get('b2') || t;
+  const P = defaultPeriods(firstDataDate(D, start), t);
+  const A1 = query.get('a1') || P.a1; const A2 = query.get('a2') || P.a2;
+  const B1 = query.get('b1') || P.b1; const B2 = query.get('b2') || P.b2;
   const before = metrics(D, A1, A2); const after = metrics(D, B1, B2);
   const better = (k, d) => (k === 'respHours' ? d < 0 : k === 'letters' ? null : d > 0);
   const chart = (k, title, unit, kind = 'bar', extra = {}) => html`<div class="card"><h3>${title}</h3>${rows.some((r) => r[k] != null)
@@ -101,6 +110,7 @@ export async function render(ctx) {
         <div class="field"><label for="a1">Trước: từ ngày</label><input type="date" id="a1" value="${A1}"></div><div class="field"><label for="a2">đến ngày</label><input type="date" id="a2" value="${A2}"></div>
         <div class="field"><label for="b1">Sau: từ ngày</label><input type="date" id="b1" value="${B1}"></div><div class="field"><label for="b2">đến ngày</label><input type="date" id="b2" value="${B2}"></div>
         <button class="btn btn-primary" type="submit">So sánh</button></form>
+      ${overlapNote(A1, A2, B1, B2)}
       <div class="table-wrap" style="margin-top:10px"><table class="table metrics"><thead><tr><th>Chỉ số</th><th class="num">Trước<br><small>${fmtDate(A1)}–${fmtDate(A2)}</small></th><th class="num">Sau<br><small>${fmtDate(B1)}–${fmtDate(B2)}</small></th><th class="num">Thay đổi</th></tr></thead><tbody>
         ${METRICS.map(([k, name, u]) => { const a = before[k]; const b = after[k]; const d = a != null && b != null ? r1(b - a) : null; const g = d == null || d === 0 ? null : better(k, d);
           return html`<tr><td>${name}</td><td class="num">${fmtV(a, u)}</td><td class="num"><b>${fmtV(b, u)}</b></td><td class="num ${g === true ? 'pts-plus' : g === false ? 'pts-minus' : ''}">${d == null ? '—' : `${d > 0 ? '▲ +' : d < 0 ? '▼ ' : ''}${fmtV(d, u)}`}</td></tr>`; })}
