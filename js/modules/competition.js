@@ -9,6 +9,7 @@ import {
 } from './store.js';
 import { queueRecompute, recomputeAll, getBoard, getTotals, rankGroups, studentNet, medal, DEFAULT_CRITERIA } from './scoring.js';
 import { barChart, lineChart, SERIES } from './charts.js';
+import { burst, originOf } from './fx.js';
 
 const isOfficer = (u) => u.role === 'student' && ['lop_truong', 'to_truong'].includes(u.officer);
 
@@ -151,10 +152,12 @@ async function viewScoring(ctx, body, mode) {
           batch.set(r, data);
           created.push({ id: r.id, ...data });
         }
+        const at = originOf(t);
         await batch.commit();
         entries.push(...created);
         if (mode === 'admin') queueRecompute(wk);
         drawList(); draw();
+        if (c.points > 0) burst(at, [fmtPoints(c.points), '⭐'], { count: 6, spread: 60 }); // chỉ mừng điểm cộng
         toast(`${c.name} ${fmtPoints(c.points)} → ${single ? firstName(single.name) : targets.length + ' em'}${mode === 'officer' ? ' (chờ duyệt)' : ''}`, 'ok', {
           action: { label: 'Hoàn tác', run: async () => {
             const b = writeBatch(db); created.forEach((x) => b.delete(ref('scores', x.id)));

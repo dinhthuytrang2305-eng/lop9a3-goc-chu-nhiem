@@ -2,6 +2,7 @@
 import { db, collection, addDoc, updateDoc, deleteDoc, where, serverTimestamp, deleteField, increment } from '../firebase.js';
 import { html, setHTML, $, on, toast, showError, confirmDelete, formDialog, emptyState, timeAgo, toDate, icons, avatar } from './ui.js';
 import { list, ref, getStudents } from './store.js';
+import { burst, originOf } from './fx.js';
 
 export async function render(ctx) {
   const { el, user, isAdmin } = ctx;
@@ -53,11 +54,11 @@ export async function render(ctx) {
   $('#btnPost', el)?.addEventListener('click', () => nominate(true));
   on(el, 'click', '[data-heart]', async (e, t) => {
     const d = approved.find((x) => x.id === t.dataset.heart);
-    const liked = !!d.hearts?.[user.uid];
+    const liked = !!d.hearts?.[user.uid]; const at = originOf(t);
     try {
       await updateDoc(ref('goodDeeds', d.id), { [`hearts.${user.uid}`]: liked ? deleteField() : true, heartCount: increment(liked ? -1 : 1) });
       d.hearts = { ...(d.hearts || {}) }; if (liked) delete d.hearts[user.uid]; else d.hearts[user.uid] = true;
-      d.heartCount = (d.heartCount || 0) + (liked ? -1 : 1); draw();
+      d.heartCount = (d.heartCount || 0) + (liked ? -1 : 1); draw(); if (!liked) burst(at, ['❤️', '💖', '💛']);
     } catch (err) { showError(err); }
   });
   on(el, 'click', '[data-ok]', async (e, t) => {

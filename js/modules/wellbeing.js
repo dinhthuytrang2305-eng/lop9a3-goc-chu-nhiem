@@ -6,6 +6,7 @@ import {
 } from './ui.js';
 import { state, list, getOne, ref, getStudents, getContent, saveContent, MOODS, moodOf } from './store.js';
 import { stackedBar, MOOD_COLORS } from './charts.js';
+import { burst, originOf } from './fx.js';
 import { DEFAULT_ARTICLES } from './articles-data.js';
 
 const DISCLAIMER = html`<p class="note">ℹ️ Web chỉ hỗ trợ ban đầu, <b>không thay thế chuyên gia tâm lí</b>. Trường hợp nghiêm trọng cần được chuyển tới chuyên gia hoặc cơ sở y tế.</p>`;
@@ -23,7 +24,7 @@ export function moodPicker(current) {
 }
 export function bindMoodPicker(root, user, onSaved) {
   on(root, 'click', '[data-mood]', async (e, t) => {
-    const v = Number(t.dataset.mood);
+    const v = Number(t.dataset.mood); const at = originOf(t);
     let note = '';
     if (v <= 2) {
       const r = await formDialog({ title: `${moodOf(v).emoji} Em muốn kể thêm không?`, intro: 'Không bắt buộc. Chỉ cô chủ nhiệm đọc được.', fields: [{ name: 'note', label: 'Một dòng về cảm xúc của em', max: 150 }], submitText: 'Lưu' });
@@ -32,6 +33,8 @@ export function bindMoodPicker(root, user, onSaved) {
     try {
       await saveMood(user, v, note);
       root.querySelectorAll('[data-mood]').forEach((b) => { b.classList.toggle('active', Number(b.dataset.mood) === v); b.setAttribute('aria-pressed', Number(b.dataset.mood) === v); });
+      if (v >= 3) burst(at, v >= 4 ? [moodOf(v).emoji, '✨', '🌈'] : [moodOf(v).emoji, '🍀'], { count: v >= 4 ? 12 : 6 });
+      else burst(at, ['💛'], { count: 3, spread: 30, rise: 80, duration: 2000 });
       toast(v >= 4 ? 'Tuyệt quá! Chúc em một ngày thật vui 🌞' : v === 3 ? 'Cảm ơn em đã chia sẻ 🌿' : 'Cô ghi nhận rồi. Nếu cần, em có thể viết thư “Khi em cần” cho cô nhé 💛');
       onSaved?.(v);
     } catch (err) { showError(err); }

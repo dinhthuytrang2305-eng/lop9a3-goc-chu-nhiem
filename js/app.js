@@ -2,48 +2,49 @@
 import { auth, ready, onAuthStateChanged, signOut, getDoc, getCountFromServer, query, where } from './firebase.js';
 import { ADMIN_EMAIL, APP_TITLE } from './config.js';
 import { html, setHTML, $, $$, on, icons, loadingBlock, errorBlock, toast, avatar, friendlyError, closeAllModals } from './modules/ui.js';
+import { countUp } from './modules/fx.js';
 import { state, ref, col, getSettings, ROLE_LABEL, OFFICER_LABEL } from './modules/store.js';
 
 const ALL = ['admin', 'student', 'parent'];
 /** Danh mục chức năng. roles: ai được vào; private: ẩn khi trình chiếu. */
 export const NAV = [
-  { section: 'Tổng quan', items: [
+  { section: 'Tổng quan', sec: 'tongquan', items: [
     { path: '/', label: 'Trang chủ', emoji: '🏠', roles: ALL, mod: 'home' }
   ] },
-  { section: 'Thi đua', items: [
+  { section: 'Thi đua', sec: 'thidua', items: [
     { path: '/thi-dua', label: 'Thi đua nề nếp', emoji: '🏆', roles: ALL, mod: 'competition' },
     { path: '/vinh-danh', label: 'Vinh danh', emoji: '🌟', roles: ALL, mod: 'honors' }
   ] },
-  { section: 'Học sinh', items: [
+  { section: 'Học sinh', sec: 'hocsinh', items: [
     { path: '/hoc-sinh', label: 'Hồ sơ học sinh', emoji: '🧑‍🎓', roles: ['admin'], mod: 'students' },
     { path: '/ho-so', label: 'Hồ sơ của em', labelParent: 'Tình hình của con', emoji: '🧑‍🎓', roles: ['student', 'parent'], mod: 'students' },
     { path: '/diem-danh', label: 'Điểm danh', emoji: '✅', roles: ['admin'], mod: 'attendance' },
     { path: '/chuyen-can', label: 'Chuyên cần', emoji: '📅', roles: ['student', 'parent'], mod: 'attendance' },
     { path: '/nhat-ky', label: 'Nhật ký chủ nhiệm', emoji: '📓', roles: ['admin'], mod: 'journal', private: true }
   ] },
-  { section: 'Kết nối', items: [
+  { section: 'Kết nối', sec: 'ketnoi', items: [
     { path: '/bang-tin', label: 'Bảng tin', emoji: '📢', roles: ALL, mod: 'announcements' },
     { path: '/lich', label: 'Lịch lớp', emoji: '🗓️', roles: ALL, mod: 'calendar' },
     { path: '/so-lien-lac', label: 'Sổ liên lạc', emoji: '📒', roles: ['admin', 'parent'], mod: 'contactbook', private: true },
     { path: '/xin-phep', label: 'Đơn xin phép', emoji: '📝', roles: ['admin', 'parent'], mod: 'leave', private: true }
   ] },
-  { section: 'Góc học sinh', items: [
+  { section: 'Góc học sinh', sec: 'goc', items: [
     { path: '/lop-minh', label: 'Lớp mình', emoji: '🏫', roles: ALL, mod: 'classinfo' },
     { path: '/gop-y', label: 'Hộp thư góp ý', emoji: '💡', roles: ALL, mod: 'suggestions', private: true },
     { path: '/guong-tot', label: 'Gương tốt việc tốt', emoji: '🌻', roles: ALL, mod: 'gooddeeds' },
     { path: '/binh-chon', label: 'Bình chọn', emoji: '🗳️', roles: ['admin', 'student'], mod: 'polls' }
   ] },
-  { section: 'Chăm sóc', items: [
+  { section: 'Chăm sóc', sec: 'chamsoc', items: [
     { path: '/khi-em-can', label: 'Khi em cần', emoji: '💌', roles: ['admin', 'student'], mod: 'letters', private: true },
     { path: '/tam-li', label: 'Tư vấn tâm lí', emoji: '🌈', roles: ALL, mod: 'wellbeing' }
   ] },
-  { section: 'Hướng nghiệp', items: [
+  { section: 'Hướng nghiệp', sec: 'huongnghiep', items: [
     { path: '/huong-nghiep', label: 'Hướng nghiệp', emoji: '🧭', roles: ALL, mod: 'career' }
   ] },
-  { section: 'Kỉ niệm', items: [
+  { section: 'Kỉ niệm', sec: 'kiniem', items: [
     { path: '/anh', label: 'Góc ảnh lớp', emoji: '📸', roles: ALL, mod: 'gallery' }
   ] },
-  { section: 'Quản trị', items: [
+  { section: 'Quản trị', sec: 'quantri', items: [
     { path: '/thong-ke', label: 'Thống kê & minh chứng', emoji: '📊', roles: ['admin'], mod: 'stats' },
     { path: '/sang-kien', label: 'Giới thiệu sáng kiến', emoji: '🎓', roles: ['admin'], mod: 'skkn' },
     { path: '/tai-khoan', label: 'Tài khoản', emoji: '🔑', roles: ['admin'], mod: 'accounts', private: true },
@@ -57,6 +58,7 @@ const PRIMARY = {
   parent: ['/', '/ho-so', '/bang-tin', '/so-lien-lac']
 };
 const allItems = () => NAV.flatMap((s) => s.items);
+const secOf = (it) => NAV.find((s) => s.items.includes(it))?.sec || 'tongquan';
 const itemLabel = (it) => (state.user?.role === 'parent' && it.labelParent) || it.label;
 const allowed = (it) => it.roles.includes(state.user?.role);
 
@@ -81,7 +83,7 @@ let cleanups = [];
 let navToken = 0;
 
 function navLink(it, cls = 'nav-link') {
-  return html`<a class="${cls}" href="#${it.path}" data-path="${it.path}"><span class="nav-emoji" aria-hidden="true">${it.emoji}</span><span class="nav-text">${itemLabel(it)}</span><span class="nav-badge" data-badge="${it.path}" hidden></span></a>`;
+  return html`<a class="${cls}" href="#${it.path}" data-path="${it.path}" data-sec="${secOf(it)}"><span class="nav-emoji" aria-hidden="true">${it.emoji}</span><span class="nav-text">${itemLabel(it)}</span><span class="nav-badge" data-badge="${it.path}" hidden></span></a>`;
 }
 function renderShell() {
   const u = state.user;
@@ -95,7 +97,7 @@ function renderShell() {
       <nav class="side-nav">${sections.map((sec) => html`<div class="nav-sec"><div class="nav-sec-title">${sec.section}</div>${sec.items.map((it) => navLink(it))}</div>`)}</nav>
       <div class="side-foot">${userChip()}<button class="btn btn-sm btn-danger-ghost" data-act="logout">${icons.logout} Đăng xuất</button></div>
     </aside>
-    <div class="main-wrap">
+    <div class="main-wrap" data-sec="tongquan">
       <header class="topbar">
         <div class="topbar-title"><span class="mobile-brand" aria-hidden="true">🏫</span><h1 id="pageTitle">${APP_TITLE}</h1></div>
         <div class="topbar-actions">
@@ -190,6 +192,7 @@ async function route() {
   }
   $('#pageTitle').textContent = itemLabel(item);
   document.title = `${itemLabel(item)} · ${APP_TITLE}`;
+  $('.main-wrap').dataset.sec = secOf(item);
   if (isPresenting() && item.private) {
     setHTML(view, html`<div class="page"><div class="empty"><div class="empty-emoji">🔒</div><p>Trang này chứa thông tin riêng tư nên được ẩn khi trình chiếu.</p><button class="btn" id="exitP">Thoát chế độ trình chiếu</button></div></div>`);
     $('#exitP').onclick = () => setPresent(false);
@@ -197,7 +200,7 @@ async function route() {
   }
   // Mỗi lần chuyển trang dùng một khung riêng: trang cũ tải xong muộn sẽ ghi vào khung đã tháo ra, không đè lên trang mới.
   const host = document.createElement('div');
-  host.className = 'route-host';
+  host.className = 'route-host enter';
   view.replaceChildren(host);
   setHTML(host, loadingBlock());
   try {
@@ -212,6 +215,9 @@ async function route() {
     };
     await mod.render(ctx);
     host.dataset.ready = '1';
+    if (token === navToken) countUp(host);
+    // Hiệu ứng xuất hiện chỉ chạy lúc mới mở trang, không lặp lại mỗi lần bấm nút trong trang.
+    setTimeout(() => host.classList.remove('enter'), 1300);
   } catch (err) {
     console.error(err);
     if (token === navToken) setHTML(host, html`<div class="page">${errorBlock(err)}</div>`);

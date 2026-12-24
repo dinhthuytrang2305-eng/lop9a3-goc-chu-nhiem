@@ -53,6 +53,7 @@ Web quản lí lớp chủ nhiệm THCS dành cho **giáo viên chủ nhiệm (G
 ```
 index.html              Trang duy nhất (ứng dụng một trang, điều hướng bằng #/...)
 css/style.css           Giao diện
+css/effects.css         Màu theo từng khu vực, hiệu ứng (xóa dòng nạp tệp này trong index.html để về giao diện tối giản)
 js/config.js            ⚠️ CẤU HÌNH – cô chỉ cần sửa file này
 js/firebase.js          Nạp Firebase (Auth + Firestore) từ CDN gstatic
 js/app.js               Khởi động, đăng nhập, khung giao diện, điều hướng

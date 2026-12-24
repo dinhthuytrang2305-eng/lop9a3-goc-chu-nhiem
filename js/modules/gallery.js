@@ -3,6 +3,7 @@
 import { db, doc, collection, addDoc, getDoc, getDocs, updateDoc, deleteDoc, writeBatch, where, onSnapshot, query, orderBy, serverTimestamp, increment, deleteField } from '../firebase.js';
 import { html, setHTML, $, $$, on, toast, showError, confirmDelete, formDialog, emptyState, modal, icons, timeAgo, toDate, fmtDate, todayKey, esc, raw, sleep } from './ui.js';
 import { state, list, getOne, ref } from './store.js';
+import { burst, originOf } from './fx.js';
 
 const FULL_EDGE = 1280; const FULL_MAX = 300 * 1024; const THUMB_EDGE = 360; const THUMB_MAX_CHARS = 78000;
 
@@ -284,11 +285,11 @@ function lightbox(ctx, photos, start, { album, autoplay = false, onChange, onDel
     else if (a === 'prev') go(-1);
     else if (a === 'play') { if (timer) { clearInterval(timer); timer = null; } else { timer = setInterval(() => go(1), 4000); } draw(); }
     else if (a === 'heart') {
-      const liked = !!p.hearts?.[user.uid];
+      const liked = !!p.hearts?.[user.uid]; const at = originOf(t);
       try {
         await updateDoc(ref('photos', p.id), { [`hearts.${user.uid}`]: liked ? deleteField() : true, heartCount: increment(liked ? -1 : 1) });
         const hearts = { ...(p.hearts || {}) }; if (liked) delete hearts[user.uid]; else hearts[user.uid] = true;
-        photos[i] = { ...p, hearts, heartCount: (p.heartCount || 0) + (liked ? -1 : 1) }; onChange?.(photos[i]); draw();
+        photos[i] = { ...p, hearts, heartCount: (p.heartCount || 0) + (liked ? -1 : 1) }; onChange?.(photos[i]); draw(); if (!liked) burst(at, ['❤️', '💖', '💛']);
       } catch (err) { showError(err); }
     } else if (a === 'del') {
       if (!(await confirmDelete('ảnh này'))) return;

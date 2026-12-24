@@ -2,6 +2,7 @@
 import { db, collection, addDoc, updateDoc, deleteDoc, serverTimestamp, increment } from '../firebase.js';
 import { html, setHTML, on, toast, showError, confirmDelete, formDialog, emptyState, toDate, timeAgo } from './ui.js';
 import { list, ref, getStudents } from './store.js';
+import { burst, originOf } from './fx.js';
 
 const KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
 
@@ -30,12 +31,12 @@ export async function render(ctx) {
     <div id="plList"></div></div>`);
   draw();
   on(el, 'click', '[data-vote]', async (e, t) => {
-    const p = polls.find((x) => x.id === t.dataset.vote);
+    const p = polls.find((x) => x.id === t.dataset.vote); const at = originOf(t);
     el.querySelectorAll(`[data-vote="${p.id}"]`).forEach((b) => { b.disabled = true; });
     try {
       await updateDoc(ref('polls', p.id), { [`counts.${t.dataset.k}`]: increment(1), total: increment(1), [`voters.${user.uid}`]: true });
       p.counts[t.dataset.k] = (p.counts[t.dataset.k] || 0) + 1; p.total = (p.total || 0) + 1; p.voters = { ...(p.voters || {}), [user.uid]: true };
-      draw(); toast('Cảm ơn bạn đã bình chọn!');
+      draw(); burst(at, ['🎉', '🗳️', '⭐']); toast('Cảm ơn bạn đã bình chọn!');
     } catch (err) { showError(err); draw(); }
   });
   if (!isAdmin) return;

@@ -4,6 +4,7 @@ import { html, setHTML, $, on, toast, showError, formDialog, emptyState, tabBar,
 import { state, list, getOne, ref, getStudents, getContent, saveContent } from './store.js';
 import { QUESTIONS, LIKERT, TYPES, ORDER, MAX, score, topCode } from './riasec.js';
 import { radarChart, barChart } from './charts.js';
+import { burst, originOf, celebrate } from './fx.js';
 
 export const DEFAULT_PATHS = [
   { emoji: '🏫', name: 'Học lên THPT', desc: 'Thi tuyển vào lớp 10 trường THPT công lập (theo kế hoạch của Sở GD&ĐT) hoặc học trường THPT tư thục.',
@@ -200,7 +201,11 @@ async function viewPlan(ctx, body) {
     if (tasks.length >= 40) return toast('Tối đa 40 việc. Hãy xóa bớt việc đã xong.', 'err');
     tasks = [...tasks, { text, done: false }]; await persist({ tasks }); draw();
   });
-  on(body, 'change', '[data-done]', async (e, t) => { tasks = tasks.map((x, i) => (i === Number(t.dataset.done) ? { ...x, done: t.checked } : x)); await persist({ tasks }); draw(); });
+  on(body, 'change', '[data-done]', async (e, t) => {
+    const at = originOf(t); const checked = t.checked;
+    tasks = tasks.map((x, i) => (i === Number(t.dataset.done) ? { ...x, done: checked } : x)); await persist({ tasks }); draw();
+    if (checked && tasks.every((x) => x.done)) celebrate(); else if (checked) burst(at, ['⭐', '✅', '💪'], { count: 6 });
+  });
   on(body, 'click', '[data-rm]', async (e, t) => { tasks = tasks.filter((_, i) => i !== Number(t.dataset.rm)); await persist({ tasks }); draw(); });
 }
 
