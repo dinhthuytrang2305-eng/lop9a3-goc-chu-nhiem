@@ -3,6 +3,7 @@ import { auth, ready, onAuthStateChanged, signOut, getDoc, getCountFromServer, q
 import { ADMIN_EMAIL, APP_TITLE } from './config.js';
 import { html, setHTML, $, $$, on, icons, loadingBlock, errorBlock, toast, avatar, friendlyError, closeAllModals } from './modules/ui.js';
 import { countUp } from './modules/fx.js';
+import { openMusic, stopMusic, syncButton as syncMusicButton } from './modules/nhac.js';
 import { applyUserMau, resetMau, syncThemeColor, openMauPicker, mauLabel } from './modules/mau.js';
 import { state, ref, col, getSettings, ROLE_LABEL, OFFICER_LABEL } from './modules/store.js';
 
@@ -103,6 +104,7 @@ function renderShell() {
       <header class="topbar">
         <div class="topbar-title"><span class="mobile-brand" aria-hidden="true">🏫</span><h1 id="pageTitle">${APP_TITLE}</h1></div>
         <div class="topbar-actions">
+          <button class="icon-btn" id="btnNhac">${icons.music}</button>
           <button class="icon-btn" id="btnPresent" title="Chế độ trình chiếu" aria-label="Chế độ trình chiếu">${icons.present}</button>
           <button class="icon-btn" id="btnMau" title="${mauLabel(u.role)}" aria-label="${mauLabel(u.role)}">${icons.palette}</button>
           <button class="icon-btn" id="btnTheme" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện sáng/tối">${root.dataset.theme === 'dark' ? icons.sun : icons.moon}</button>
@@ -121,6 +123,7 @@ function renderShell() {
         ${sections.map((sec) => html`<div class="more-sec"><div class="nav-sec-title">${sec.section}</div><div class="more-grid">${sec.items.map((it) => navLink(it, 'more-link'))}</div></div>`)}
         <div class="more-actions">
           <button class="btn" data-act="present">${icons.present} Trình chiếu</button>
+          <button class="btn" data-act="nhac">${icons.music} Nhạc</button>
           <button class="btn" data-act="mau">${icons.palette} ${mauLabel(u.role)}</button>
           <button class="btn" data-act="theme">${icons.moon} Sáng/tối</button>
           <button class="btn btn-danger-ghost" data-act="logout">${icons.logout} Đăng xuất</button>
@@ -137,6 +140,7 @@ function renderShell() {
     window.dispatchEvent(new CustomEvent('app:theme'));
   };
   $('#btnTheme').onclick = toggleTheme;
+  syncMusicButton(); $('#btnNhac').onclick = openMusic;
   $('#btnMau').onclick = () => openMauPicker(state.user);
   $('#btnPresent').onclick = () => setPresent(!isPresenting());
   $('#presentExit').onclick = () => setPresent(false);
@@ -152,6 +156,7 @@ function renderShell() {
     if (act === 'logout') logout();
     if (act === 'present') { sheet.hidden = true; setPresent(!isPresenting()); }
     if (act === 'theme') toggleTheme();
+    if (act === 'nhac') { sheet.hidden = true; openMusic(); }
     if (act === 'mau') { sheet.hidden = true; openMauPicker(state.user); }
   });
   $('#btnUser').onclick = (e) => {
@@ -293,7 +298,7 @@ async function boot() {
     bootEl?.remove();
     if (!fbUser) {
       state.user = null;
-      resetMau();
+      resetMau(); stopMusic();
       document.body.classList.remove('present');
       const { renderLogin } = await import('./modules/auth.js');
       renderLogin(appEl);

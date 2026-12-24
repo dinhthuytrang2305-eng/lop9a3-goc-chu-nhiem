@@ -1,4 +1,5 @@
 // 4.7 Tư vấn tâm lí: nhiệt kế cảm xúc, góc tự chăm sóc, bài thở 4-4-4-4, đặt lịch gặp, danh bạ hỗ trợ.
+import { toggleMood, isPlaying, watchMusic } from './nhac.js';
 import { db, doc, collection, setDoc, addDoc, updateDoc, deleteDoc, writeBatch, where, serverTimestamp } from '../firebase.js';
 import {
   html, setHTML, $, on, toast, showError, confirmDelete, formDialog, emptyState, tabBar, todayKey, addDays, weekOf, fmtDM,
@@ -158,7 +159,7 @@ function viewBreath(ctx, body) {
   setHTML(body, html`<div class="card center">
     <h3>🫁 Thở hộp 4-4-4-4</h3><p class="muted">Hít vào 4 nhịp · Giữ 4 nhịp · Thở ra 4 nhịp · Giữ 4 nhịp. Lặp lại 4–6 vòng.</p>
     <div class="breath-wrap"><div class="breath-box"><div class="breath-square"></div><div class="breath-core" id="core"><div><b id="phase">Sẵn sàng</b><span id="count">4</span></div></div><div class="breath-ball" id="ball"></div></div>
-    <div class="row" style="justify-content:center"><button class="btn btn-primary btn-lg" id="bStart">▶ Bắt đầu</button><span class="muted" id="rounds">Vòng 0</span></div></div>
+    <div class="row" style="justify-content:center"><button class="btn btn-primary btn-lg" id="bStart">▶ Bắt đầu</button><button class="btn btn-lg" id="bMusic"></button><span class="muted" id="rounds">Vòng 0</span></div></div>
     <p class="small muted">Mẹo: ngồi thẳng lưng, thả lỏng vai, hít bằng mũi và thở ra nhẹ nhàng bằng miệng.</p></div>`);
   const PH = [['Hít vào', 1.15], ['Giữ hơi', 1.15], ['Thở ra', 0.7], ['Giữ hơi', 0.7]];
   const corners = [[0, 0], [1, 0], [1, 1], [0, 1]];
@@ -182,7 +183,10 @@ function viewBreath(ctx, body) {
     $('#bStart', body).textContent = '⏸ Dừng';
     tick(); timer = setInterval(tick, 1000);
   };
-  ctx.cleanup(() => clearInterval(timer));
+  const drawMusic = () => { const b = $('#bMusic', body); if (b) b.textContent = isPlaying('thu_gian') ? '⏸ Tắt nhạc' : '🎵 Nhạc thư giãn'; };
+  drawMusic(); $('#bMusic', body).onclick = () => toggleMood('thu_gian');
+  const offMusic = watchMusic(drawMusic);
+  ctx.cleanup(() => { clearInterval(timer); offMusic(); });
 }
 
 // ---------- Đặt lịch gặp ----------

@@ -158,6 +158,21 @@ body::before {
 .login-bubbles span:nth-child(5) { background: #bbf7d0; } .login-bubbles span:nth-child(6) { background: #ddd6fe; }
 
 /* ---------- Bảng chọn màu ---------- */
+.nhac-moods { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.nhac-mood { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 14px 10px; border-radius: 18px; border: 3px solid transparent; background: var(--surface-2); color: var(--text); cursor: pointer; text-align: center; font: inherit; }
+.nhac-mood small { color: var(--text-2, var(--text)); line-height: 1.35; }
+.nhac-mood .nhac-emoji { font-size: 34px; line-height: 1.2; }
+.nhac-mood .nhac-state { margin-top: 4px; font-weight: 700; font-size: 14px; }
+.nhac-mood[aria-pressed='true'], .nhac-track.list-item[aria-pressed='true'] { border-color: var(--primary); }
+.nhac-line { text-align: center; font-weight: 600; margin: 14px 0; min-height: 3em; display: grid; place-content: center; }
+.nhac-vol { display: flex; align-items: center; gap: 12px; } .nhac-vol[hidden] { display: none; }
+.nhac-vol label { flex: none; margin: 0; } .nhac-vol input { flex: 1; min-width: 0; padding: 0; min-height: 32px; accent-color: var(--primary); }
+.nhac-h { margin: 14px 0 8px; }
+.nhac-track { width: 100%; border: 3px solid transparent; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
+.nhac-track .li-main > span { display: block; } .nhac-ico { flex: none; width: 24px; text-align: center; }
+#btnNhac.playing { color: var(--primary); background: var(--surface-2); }
+#btnNhac.playing svg { animation: nhac-nhun 1s ease-in-out infinite alternate; }
+@keyframes nhac-nhun { from { transform: rotate(-9deg) scale(.95); } to { transform: rotate(9deg) scale(1.12); } }
 @media (max-width: 480px) { #btnPresent { display: none; } } /* máy nhỏ: nút Trình chiếu vẫn có trong menu Thêm */
 .mau-grid { display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .mau-btn { display: grid; justify-items: center; gap: 8px; padding: 12px 6px; border-radius: 18px; border: 3px solid transparent; background: var(--surface-2); color: var(--text); cursor: pointer; font-size: .88rem; transition: transform .2s var(--ease), border-color .15s; }

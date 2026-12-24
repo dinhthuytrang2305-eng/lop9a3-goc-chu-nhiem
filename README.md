@@ -44,6 +44,7 @@ Web quản lí lớp chủ nhiệm THCS dành cho **giáo viên chủ nhiệm (G
 | **Góc ảnh lớp** | Album; GVCN đăng thẳng, học sinh gửi ảnh chờ duyệt; xem lưới, phóng to, thả tim, bình luận ngắn, trình chiếu. Chỉ thành viên lớp xem được. |
 | **Thống kê & minh chứng SKKN** | Biểu đồ theo tháng: điểm thi đua TB, tỉ lệ chuyên cần, số thư "Khi em cần" + thời gian phản hồi TB, tỉ lệ phụ huynh đọc thông báo, chỉ số cảm xúc lớp, tỉ lệ hoàn thành trắc nghiệm hướng nghiệp. So sánh **trước – sau** theo khoảng ngày chọn. Xuất CSV, in báo cáo. Trang **Giới thiệu sáng kiến** (tên, mục tiêu, biện pháp – GVCN tự nhập). |
 | **Dữ liệu** | Nhập/xuất CSV (UTF-8 có BOM, mở được bằng Excel) cho danh sách học sinh, điểm thi đua, điểm danh. **Tạo dữ liệu mẫu** (40 học sinh ảo, 4 tổ, 8 tuần thi đua…) và **Xóa dữ liệu mẫu**. Sao lưu / khôi phục toàn bộ bằng tệp JSON. |
+| **Góc âm nhạc** | Nút 🎵 trên đầu trang: 4 bài piano thư giãn, 3 bài truyền động lực, kèm lời nhắn ngắn. Chỉ phát khi bấm. Nhạc cổ điển dùng tự do, nguồn ghi ở `nhac/NGUON.md`. |
 | **Giao diện** | Tiếng Việt, phông Be Vietnam Pro; điện thoại có thanh điều hướng dưới + menu "Thêm", máy tính có thanh bên trái; sáng/tối; **"Màu của em"** 🎨 để mỗi người tự chọn 1 trong 6 tông màu (lưu trên máy, không tốn dữ liệu Firebase); **chế độ trình chiếu** (chữ to, ẩn thông tin riêng tư) để chiếu lên màn hình lớp. |
 
 ---
@@ -54,6 +55,7 @@ Web quản lí lớp chủ nhiệm THCS dành cho **giáo viên chủ nhiệm (G
 index.html              Trang duy nhất (ứng dụng một trang, điều hướng bằng #/...)
 css/style.css           Giao diện
 css/effects.css         Màu theo từng khu vực, hiệu ứng (xóa dòng nạp tệp này trong index.html để về giao diện tối giản)
+nhac/                   Nhạc thư giãn, truyền động lực (MP3) và ghi chú bản quyền
 js/config.js            ⚠️ CẤU HÌNH – cô chỉ cần sửa file này
 js/firebase.js          Nạp Firebase (Auth + Firestore) từ CDN gstatic
 js/app.js               Khởi động, đăng nhập, khung giao diện, điều hướng
@@ -255,10 +257,11 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 1. Mở địa chỉ web trên phiếu → nhập **mã** (ví dụ `hs07`) và **mật khẩu** trên phiếu → **Đăng nhập**. Chỉ tick "Ghi nhớ đăng nhập" nếu là máy riêng của em/gia đình.
 2. **Mỗi ngày**: chọn cảm xúc trên trang chủ (😄 → 😢). Chỉ cô và em xem được cảm xúc của em.
 3. **Thi đua**: xem bảng xếp hạng tổ, điểm cộng/trừ của riêng em. Nếu em là **lớp trưởng/tổ trưởng**: vào **Thi đua → Nhập điểm** để ghi điểm cho bạn; điểm chờ cô duyệt.
-4. **💌 Khi em cần**: viết thư cho cô khi em có chuyện muốn chia sẻ. Gửi **có tên** để trò chuyện với cô, hoặc **ẩn danh**: hãy **chép lại mã thư bí mật** để quay lại đọc lời cô. Chỉ cô và em đọc được thư.
-5. **Nếu em đang gặp nguy hiểm hoặc có ý định làm hại bản thân: gọi ngay 111 (miễn phí, 24/7) hoặc 115, và nói với một người lớn em tin tưởng.**
-6. Các mục khác: **Hướng nghiệp** (làm trắc nghiệm Holland, lập kế hoạch, ghi ước mơ), **Góc ảnh** (gửi ảnh – cô duyệt rồi mới hiện), **Gương tốt**, **Góp ý**, **Bình chọn** (ẩn danh), **Tư vấn tâm lí** (bài thở 4-4-4-4, bài viết, đặt lịch gặp).
-7. Quên mật khẩu: báo cô để cô cấp phiếu mới. **Không cho bạn mượn tài khoản.**
+4. **🎵 Góc âm nhạc** (nút nốt nhạc trên đầu trang): chọn **Thư giãn** hoặc **Truyền động lực**. Trong giờ học nhớ tắt nhạc.
+5. **💌 Khi em cần**: viết thư cho cô khi em có chuyện muốn chia sẻ. Gửi **có tên** để trò chuyện với cô, hoặc **ẩn danh**: hãy **chép lại mã thư bí mật** để quay lại đọc lời cô. Chỉ cô và em đọc được thư.
+6. **Nếu em đang gặp nguy hiểm hoặc có ý định làm hại bản thân: gọi ngay 111 (miễn phí, 24/7) hoặc 115, và nói với một người lớn em tin tưởng.**
+7. Các mục khác: **Hướng nghiệp** (làm trắc nghiệm Holland, lập kế hoạch, ghi ước mơ), **Góc ảnh** (gửi ảnh – cô duyệt rồi mới hiện), **Gương tốt**, **Góp ý**, **Bình chọn** (ẩn danh), **Tư vấn tâm lí** (bài thở 4-4-4-4, bài viết, đặt lịch gặp).
+8. Quên mật khẩu: báo cô để cô cấp phiếu mới. **Không cho bạn mượn tài khoản.**
 
 ### 7.3. Dành cho phụ huynh
 
