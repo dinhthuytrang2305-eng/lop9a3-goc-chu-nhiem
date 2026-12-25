@@ -43,6 +43,7 @@ Web quản lí lớp chủ nhiệm THCS dành cho **giáo viên chủ nhiệm (G
 | **Dữ liệu** | Nhập/xuất CSV (UTF-8 có BOM, mở được bằng Excel) cho danh sách học sinh, điểm thi đua. **Tạo dữ liệu mẫu** (40 học sinh ảo, 4 tổ, 8 tuần thi đua…) và **Xóa dữ liệu mẫu**. Sao lưu / khôi phục toàn bộ bằng tệp JSON. |
 | **Góc âm nhạc** | Nút 🎵 trên đầu trang: 4 bài piano thư giãn, 3 bài truyền động lực, kèm lời nhắn ngắn. Chỉ phát khi bấm. Nhạc cổ điển dùng tự do, nguồn ghi ở `nhac/NGUON.md`. |
 | **Giao diện 3D "Sân trường tò he"** | Đầu trang chủ và trang đăng nhập là sân trường 9A3 **nặn bằng bột tò he, đặt trên mẹt tre**, vuốt ngang để xoay: có cô giáo áo dài đỏ bưng bánh và các bạn áo xanh, áo vàng (hình nặn chung, không mô phỏng gương mặt ai); **mỗi tổ là một con diều cắm que tre**, tổ nhiều điểm tuần hơn thì bay cao hơn; **cây phượng nở dần** tới ngày thi vào 10; **trời đổi theo giờ thật** (sáng, trưa, chiều, tối). Bạn đồng hành **Chín** (con số 9 đeo khăn quàng đỏ) trò chuyện và đổi nét mặt theo cảm xúc em chọn. Mở mỗi trang có một hình tò he được "nặn" dần từ viên bột. Máy yếu tự chuyển về hình phẳng; có thể **tắt 3D** trong 🎨 "Màu của em". **"Màu của em"** 🎨: 9 tông màu, mỗi người tự chọn (lưu trên máy, không tốn dữ liệu Firebase). Điện thoại có thanh điều hướng dưới + menu "Thêm", máy tính có thanh bên trái; sáng/tối; **chế độ trình chiếu** (chữ to, ẩn thông tin riêng tư). |
+| **Ảnh bìa 3D của lớp** | Ảnh tập thể ở đầu trang chủ, rê chuột, vuốt hoặc nghiêng máy thì người, bàn, bảng tách lớp như nhìn qua cửa sổ. GVCN tự chọn ở **Cài đặt lớp**; ảnh chỉ nằm trong Firestore, **chỉ người đã đăng nhập xem được**, không nằm trong kho mã công khai và không hiện ở trang đăng nhập. |
 
 ---
 
@@ -64,6 +65,7 @@ js/modules/*.js         Mỗi chức năng một file (competition.js, letters.j
   san-3d.js             Sân khấu 3D: ánh sáng, sân trường trên mẹt tre, tương tác, tiết kiệm pin
   to-he.js, nan.js      Các hình tò he và bộ "nặn bột"
   nhan-dan.js           Biểu tượng của menu và đầu trang (ảnh trong img/tohe/)
+  bia.js, anh-noi.js    Ảnh bìa 3D của lớp: chọn ảnh trong Cài đặt, hiển thị nổi khối ở trang chủ
   mau.js                9 tông màu "Màu của em"
   careers-data.js       Nội dung thẻ nghề, Thử một ngày, la bàn – sửa chữ ở đây
   subjects-data.js      Chọn môn lớp 10: câu hỏi, cách tính, ngành và tổ hợp – sửa chữ ở đây
@@ -265,6 +267,8 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 
 **Tiết sinh hoạt hướng nghiệp:** mở **Hướng nghiệp → Hộ chiếu** để xem nghề được lớp thích nhất (chọn khách mời, nơi tham quan) và em nào chưa bắt đầu. Chiếu một câu chuyện ở **🎬 Thử một ngày** hoặc một tình huống ở **Tư vấn tâm lí → 🎭 Nếu là em…** cho cả lớp cùng chọn.
 
+**Đổi ảnh bìa:** **Cài đặt lớp → 📸 Ảnh bìa 3D → Chọn tệp**, xem thử rồi bấm **Dùng làm ảnh bìa**. Tệp bìa 3D (`.json`) cho từng lớp người, bàn, bảng tách rõ; ảnh thường cũng dùng được nhưng chỉ nổi nhẹ. **Không** tải tệp bìa hay ảnh lớp lên GitHub, vì kho mã là công khai.
+
 **Tư vấn chọn môn lớp 10:** mở **Hướng nghiệp → 🎒 Chọn môn lớp 10**.
 - Bấm **＋ Thêm tổ hợp** để nhập các tổ hợp môn mà trường THPT gần lớp mình công bố. Web xếp tổ hợp hợp nhất cho từng em.
 - Bảng **Từng em** cho biết hướng ngành, bộ môn web gợi ý và bộ môn em đã chốt. Nên hỏi chuyện riêng những em chốt khác xa gợi ý.
@@ -341,4 +345,5 @@ Bộ kiểm thử (`tests/rules.test.mjs`) chạy trên emulator và kiểm tra 
 - Giao diện 3D dùng [three.js](https://threejs.org) (MIT, đặt sẵn trong `js/vendor/`, khoảng 150 KB khi tải), mọi hình đều nặn bằng mã, không dùng mô hình tải từ mạng. Thư viện chỉ được nạp khi máy có WebGL2 và không bật tiết kiệm dữ liệu.
 - 3D tự nhẹ đi khi máy chậm: giảm độ nét, rồi bỏ bóng đổ, rồi trở về hình phẳng SVG. Rời khỏi màn hình hoặc để yên 90 giây thì ngừng vẽ cho đỡ tốn pin. Máy bật "giảm chuyển động" thì mọi thứ đứng yên.
 - Sửa hình tò he trong `js/modules/to-he.js` xong thì chạy `node tools/nan-anh.cjs` để chụp lại ảnh menu.
+- Ảnh bìa lưu ở `content/bia` (dưới 900 KB), phần nhẹ ở `settings/app.cover`. Tệp `.json` gồm `loai: "bia-3d"`, `photo`, `back` (nền đã vá phía sau người), `depth` (kênh đỏ: độ sâu ảnh, kênh lục: độ sâu nền), `focus`, `cx`, `cy`. Trình duyệt giữ ảnh trong phiên đang mở, đăng xuất là xóa.
 - Biểu đồ vẽ bằng SVG thuần (`js/modules/charts.js`), có bảng số liệu đi kèm.

@@ -3,6 +3,7 @@ import { html, setHTML, $, $$, on, toast, showError, weekOf } from './ui.js';
 import { state, saveSettings, defaultSettings } from './store.js';
 import { ADMIN_EMAIL, firebaseConfig } from '../config.js';
 import { USE_EMULATOR } from '../firebase.js';
+import { coverCard, bindCoverCard } from './bia.js';
 
 export async function render(ctx) {
   const { el } = ctx;
@@ -36,10 +37,12 @@ export async function render(ctx) {
       <p class="form-err" id="setErr" hidden></p>
       <div class="sticky-actions"><button class="btn btn-primary btn-lg" type="submit">💾 Lưu cài đặt</button></div>
     </form>
+    <div style="margin-top:14px">${coverCard()}</div>
     <div class="card" style="margin-top:14px"><h3>🔧 Thông tin kĩ thuật</h3>
       <p class="small">Dự án Firebase: <b>${USE_EMULATOR ? 'Giả lập trên máy (emulator)' : firebaseConfig.projectId}</b><br>Gmail quản trị (GVCN): <b class="pv">${ADMIN_EMAIL}</b></p>
       <p class="small muted">Muốn đổi Gmail quản trị: sửa <code>js/config.js</code> và dòng tương ứng trong <code>firestore.rules</code>, rồi dán lại quy tắc vào Firebase Console (xem README).</p></div>
   </div>`);
+  bindCoverCard(ctx);
   const f = $('#setForm', el);
   $('#groupCount', el).addEventListener('change', (e) => {
     const cur = $$('[data-gname]', el).map((i) => i.value);

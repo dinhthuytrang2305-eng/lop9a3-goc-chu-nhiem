@@ -11,3 +11,6 @@ tests/screenshots/
 *.xls
 danh-sach*
 sao-luu*
+
+# Ảnh thật của lớp: chỉ nằm trong Firestore, không đưa lên kho công khai
+bia-*.json

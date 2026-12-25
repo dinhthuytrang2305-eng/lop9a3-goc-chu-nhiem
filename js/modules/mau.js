@@ -53,7 +53,7 @@ export function openMauPicker(user) {
   });
   m.el.querySelector('#bat3d')?.addEventListener('change', async (e) => {
     if (e.target.checked) start3d(); else { stop3d(); (await stage())?.unmount(); }
-    e.target.checked = use3d(); if (e.target.checked) { backToHead(); window.dispatchEvent(new Event('app:3d')); }
+    e.target.checked = use3d(); if (e.target.checked) backToHead(); window.dispatchEvent(new Event('app:3d'));
   });
   on(m.el, 'click', '[data-pick]', (e, t) => {
     const changed = t.dataset.pick !== currentMau();

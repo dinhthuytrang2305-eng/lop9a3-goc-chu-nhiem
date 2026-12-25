@@ -17,6 +17,7 @@ import { firstTime, celebrate } from './fx.js';
 import { SERIES } from './charts.js';
 import { yard, bindYard, setChin, chinFor, groupColor } from './san-truong.js';
 import { sticker } from './nhan-dan.js';
+import { cover, bindCover } from './bia.js';
 
 const greeting = () => { const h = new Date().getHours(); return h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'; };
 const teacherCall = (s) => (/^(cô|thầy)(\s|$)/i.test(s.teacherName || '') ? s.teacherName : `cô ${s.teacherName || ''}`.trim());
@@ -110,14 +111,14 @@ async function renderAdmin(ctx) {
   const duty = await dutyToday(students);
   const bdays = birthdaysSoon(students);
   if (!students.length) {
-    setHTML(el, html`${yard({ head: html`<h2>${greeting()}, ${teacherCall(s)}!</h2><p>Chào mừng cô đến với Góc chủ nhiệm lớp ${s.className}.</p>`, kites: kitesOf(board), className: s.className, look: 'chao', say: 'Em là Chín, linh vật của lớp. Cô làm ba bước bên dưới là sân trường đông vui ngay ạ!' })}<div class="page">
+    setHTML(el, html`${cover(s)}${yard({ head: html`<h2>${greeting()}, ${teacherCall(s)}!</h2><p>Chào mừng cô đến với Góc chủ nhiệm lớp ${s.className}.</p>`, kites: kitesOf(board), className: s.className, look: 'chao', say: 'Em là Chín, linh vật của lớp. Cô làm ba bước bên dưới là sân trường đông vui ngay ạ!' })}<div class="page">
       <div class="card warm"><h3>🚀 Bắt đầu trong 3 bước</h3><ol class="steps">
         <li><b>Cài đặt lớp</b>: tên trường, năm học, số tổ, ngày thi vào 10. <a href="#/cai-dat">Mở Cài đặt</a></li>
         <li><b>Nhập danh sách học sinh</b> (thêm tay hoặc nhập CSV) – hoặc <b>tạo dữ liệu mẫu</b> để dùng thử. <a href="#/du-lieu">Mở Dữ liệu</a></li>
         <li><b>Cấp tài khoản</b> cho học sinh, in phiếu đăng nhập. <a href="#/tai-khoan">Mở Tài khoản</a></li></ol></div></div>`);
-    bindYard(el); return;
+    bindYard(el); bindCover(ctx); return;
   }
-  setHTML(el, html`${yard({ head: html`<h2>${greeting()}, ${teacherCall(s)}!</h2><p>${todayText()}, lớp ${s.className} có ${students.length} học sinh</p>`, kites: kitesOf(board), days: countdown(s.examDate), className: s.className, look: 'chao',
+  setHTML(el, html`${cover(s)}${yard({ head: html`<h2>${greeting()}, ${teacherCall(s)}!</h2><p>${todayText()}, lớp ${s.className} có ${students.length} học sinh</p>`, kites: kitesOf(board), days: countdown(s.examDate), className: s.className, look: 'chao',
     ground: html`<div class="ys-acts"><a class="btn btn-accent" href="#/thi-dua">Chấm thi đua</a><a class="btn btn-light" href="#/bang-tin">Đăng tin</a><a class="btn btn-light" href="#/khi-em-can">Đọc thư</a></div>` })}<div class="page">
 
     ${flagged.length ? html`<a class="card alert pv-hide" href="#/khi-em-can" style="display:block;text-decoration:none;color:inherit"><h3 style="margin:0">🚩 ${flagged.length} thư “Khi em cần” cần ưu tiên</h3>
@@ -144,7 +145,7 @@ async function renderAdmin(ctx) {
       ${letters.length ? html`<div class="card pv-hide"><div class="card-head">${head('/khi-em-can', 'Thư mới')}<a class="small" href="#/khi-em-can">Mở hộp thư</a></div>
         <div class="list">${letters.sort((a, b) => (b.flagged === true) - (a.flagged === true)).slice(0, 4).map((l) => html`<a class="list-item clickable ${l.flagged ? 'urgent' : ''}" href="#/khi-em-can/${l.id}">${l.flagged ? '🚩' : '✉️'}<div class="li-main"><div class="li-title">${l.mode === 'anon' ? 'Ẩn danh' : l.name || 'Học sinh'} · ${LETTER_TOPICS[l.topic] || ''}</div><div class="li-sub">${timeAgo(l.lastAt)}</div></div></a>`)}</div></div>` : ''}
     </div></div>`);
-  bindYard(el);
+  bindYard(el); bindCover(ctx);
 }
 
 // ---------- Học sinh ----------
@@ -166,7 +167,7 @@ async function renderStudent(ctx) {
   const kites = kitesOf(board); const mine = me ? groupList().indexOf(Number(me.group)) : -1;
   const [look, line] = chinFor(mood?.mood) || ['chao', firstTime(`chin:${user.uid}`) ? 'Chào cậu, tớ là Chín! Hôm nay cậu thấy thế nào?' : 'Hôm nay cậu thấy thế nào?'];
   const say = myBday ? 'Chúc mừng sinh nhật! Hôm nay cậu thấy thế nào?' : !mood && duty.ids.includes(user.studentId) ? 'Hôm nay cậu trực nhật đó. Mà cậu thấy thế nào?' : line;
-  setHTML(el, html`${yard({ kites, mine, days: countdown(s.examDate), className: s.className, look: myBday ? 5 : look, hat: myBday, say,
+  setHTML(el, html`${cover(s)}${yard({ kites, mine, days: countdown(s.examDate), className: s.className, look: myBday ? 5 : look, hat: myBday, say,
     head: html`<h2>${myBday ? 'Chúc mừng sinh nhật' : greeting()}, ${firstName(user.displayName)}!</h2><p>${todayText()}</p>${leading ? html`<span class="ys-pill">${groupName(me.group)} đang bay cao nhất tuần này!</span>` : ''}`,
     ground: html`<div id="moodBox">${moodPicker(mood)}</div>` })}<div class="page"><div id="moodCare">${careStrip(mood?.mood)}</div>
     ${isOfficer ? html`<a class="btn btn-accent btn-block btn-lg" style="margin-bottom:16px" href="#/thi-dua?tab=nhap">${user.officer === 'to_truong' && me ? `Nhập điểm ${groupName(me.group)}` : 'Nhập điểm thi đua'}</a>` : ''}
@@ -184,7 +185,7 @@ async function renderStudent(ctx) {
       <div class="card warm"><div class="card-head">${head('/khi-em-can', 'Góc của em')}</div><div class="quick-links">
         ${[['/khi-em-can', 'Khi em cần'], ['/tam-li', 'Trạm sạc', '#/tam-li?tab=tram-sac'], ['/huong-nghiep', 'Hướng nghiệp'], ['/guong-tot', 'Gương tốt'], ['/gop-y', 'Góp ý'], ['/anh', 'Ảnh & video']].map(([id, t, h]) => html`<a class="quick" href="${h || `#${id}`}">${sticker(id, { size: 52 })}${t}</a>`)}</div></div>
     </div></div>`);
-  bindYard(el);
+  bindYard(el); bindCover(ctx);
   bindMoodPicker($('#moodBox', el), user, (v) => { setHTML($('#moodCare', el), careStrip(v)); setChin(el, v); });
   // Ăn mừng một lần mỗi ngày sinh nhật / mỗi tuần dẫn đầu; hôm nào em đang buồn thì thôi.
   const reason = myBday ? `bday:${user.uid}:${todayKey()}` : leading ? `lead:${user.uid}:${wk}` : '';

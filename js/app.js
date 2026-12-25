@@ -1,4 +1,5 @@
 // Điểm khởi động ứng dụng: xác thực, khung giao diện theo vai trò, điều hướng bằng hash (#/...).
+import { forgetCover } from './modules/bia.js';
 import { auth, ready, onAuthStateChanged, signOut, getDoc, getCountFromServer, query, where } from './firebase.js';
 import { ADMIN_EMAIL, APP_TITLE } from './config.js';
 import { html, setHTML, $, $$, on, icons, loadingBlock, errorBlock, toast, avatar, art, friendlyError, closeAllModals } from './modules/ui.js';
@@ -178,6 +179,7 @@ function userChip() {
   return html`<div class="user-chip">${avatar(u.displayName)}<div><b>${u.displayName}</b><small>${ROLE_LABEL[u.role]}${extra}</small></div></div>`;
 }
 async function logout() {
+  forgetCover();
   cleanups.forEach((f) => { try { f(); } catch { /* bỏ qua */ } });
   cleanups = [];
   await signOut(auth);
