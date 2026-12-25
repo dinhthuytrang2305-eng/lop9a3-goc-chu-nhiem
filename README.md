@@ -44,6 +44,7 @@ Web quản lí lớp chủ nhiệm THCS dành cho **giáo viên chủ nhiệm (G
 | **Góc âm nhạc** | Nút 🎵 trên đầu trang: 4 bài piano thư giãn, 3 bài truyền động lực, kèm lời nhắn ngắn. Chỉ phát khi bấm. Nhạc cổ điển dùng tự do, nguồn ghi ở `nhac/NGUON.md`. |
 | **Giao diện 3D "Sân trường tò he"** | Đầu trang chủ và trang đăng nhập là sân trường 9A3 **nặn bằng bột tò he, đặt trên mẹt tre**, vuốt ngang để xoay: có cô giáo áo dài đỏ bưng bánh và các bạn áo xanh, áo vàng (hình nặn chung, không mô phỏng gương mặt ai); **mỗi tổ là một con diều cắm que tre**, tổ nhiều điểm tuần hơn thì bay cao hơn; **cây phượng nở dần** tới ngày thi vào 10; **trời đổi theo giờ thật** (sáng, trưa, chiều, tối). Bạn đồng hành **Chín** (con số 9 đeo khăn quàng đỏ) trò chuyện và đổi nét mặt theo cảm xúc em chọn. Mở mỗi trang có một hình tò he được "nặn" dần từ viên bột. Máy yếu tự chuyển về hình phẳng; có thể **tắt 3D** trong 🎨 "Màu của em". **"Màu của em"** 🎨: 9 tông màu, mỗi người tự chọn (lưu trên máy, không tốn dữ liệu Firebase). Điện thoại có thanh điều hướng dưới + menu "Thêm", máy tính có thanh bên trái; sáng/tối; **chế độ trình chiếu** (chữ to, ẩn thông tin riêng tư). |
 | **Ảnh bìa 3D của lớp** | Ảnh tập thể ở đầu trang chủ, rê chuột, vuốt hoặc nghiêng máy thì người, bàn, bảng tách lớp như nhìn qua cửa sổ. GVCN tự chọn ở **Cài đặt lớp**; ảnh chỉ nằm trong Firestore, **chỉ người đã đăng nhập xem được**, không nằm trong kho mã công khai và không hiện ở trang đăng nhập. |
+| **Lời chào khi vào web** | Học sinh đăng nhập xong thì đứng trước cửa lớp, bạn Chín gọi tên và chào theo buổi, ngày lễ, Tết, sinh nhật, kèm việc trong ngày (trực nhật, sự kiện, tin mới) và lời cô nhắn. Bấm **Vào lớp** thì cửa mở ra trang chủ. |
 
 ---
 
@@ -66,6 +67,7 @@ js/modules/*.js         Mỗi chức năng một file (competition.js, letters.j
   to-he.js, nan.js      Các hình tò he và bộ "nặn bột"
   nhan-dan.js           Biểu tượng của menu và đầu trang (ảnh trong img/tohe/)
   bia.js, anh-noi.js    Ảnh bìa 3D của lớp: chọn ảnh trong Cài đặt, hiển thị nổi khối ở trang chủ
+  chao.js               Lời chào khi học sinh vào web – sửa câu chào ở đây
   mau.js                9 tông màu "Màu của em"
   careers-data.js       Nội dung thẻ nghề, Thử một ngày, la bàn – sửa chữ ở đây
   subjects-data.js      Chọn môn lớp 10: câu hỏi, cách tính, ngành và tổ hợp – sửa chữ ở đây
@@ -268,6 +270,8 @@ Khi vượt hạn mức trong ngày, web tạm báo lỗi đến hôm sau (khôn
 **Tiết sinh hoạt hướng nghiệp:** mở **Hướng nghiệp → Hộ chiếu** để xem nghề được lớp thích nhất (chọn khách mời, nơi tham quan) và em nào chưa bắt đầu. Chiếu một câu chuyện ở **🎬 Thử một ngày** hoặc một tình huống ở **Tư vấn tâm lí → 🎭 Nếu là em…** cho cả lớp cùng chọn.
 
 **Đổi ảnh bìa:** **Cài đặt lớp → 📸 Ảnh bìa 3D → Chọn tệp**, xem thử rồi bấm **Dùng làm ảnh bìa**. Tệp bìa 3D (`.json`) cho từng lớp người, bàn, bảng tách rõ; ảnh thường cũng dùng được nhưng chỉ nổi nhẹ. **Không** tải tệp bìa hay ảnh lớp lên GitHub, vì kho mã là công khai.
+
+**Lời chào khi học sinh vào web:** **Cài đặt lớp → 👋 Lời chào khi học sinh vào web**: viết lời cô nhắn cả lớp, chọn ngày hết hạn, **Xem thử** rồi **Lưu lời chào**. Muốn tắt thì bỏ chọn ô *Chào khi các em đăng nhập*. Ai ngồi cạnh cũng nhìn thấy màn này, nên không viết chuyện riêng của một em.
 
 **Tư vấn chọn môn lớp 10:** mở **Hướng nghiệp → 🎒 Chọn môn lớp 10**.
 - Bấm **＋ Thêm tổ hợp** để nhập các tổ hợp môn mà trường THPT gần lớp mình công bố. Web xếp tổ hợp hợp nhất cho từng em.

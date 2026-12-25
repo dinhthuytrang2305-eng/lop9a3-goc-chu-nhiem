@@ -18,9 +18,8 @@ import { SERIES } from './charts.js';
 import { yard, bindYard, setChin, chinFor, groupColor } from './san-truong.js';
 import { sticker } from './nhan-dan.js';
 import { cover, bindCover } from './bia.js';
+import { greeting, teacherCall, greetInfo, afterGreeting } from './chao.js';
 
-const greeting = () => { const h = new Date().getHours(); return h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'; };
-const teacherCall = (s) => (/^(cô|thầy)(\s|$)/i.test(s.teacherName || '') ? s.teacherName : `cô ${s.teacherName || ''}`.trim());
 const todayText = () => `${WEEKDAYS[new Date().getDay()]}, ${fmtDate(todayKey())}`;
 const safe = (p, fallback) => p.catch((err) => { console.warn(err); return fallback; });
 
@@ -164,6 +163,9 @@ async function renderStudent(ctx) {
   const myBday = !!me?.bday && me.bday === todayKey().slice(5);
   const ranked = rankGroups(board.weeks || {}, [wk]);
   const leading = !!me && ranked[0]?.points > 0 && ranked.find((r) => r.group === Number(me.group))?.points === ranked[0].points;
+  const soon = evs.find((e) => e.date <= addDays(todayKey(), 1)); const unread = anns.filter((a) => isUnread(a, user)).length;
+  greetInfo({ birthday: myBday, items: [duty.ids.includes(user.studentId) && ['truc-nhat', 'Hôm nay cậu trực nhật'], soon && ['/lich', `${soon.date === todayKey() ? 'Hôm nay' : 'Ngày mai'}: ${soon.title}`],
+    leading && ['/thi-dua', `${groupName(me.group)} đang dẫn đầu tuần này`], unread && ['/bang-tin', `${unread} tin mới trên bảng tin`]].filter(Boolean) });
   const kites = kitesOf(board); const mine = me ? groupList().indexOf(Number(me.group)) : -1;
   const [look, line] = chinFor(mood?.mood) || ['chao', firstTime(`chin:${user.uid}`) ? 'Chào cậu, tớ là Chín! Hôm nay cậu thấy thế nào?' : 'Hôm nay cậu thấy thế nào?'];
   const say = myBday ? 'Chúc mừng sinh nhật! Hôm nay cậu thấy thế nào?' : !mood && duty.ids.includes(user.studentId) ? 'Hôm nay cậu trực nhật đó. Mà cậu thấy thế nào?' : line;
@@ -189,7 +191,7 @@ async function renderStudent(ctx) {
   bindMoodPicker($('#moodBox', el), user, (v) => { setHTML($('#moodCare', el), careStrip(v)); setChin(el, v); });
   // Ăn mừng một lần mỗi ngày sinh nhật / mỗi tuần dẫn đầu; hôm nào em đang buồn thì thôi.
   const reason = myBday ? `bday:${user.uid}:${todayKey()}` : leading ? `lead:${user.uid}:${wk}` : '';
-  if (reason && ctx.alive() && !(mood?.mood <= 2) && firstTime(reason)) ctx.cleanup(celebrate());
+  if (reason && !(mood?.mood <= 2)) afterGreeting().then(() => { if (ctx.alive() && firstTime(reason)) ctx.cleanup(celebrate()); });
 }
 
 export { EVENT_TYPES, weekOf };

@@ -1,4 +1,5 @@
 // Trang đăng nhập và trang hướng dẫn cấu hình lần đầu.
+import { arriving } from './chao.js';
 import {
   auth, USE_EMULATOR, signInWithPopup, signInWithRedirect, GoogleAuthProvider, signInWithEmailAndPassword,
   signInWithCredential, setPersistence, browserLocalPersistence, browserSessionPersistence, getDoc, getRedirectResult
@@ -75,8 +76,9 @@ export function renderLogin(el) {
     try {
       await setPersistence(auth, $('#remember').checked ? browserLocalPersistence : browserSessionPersistence);
       const email = await codeToEmail(code);
-      await signInWithEmailAndPassword(auth, email, pw);
+      arriving(); await signInWithEmailAndPassword(auth, email, pw);
     } catch (err) {
+      arriving(false);
       showErr('#loginErr', friendlyError(err));
       btn.disabled = false; btn.textContent = 'Đăng nhập';
     }

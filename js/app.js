@@ -1,5 +1,6 @@
 // Điểm khởi động ứng dụng: xác thực, khung giao diện theo vai trò, điều hướng bằng hash (#/...).
 import { forgetCover } from './modules/bia.js';
+import { greetStudent, dropGreeting } from './modules/chao.js';
 import { auth, ready, onAuthStateChanged, signOut, getDoc, getCountFromServer, query, where } from './firebase.js';
 import { ADMIN_EMAIL, APP_TITLE } from './config.js';
 import { html, setHTML, $, $$, on, icons, loadingBlock, errorBlock, toast, avatar, art, friendlyError, closeAllModals } from './modules/ui.js';
@@ -311,7 +312,7 @@ async function boot() {
   onAuthStateChanged(auth, async (fbUser) => {
     bootEl?.remove();
     if (!fbUser) {
-      state.user = null;
+      state.user = null; dropGreeting();
       resetMau(); stopMusic();
       document.body.classList.remove('present');
       const { renderLogin } = await import('./modules/auth.js');
@@ -323,6 +324,7 @@ async function boot() {
       state.user = await resolveProfile(fbUser);
       applyUserMau(state.user.uid);
       await getSettings(true);
+      greetStudent(state.user);
       renderShell();
       route();
     } catch (err) {

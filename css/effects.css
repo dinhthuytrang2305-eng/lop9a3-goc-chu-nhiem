@@ -230,6 +230,34 @@ body.present .topbar h1::after { color: inherit; }
 [data-sky='sang'] { --hill: #c5e08c; }
 [data-sky='dem'] { --wall: #b48a63; --wall-d: #8a6450; --roof: #9a3548; --roof-d: #742338; --shut: #1c5566; --win: #ffe27d; --pole: #b9a9f2; --leaf: #1f7a5b; --leaf-l: #35a07b; --leaf-d: #135543; --trunk: #5d3a40; --trunk-d: #472a35; --grass: #1f6650; --grass-d: #154a3d; --hill: #2f4f86; --ground-ink: #ffffff; }
 
+/* ---------- Lời chào khi vào web: hai cánh cửa lớp bằng bột, mang màu em chọn, mở vào trong ---------- */
+.chao { position: fixed; inset: 0; z-index: 60; overflow: hidden; perspective: 1500px; cursor: pointer; }
+.ch-cua { position: absolute; top: 0; bottom: 0; width: calc(50% + 1px); display: grid; grid-template: minmax(0, 1.25fr) minmax(0, 1fr) / 1fr 1fr; gap: clamp(12px, 3vw, 34px); padding: clamp(18px, 4vw, 48px); background: linear-gradient(160deg, color-mix(in srgb, var(--maub) 82%, #fff), var(--maub) 42%, color-mix(in srgb, var(--maub) 72%, var(--mau1))); box-shadow: inset 0 12px 20px rgba(255, 255, 255, .34), inset 0 -18px 30px rgba(20, 8, 60, .26); }
+.ch-cua.l { left: 0; transform-origin: 0 50%; border-right: 3px solid rgba(20, 8, 60, .3); } .ch-cua.r { right: 0; transform-origin: 100% 50%; border-left: 3px solid rgba(255, 255, 255, .3); }
+.ch-cua i { border-radius: clamp(14px, 2.4vw, 28px); } .ch-cua .o { border: clamp(6px, 1vw, 12px) solid #fff4e0; background: linear-gradient(125deg, #e8f9ff 0 24%, #bfe9ff 24% 38%, #d9f4ff 38% 58%, #a9e0ff 58%); box-shadow: 0 6px 14px rgba(20, 8, 60, .28), inset 0 4px 10px rgba(20, 60, 120, .22); }
+.ch-cua .van { background: color-mix(in srgb, var(--maub) 88%, #fff); box-shadow: inset 0 9px 14px rgba(255, 255, 255, .38), inset 0 -10px 16px rgba(20, 8, 60, .2), 0 5px 10px rgba(20, 8, 60, .18); }
+.ch-cua .tay { position: absolute; top: 52%; width: clamp(20px, 3vw, 34px); height: clamp(64px, 9vw, 104px); border-radius: 99px; background: linear-gradient(100deg, #ffe07a, #ffc414 45%, #e08e00); box-shadow: 0 7px 12px rgba(20, 8, 60, .34); } .ch-cua.l .tay { right: 12px; } .ch-cua.r .tay { left: 12px; }
+.ch-giua { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; overflow-y: auto; padding: 18px 16px 24px; }
+.ch-bien { position: relative; flex: none; padding: 7px 26px 9px; border-radius: 16px; background: linear-gradient(#ea3a34, #c81f22); color: #fff4e0; font-family: var(--display); font-weight: 400; font-size: clamp(1.25rem, 5vw, 1.8rem); box-shadow: 0 6px 0 #8f1418, inset 0 5px 8px rgba(255, 255, 255, .32); }
+.ch-the { position: relative; flex: none; width: min(100%, 520px); margin-top: 112px; padding: 58px 24px 26px; border-radius: 30px; background: #fff; color: #21134f; text-align: center; box-shadow: 0 9px 0 rgba(20, 8, 60, .26), 0 26px 50px rgba(20, 8, 60, .3); }
+.ch-the .chin { position: absolute; left: 50%; top: -98px; width: 146px; height: 150px; margin-left: -73px; transform-origin: 50% 90%; filter: drop-shadow(0 0 9px rgba(255, 255, 255, .75)); }
+.ch-the h2 { margin: 0; font-size: clamp(1.7rem, 7.6vw, 2.7rem); line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; } .ch-loi { margin: 10px auto 0; max-width: 400px; font-size: 1.1rem; font-weight: 600; line-height: 1.5; text-wrap: pretty; }
+.ch-nhan { margin: 16px 0 0; padding: 11px 16px 13px; border-radius: 18px; background: #fff3c4; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; } .ch-nhan small { display: block; font-size: .86rem; font-weight: 800; color: #7a4a00; }
+.ch-the .btn { margin-top: 20px; min-width: 190px; }
+.ch-tin { list-style: none; margin: 20px 0 0; padding: 0; width: min(100%, 520px); min-height: 104px; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 9px; } .ch-tin li { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 5px 16px 5px 8px; border-radius: 99px; background: #fff; color: #21134f; font-weight: 700; line-height: 1.3; box-shadow: 0 4px 0 rgba(20, 8, 60, .24); }
+.chao::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(60vw 80vh at 50% 50%, #fffbe6, transparent 70%); }
+@media (max-width: 699px) { .ch-cua { grid-template-columns: 1fr; } .ch-cua .o ~ .o, .ch-cua .van ~ .van { display: none; } }
+.chao.mo { pointer-events: none; }
+@media (max-height: 640px) { .ch-the { margin-top: 84px; padding-top: 44px; } .ch-the .chin { width: 122px; height: 126px; margin-left: -61px; top: -84px; } .ch-tin { min-height: 0; margin-top: 14px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ch-the { animation: ch-the .55s var(--ease) both; } .ch-bien { animation: ch-the .5s var(--ease) both; } .ch-the .chin { animation: ch-nhay .8s .2s cubic-bezier(.3, .7, .3, 1) both, ch-vay 2.6s 1.1s ease-in-out infinite; } .ch-tin li { animation: ch-tin .42s calc(var(--i) * 90ms) var(--ease) both; }
+  .mo .ch-cua { transition: transform 1.1s cubic-bezier(.45, .05, .3, 1), opacity .3s .85s; opacity: 0; } .mo .ch-cua.l { transform: rotateY(98deg); } .mo .ch-cua.r { transform: rotateY(-98deg); }
+  .chao.mo .ch-giua { transition: transform .4s ease-in, opacity .3s; transform: scale(1.12); opacity: 0; } .chao.mo::after { animation: ch-sang 1s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) { .chao.mo { transition: opacity .22s; opacity: 0; } }
+@keyframes ch-the { from { transform: translateY(26px) scale(.94); opacity: 0; } } @keyframes ch-tin { from { transform: translateY(-14px) scale(.8); opacity: 0; } } @keyframes ch-sang { 0% { opacity: 0; } 30% { opacity: .85; } 100% { opacity: 0; } }
+@keyframes ch-nhay { 0% { transform: translateY(70px) scale(1.1, .7); opacity: 0; } 45% { transform: translateY(-26px) scale(.94, 1.07); opacity: 1; } 75% { transform: translateY(0) scale(1.07, .92); } 100% { transform: none; } } @keyframes ch-vay { 0%, 100% { transform: rotate(-3.5deg); } 50% { transform: rotate(4.5deg); } }
+
 /* ---------- Ảnh bìa 3D: ảnh lớp nổi khối, chữ đứng gần nhất, mép dưới là dây bột xoắn ---------- */
 .bia { position: relative; overflow: hidden; aspect-ratio: 16 / 9.4; max-height: 480px; width: 100%; background: #2b2350; color: #fff; }
 .bia-anh { position: absolute; inset: 0; background: center / cover no-repeat; touch-action: pan-y; cursor: grab; } .bia-anh > :is(img, canvas) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
