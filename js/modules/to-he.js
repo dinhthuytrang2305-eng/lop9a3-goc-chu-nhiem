@@ -181,7 +181,7 @@ const FACES = { // mắt, miệng của từng nét mặt
   cuoi: (d) => [-1, 1].forEach((q) => d.rope(arc(0.11, PI * 0.1, PI * 0.9, 6, 0.95, q * 0.25, 0.04), 0.036, C.muc)),
   nham: (d) => [-1, 1].forEach((q) => d.rope(arc(0.11, PI * 1.1, PI * 1.9, 6, 0.95, q * 0.25, 0.12), 0.036, C.muc)),
   lo: (d) => [-1, 1].forEach((q) => d.ball(0.085, C.muc, { at: [q * 0.23, 0.04, 0.94], s: [0.9, 1.15, 0.5] }).rope([[q * 0.36, 0.2, 0.9], [q * 0.16, 0.29, 0.93]], 0.028, C.muc)),
-  toe: (d) => { const s = new T.Shape(); s.moveTo(-0.2, 0); s.quadraticCurveTo(0, 0.04, 0.2, 0); s.absarc(0, 0, 0.2, 0, -PI, true); d.add(g.puff(s, 0.05, 0.03), C.muc, { at: [0, -0.16, 0.92] }).ball(0.09, C.do, { at: [0, -0.28, 0.98], s: [1.1, 0.6, 0.4] }); },
+  toe: (d) => { const s = new T.Shape(); s.moveTo(-0.2, 0); s.quadraticCurveTo(0, 0.04, 0.2, 0); s.absarc(0, 0, 0.2, 0, -PI, true); d.add(g.puff(s, 0.05, 0.03), C.muc, { at: [0, -0.16, 0.93], rot: [0.16, 0, 0], lump: 0 }).ball(0.09, C.do, { at: [0, -0.28, 0.97], s: [1.1, 0.6, 0.4] }); },
   mim: (d) => d.rope(arc(0.17, PI * 1.12, PI * 1.88, 7, 0.95, 0, -0.08), 0.036, C.muc),
   ngang: (d) => d.rope([[-0.13, -0.2, 0.95], [0.13, -0.2, 0.95]], 0.036, C.muc),
   meu: (d) => d.rope(arc(0.15, PI * 0.14, PI * 0.86, 7, 0.94, 0, -0.33), 0.036, C.muc),
@@ -194,7 +194,7 @@ export function makeChin(theme = 'muc-tim', look = 'chao', { hat = false } = {})
   const put = (d, to = body, o) => { const m = d.mesh(o); to.add(m); all.push(m); return m; };
   put(D().rope([[0.74, 2.2, 0], [0.8, 1.5, 0.02], [0.56, 0.78, 0.04], [0.02, 0.38, 0.06], [-0.56, 0.36, 0.08]], 0.36, a, { seg: 44, side: 16, lump: 0.02, shade: b, taper: (u) => 1 - 0.18 * u }));
   headG.position.set(0, 2.1, 0); body.add(headG);
-  put(D().ball(1, a, { d: 36, s: [1, 1, 0.86], shade: b, lump: 0.022 }).ball(0.79, C.nep, { at: [0, 0, 0.56], s: [1, 1, 0.44], d: 32, lump: 0.006 }).rope(arc(0.74, 0, PI * 2, 30, 0.7), 0.075, a, { lump: 0 }).ball(0.13, C.hong, { at: [-0.44, -0.13, 0.86], s: [1, 0.62, 0.4] }).ball(0.13, C.hong, { at: [0.44, -0.13, 0.86], s: [1, 0.62, 0.4] }), headG);
+  put(D().ball(1, a, { d: 36, s: [1, 1, 0.86], shade: b, lump: 0.022 }).ball(0.79, C.nep, { at: [0, 0, 0.56], s: [1, 1, 0.44], d: 32, lump: 0.006 }).rope(arc(0.74, 0, PI * 2, 30, 0.7).slice(0, -1), 0.075, a, { lump: 0, closed: true, seg: 60 }).ball(0.13, C.hong, { at: [-0.44, -0.13, 0.86], s: [1, 0.62, 0.4] }).ball(0.13, C.hong, { at: [0.44, -0.13, 0.86], s: [1, 0.62, 0.4] }), headG);
   const spike = D(); coil(spike, 0.05, 1.16, 0, 0.24, b, { turns: 1.5, t: 0.3 }); put(spike, headG); // chỏm tóc cuộn bột
   // Khăn quàng: hai sợi đỏ, nút thắt và hai vạt khăn.
   put(D().rope([[0.36, 1.28, 0.36], [0.6, 1.16, 0.46], [0.98, 1.22, 0.36], [1.2, 1.42, 0], [0.92, 1.36, -0.36], [0.5, 1.26, -0.3]], 0.15, C.do, { closed: true, seg: 36 }).ball(0.17, C.do, { at: [0.66, 1.12, 0.52] }).add(g.puff(poly([[0, 0], [-0.34, -0.6], [0.1, -0.52]]), 0.07, 0.06), C.do, { at: [0.6, 1.08, 0.52], shade: C.doDam }).add(g.puff(poly([[0, 0], [0.02, -0.58], [0.4, -0.44]]), 0.07, 0.06), C.doDam, { at: [0.72, 1.08, 0.5] }));

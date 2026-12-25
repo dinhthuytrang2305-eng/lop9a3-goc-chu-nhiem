@@ -61,8 +61,9 @@ export class Dough {
     Q.setFromEuler(E.set(rot[0], rot[1], rot[2])); S3.set(...(Array.isArray(s) ? s : [s, s, s])); M.compose(P3.set(at[0], at[1], at[2]), Q, S3);
     this.parts.push({ geo, color: new T.Color(color), m: M.clone(), lump, ord, shade: shade && new T.Color(shade) }); return this;
   }
-  ball(r, color, o) { return this.add(g.ball(r, o?.d), color, o); }
-  rope(pts, r, color, o = {}) { return this.add(g.rope(pts, r, o), color, o); }
+  // Viên nhỏ, sợi mảnh thì vết nặn cũng phải nhỏ theo, nếu không mắt và miệng sẽ méo.
+  ball(r, color, o = {}) { return this.add(g.ball(r, o.d), color, { ...o, lump: Math.min(o.lump ?? 0.018, r * 0.09) }); }
+  rope(pts, r, color, o = {}) { return this.add(g.rope(pts, r, o), color, { ...o, lump: Math.min(o.lump ?? 0.018, r * 0.09) }); }
   /** Hai (hay ba) sợi bột màu xoắn vào nhau. */
   twist(pts, r, colors, { turns = 6, seg = 0, closed = false, ...o } = {}) {
     const curve = new T.CatmullRomCurve3(pts.map(V), closed); const n = seg || Math.round(turns * 7); const f = curve.computeFrenetFrames(n, closed); const off = r * 0.62;

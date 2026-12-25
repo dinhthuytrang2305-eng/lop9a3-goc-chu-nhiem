@@ -290,7 +290,7 @@ body.present .ys-air { height: 400px; }
 .yard.d3 .ys-in { pointer-events: none; } .yard.d3 .ys-in :is(a, button, input, label) { pointer-events: auto; }
 .co-3d .yard.d3 .kite { visibility: visible; left: 0 !important; top: 0 !important; margin: 0; width: calc(var(--u) * 1.7); height: calc(var(--u) * 2); animation: none; }
 .yard.d3 .kt-pts { top: 72%; } .yard.d3 .kite small { bottom: auto; top: calc(72% + 25px); } @media (min-width: 900px) { .yard.d3 .kite small { top: calc(72% + 31px); } }
-.yard.d3 .ys-ground { z-index: auto; } .yard.d3 .ys-ground > .ys-in { z-index: 3; padding-top: 74px; } .login-page .yard.d3 .ys-ground > .ys-in { padding-top: 34px; } .yard.d3 .ys-chin { left: 0; top: 0; margin: 0; }
+.yard.d3 .ys-ground { z-index: auto; } .yard.d3 .ys-ground > .ys-in { z-index: 3; padding-top: 80px; } .login-page .yard.d3 .ys-ground > .ys-in { padding-top: 38px; } .yard.d3 .ys-chin { left: 0; top: 0; margin: 0; }
 .yard.d3 .ys-say { margin-left: 0; flex: 0 1 auto; } .yard.d3 .ys-say::before { left: clamp(16px, var(--cx, 60px) - 9px, 100% - 34px); top: -10px; border-width: 0 9px 11px; border-color: transparent transparent #fff; } .yard.d3 .ys-acts { padding-left: 0; }
 @media (min-width: 900px) { .co-3d .yard:not(.phang) .ys-ground > .ys-in { padding: 18px calc(48% + 16px) 22px 28px; min-height: 158px; flex-wrap: wrap; align-content: center; gap: 14px; } .yard.d3 .ys-say { flex: 0 1 auto; } .yard.d3 .ys-say::before { left: auto; right: -9px; top: 11px; border-width: 8px 0 8px 11px; border-color: transparent transparent transparent #fff; } }
 .sidebar .brand .chin { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff); }
