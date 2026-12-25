@@ -60,6 +60,7 @@ nhac/                   Nhạc thư giãn, truyền động lực (MP3) và ghi 
 js/config.js            ⚠️ CẤU HÌNH – cô chỉ cần sửa file này
 js/firebase.js          Nạp Firebase (Auth + Firestore) từ CDN gstatic
 js/app.js               Khởi động, đăng nhập, khung giao diện, điều hướng
+js/cap-nhat.js          Tự nhận bản mới: làm mới các tệp trình duyệt đang giữ rồi nạp lại trang
 js/modules/*.js         Mỗi chức năng một file (competition.js, letters.js, career.js, gallery.js…)
   san-truong.js         Sân trường bản hình phẳng (dùng khi máy không chạy được 3D) và lời của Chín
   ba-chieu.js           Bật/tắt 3D theo máy, gắn hình tò he vào đầu trang
