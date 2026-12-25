@@ -94,6 +94,7 @@ export function toast(message, type = 'ok', opts = {}) {
 
 // ---------- Lỗi dễ hiểu ----------
 const ERR = {
+  DB_TIMEOUT: 'Máy đang bận nên chưa đăng nhập được. Em đợi vài giây rồi bấm lại nhé.',
   'permission-denied': 'Bạn không có quyền thực hiện thao tác này (hoặc tài khoản đã bị khóa).',
   'unavailable': 'Mất kết nối mạng. Hãy kiểm tra Internet rồi thử lại.',
   'not-found': 'Không tìm thấy dữ liệu.',
@@ -120,7 +121,7 @@ export function friendlyError(err) {
   if (!err) return 'Đã có lỗi xảy ra.';
   if (typeof err === 'string') return err;
   const code = err.code || '';
-  return ERR[code] || ERR[code.replace(/^firestore\//, '')] || err.message || 'Đã có lỗi xảy ra. Hãy thử lại.';
+  return ERR[code] || ERR[code.replace(/^firestore\//, '')] || ERR[err.message] || err.message || 'Đã có lỗi xảy ra. Hãy thử lại.';
 }
 export function showError(err, prefix = '') {
   console.warn(err);

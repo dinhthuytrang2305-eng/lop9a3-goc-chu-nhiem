@@ -2,6 +2,7 @@
 import { html, modal, on, $$ } from './ui.js';
 import { burst, originOf } from './fx.js';
 import { chin } from './san-truong.js';
+import { allow3d, canTry3d, start3d, stop3d, use3d, backToHead, stage } from './ba-chieu.js';
 
 /** Mã khớp với [data-mau='…'] trong css/effects.css. Mục đầu là màu mặc định. */
 export const THEMES = [
@@ -32,7 +33,7 @@ export function syncThemeColor() {
 }
 function apply(id) {
   if (id && id !== DEFAULT && THEMES.some((t) => t.id === id)) { root.dataset.mau = id; store.set('mau', id); } else { delete root.dataset.mau; store.del('mau'); }
-  syncThemeColor();
+  syncThemeColor(); window.dispatchEvent(new Event('app:mau'));
 }
 /** Sau khi đăng nhập: dùng màu của đúng tài khoản này (nhiều em có thể dùng chung một máy). */
 export const applyUserMau = (uid) => apply(store.get(`mau:${uid}`));
@@ -46,8 +47,13 @@ export function openMauPicker(user) {
     title: `🎨 ${mauLabel(user.role)}`,
     body: html`<p class="muted small">Lớp 9 có 9 màu. Bấm vào Chín ${em ? 'em' : 'cô'} thích, web đổi màu theo ngay. Lựa chọn được lưu trên máy này và chỉ ${em ? 'em' : 'bạn'} thấy.</p>
       <div class="mau-grid" role="group" aria-label="Chọn tông màu">${THEMES.map((t) => html`<button class="mau-btn" data-pick="${t.id}" aria-pressed="${String(t.id === currentMau())}" ${t.id === currentMau() ? 'autofocus' : ''}>
-        <span class="mau-chip" data-mau="${t.id}" aria-hidden="true">${chin(t.id === currentMau() ? 5 : 4)}</span><b>${t.name}</b></button>`)}</div>`,
+        <span class="mau-chip" data-mau="${t.id}" aria-hidden="true">${chin()}</span><b>${t.name}</b></button>`)}</div>
+      ${canTry3d() ? html`<label class="check" style="margin-top:14px"><input type="checkbox" id="bat3d" ${allow3d() ? 'checked' : ''}> <span>Hình 3D chuyển động <small>(tắt đi nếu máy chạy chậm hoặc nhanh hết pin)</small></span></label>` : ''}`,
     actions: html`<button class="btn btn-primary" data-close>Xong</button>`
+  });
+  m.el.querySelector('#bat3d')?.addEventListener('change', async (e) => {
+    if (e.target.checked) start3d(); else { stop3d(); (await stage())?.unmount(); }
+    e.target.checked = use3d(); if (e.target.checked) { backToHead(); window.dispatchEvent(new Event('app:3d')); }
   });
   on(m.el, 'click', '[data-pick]', (e, t) => {
     const changed = t.dataset.pick !== currentMau();

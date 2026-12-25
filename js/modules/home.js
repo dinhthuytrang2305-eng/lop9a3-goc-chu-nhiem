@@ -115,7 +115,7 @@ async function renderAdmin(ctx) {
         <li><b>Cài đặt lớp</b>: tên trường, năm học, số tổ, ngày thi vào 10. <a href="#/cai-dat">Mở Cài đặt</a></li>
         <li><b>Nhập danh sách học sinh</b> (thêm tay hoặc nhập CSV) – hoặc <b>tạo dữ liệu mẫu</b> để dùng thử. <a href="#/du-lieu">Mở Dữ liệu</a></li>
         <li><b>Cấp tài khoản</b> cho học sinh, in phiếu đăng nhập. <a href="#/tai-khoan">Mở Tài khoản</a></li></ol></div></div>`);
-    return;
+    bindYard(el); return;
   }
   setHTML(el, html`${yard({ head: html`<h2>${greeting()}, ${teacherCall(s)}!</h2><p>${todayText()}, lớp ${s.className} có ${students.length} học sinh</p>`, kites: kitesOf(board), days: countdown(s.examDate), className: s.className, look: 'chao',
     ground: html`<div class="ys-acts"><a class="btn btn-accent" href="#/thi-dua">Chấm thi đua</a><a class="btn btn-light" href="#/bang-tin">Đăng tin</a><a class="btn btn-light" href="#/khi-em-can">Đọc thư</a></div>` })}<div class="page">
@@ -144,6 +144,7 @@ async function renderAdmin(ctx) {
       ${letters.length ? html`<div class="card pv-hide"><div class="card-head">${head('/khi-em-can', 'Thư mới')}<a class="small" href="#/khi-em-can">Mở hộp thư</a></div>
         <div class="list">${letters.sort((a, b) => (b.flagged === true) - (a.flagged === true)).slice(0, 4).map((l) => html`<a class="list-item clickable ${l.flagged ? 'urgent' : ''}" href="#/khi-em-can/${l.id}">${l.flagged ? '🚩' : '✉️'}<div class="li-main"><div class="li-title">${l.mode === 'anon' ? 'Ẩn danh' : l.name || 'Học sinh'} · ${LETTER_TOPICS[l.topic] || ''}</div><div class="li-sub">${timeAgo(l.lastAt)}</div></div></a>`)}</div></div>` : ''}
     </div></div>`);
+  bindYard(el);
 }
 
 // ---------- Học sinh ----------

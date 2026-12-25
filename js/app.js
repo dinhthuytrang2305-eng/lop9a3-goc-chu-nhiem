@@ -8,8 +8,10 @@ import { applyUserMau, resetMau, syncThemeColor, openMauPicker, mauLabel } from 
 import { state, ref, col, getSettings, ROLE_LABEL, OFFICER_LABEL } from './modules/store.js';
 import { sticker, stickerUrl } from './modules/nhan-dan.js';
 import { chin, skyNow } from './modules/san-truong.js';
+import { headFigure, use3d } from './modules/ba-chieu.js';
 
-art.chin = () => chin('chao');
+art.chin = () => chin();
+use3d();
 
 const ALL = ['admin', 'student'];
 /** Danh mục chức năng. roles: ai được vào; private: ẩn khi trình chiếu. */
@@ -86,7 +88,7 @@ let navToken = 0;
 let offShellActions = null;
 
 function navLink(it, cls = 'nav-link') {
-  return html`<a class="${cls}" href="#${it.path}" data-path="${it.path}" data-sec="${secOf(it)}"><span class="nav-emoji" aria-hidden="true">${sticker(it.path, { cut: cls !== 'bn-link' })}</span><span class="nav-text">${(cls === 'bn-link' && it.short) || itemLabel(it)}</span><span class="nav-badge" data-badge="${it.path}" hidden></span></a>`;
+  return html`<a class="${cls}" href="#${it.path}" data-path="${it.path}" data-sec="${secOf(it)}"><span class="nav-emoji" aria-hidden="true">${sticker(it.path)}</span><span class="nav-text">${(cls === 'bn-link' && it.short) || itemLabel(it)}</span><span class="nav-badge" data-badge="${it.path}" hidden></span></a>`;
 }
 function renderShell() {
   const u = state.user;
@@ -96,13 +98,13 @@ function renderShell() {
   setHTML(appEl, html`
     <a class="skip" href="#view" onclick="event.preventDefault();document.getElementById('view').focus()">Bỏ qua tới nội dung</a>
     <aside class="sidebar" aria-label="Điều hướng chính">
-      <div class="brand">${chin(4)}<div><b data-classname>Lớp ${s.className}</b><small>Góc chủ nhiệm</small></div></div>
+      <div class="brand">${chin()}<div><b data-classname>Lớp ${s.className}</b><small>Góc chủ nhiệm</small></div></div>
       <nav class="side-nav">${sections.map((sec) => html`<div class="nav-sec"><div class="nav-sec-title">${sec.section}</div>${sec.items.map((it) => navLink(it))}</div>`)}</nav>
       <div class="side-foot">${userChip()}<button class="btn btn-sm btn-danger-ghost" data-act="logout">${icons.logout} Đăng xuất</button></div>
     </aside>
     <div class="main-wrap" data-sec="tongquan">
       <header class="topbar">
-        <div class="topbar-title"><a class="top-brand" href="#/" aria-label="Trang chủ">${chin(4)}</a><h1 id="pageTitle">${APP_TITLE}</h1></div>
+        <div class="topbar-title"><a class="top-brand" href="#/" aria-label="Trang chủ">${chin()}</a><h1 id="pageTitle">${APP_TITLE}</h1></div>
         <div class="topbar-actions">
           <button class="icon-btn" id="btnNhac">${icons.music}</button>
           <button class="icon-btn" id="btnPresent" title="Chế độ trình chiếu" aria-label="Chế độ trình chiếu">${icons.present}</button>
@@ -115,7 +117,7 @@ function renderShell() {
     </div>
     <nav class="bottom-nav" aria-label="Điều hướng nhanh">
       ${primary.map((it) => navLink(it, 'bn-link'))}
-      <button class="bn-link" id="btnMore" aria-haspopup="dialog"><span class="nav-emoji" aria-hidden="true">${sticker('more', { cut: false })}</span><span class="nav-text">Thêm</span><span class="nav-badge" data-badge="more" hidden></span></button>
+      <button class="bn-link" id="btnMore" aria-haspopup="dialog"><span class="nav-emoji" aria-hidden="true">${sticker('more')}</span><span class="nav-text">Thêm</span><span class="nav-badge" data-badge="more" hidden></span></button>
     </nav>
     <div class="more-sheet" id="moreSheet" hidden>
       <div class="more-panel" role="dialog" aria-label="Tất cả chức năng">
@@ -209,7 +211,7 @@ async function route() {
   }
   $('#pageTitle').textContent = itemLabel(item);
   document.title = `${itemLabel(item)} · ${APP_TITLE}`;
-  const wrap = $('.main-wrap'); wrap.dataset.sec = secOf(item); wrap.style.setProperty('--page-ico', `url("${stickerUrl(item.path)}")`);
+  const wrap = $('.main-wrap'); wrap.dataset.sec = secOf(item);
   if (base === '/') wrap.dataset.sky = skyNow(); else delete wrap.dataset.sky;
   onScroll(); syncThemeColor();
   if (isPresenting() && item.private) {
@@ -222,6 +224,7 @@ async function route() {
   host.className = 'route-host enter';
   view.replaceChildren(host);
   setHTML(host, loadingBlock());
+  if (base !== '/') cleanups.push(headFigure(host, item.path, stickerUrl(item.path)));
   try {
     const mod = await import(`./modules/${item.mod}.js`);
     if (token !== navToken) return;

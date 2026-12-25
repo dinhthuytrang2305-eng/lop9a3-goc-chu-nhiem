@@ -4,6 +4,9 @@ import { html, setHTML, $, on, emptyState, fmtPoints, fmtMonth, addDays, addMont
 import { list, getStudents, groupName, weekLabel, currentWeek } from './store.js';
 import { getBoard } from './scoring.js';
 import { confetti } from './confetti.js';
+import { stage, use3d, backToHead } from './ba-chieu.js';
+
+const FIGURE = { '🏆': 'cup', '🌟': '/vinh-danh', '⭐': '/vinh-danh', '✨': '/vinh-danh', '🚀': '/thong-ke', '🌻': '/guong-tot' };
 
 export async function render(ctx) {
   const { el, query } = ctx;
@@ -65,15 +68,17 @@ export function stageShow(slides) {
   document.documentElement.requestFullscreen?.().catch(() => {});
   const show = () => {
     const s = slides[i];
-    box.innerHTML = String(html`<div><div class="honor-emoji">${s.emoji}</div><div class="honor-title">${s.title}</div>
+    const in3d = use3d();
+    box.innerHTML = String(html`<div><div class="${in3d ? 'stage-fig' : 'honor-emoji'}">${in3d ? '' : s.emoji}</div><div class="honor-title">${s.title}</div>
       <div class="honor-name">${s.name}</div><p style="font-size:clamp(1rem,2vw,1.5rem);opacity:.9;max-width:900px;margin:12px auto 0">${s.sub}</p></div>
       <div class="stage-ctrl"><button class="btn" data-a="prev">‹ Trước</button><span style="align-self:center">${i + 1}/${slides.length}</span>
       <button class="btn" data-a="play">${timer ? '⏸ Dừng' : '▶ Tự chạy'}</button><button class="btn" data-a="next">Sau ›</button><button class="btn" data-a="close">✕ Đóng</button></div>`);
+    if (in3d) stage().then((m) => { const f = box.querySelector('.stage-fig'); if (f?.isConnected) { if (m) m.showFigure(f, FIGURE[s.emoji] || 'cup', { stick: false, spin: 1.2 }); else f.outerHTML = `<div class="honor-emoji">${s.emoji}</div>`; } });
     stopConfetti(); stopConfetti = confetti();
   };
   const next = () => { i = (i + 1) % slides.length; show(); };
   const prev = () => { i = (i - 1 + slides.length) % slides.length; show(); };
-  const close = () => { clearInterval(timer); stopConfetti(); box.remove(); document.removeEventListener('keydown', key); window.removeEventListener('hashchange', close); if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); };
+  const close = () => { clearInterval(timer); stopConfetti(); box.remove(); backToHead(); document.removeEventListener('keydown', key); window.removeEventListener('hashchange', close); if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); };
   const key = (e) => { if (e.key === 'ArrowRight' || e.key === ' ') next(); else if (e.key === 'ArrowLeft') prev(); else if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', key);
   window.addEventListener('hashchange', close);

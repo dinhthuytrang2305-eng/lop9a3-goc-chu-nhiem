@@ -106,7 +106,7 @@ export function renderSetup(el) {
   setHTML(el, html`
   <div class="login-page" data-sky="${skyNow()}">
     <div class="login-card setup-card">
-      <div class="login-brand"><span style="width:60px;flex:none">${chin(3)}</span><div><h1>Chưa cấu hình Firebase</h1><p>Web đã được tải lên thành công. Chỉ còn vài bước để lớp ${CLASS_NAME} dùng được.</p></div></div>
+      <div class="login-brand"><span style="width:60px;flex:none">${chin()}</span><div><h1>Chưa cấu hình Firebase</h1><p>Web đã được tải lên thành công. Chỉ còn vài bước để lớp ${CLASS_NAME} dùng được.</p></div></div>
       <ol class="setup-steps">
         <li>Tạo dự án ở <b>console.firebase.google.com</b> (gói Spark miễn phí).</li>
         <li>Bật <b>Authentication</b> → Sign-in method: <b>Google</b> và <b>Email/Password</b>.</li>

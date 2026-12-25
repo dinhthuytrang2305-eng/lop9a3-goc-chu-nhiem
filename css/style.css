@@ -614,7 +614,7 @@ body.present .topbar h1::after { content: ' · Trình chiếu'; color: var(--acc
 @media print {
   @page { size: A4; margin: 12mm; }
   body { background: #fff !important; color: #111 !important; font-size: 12pt; }
-  .sidebar, .topbar, .bottom-nav, .more-sheet, .toasts, .no-print, .tabs, .present-exit, .sticky-actions { display: none !important; }
+  .ph-fig, .yard .ys-3d, .sidebar, .topbar, .bottom-nav, .more-sheet, .toasts, .no-print, .tabs, .present-exit, .sticky-actions { display: none !important; }
   .main-wrap { margin: 0 !important; padding: 0 !important; }
   .page { max-width: none; padding: 0; }
   .card, .stat { box-shadow: none !important; border-color: #ccc !important; break-inside: avoid; background: #fff !important; }

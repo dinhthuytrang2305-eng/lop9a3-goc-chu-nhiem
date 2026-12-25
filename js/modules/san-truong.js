@@ -5,6 +5,8 @@
 import { html, raw, esc, fmtPoints, clamp } from './ui.js';
 import { SERIES } from './charts.js';
 import { calmMode } from './fx.js';
+import { toheUrl } from './nhan-dan.js';
+import { use3d, stage } from './ba-chieu.js';
 
 // ---------- Trời ----------
 export function skyNow(d = new Date()) {
@@ -32,15 +34,12 @@ const LOOK = { 5: ['cuoi', 'toe'], 4: ['mo', 'cuoi'], 3: ['mo', 'ngang'], 2: ['l
 const cheeks = '<g fill="#ff8fb3" opacity=".75"><ellipse cx="36" cy="60" rx="5" ry="3.200"/><ellipse cx="76" cy="60" rx="5" ry="3.200"/></g>';
 
 /** Khuôn mặt tròn cho 5 mức cảm xúc. */
-const FACE = { 5: ['#ffd23f', '#eea500'], 4: ['#7ee08f', '#3fb95f'], 3: ['#8fd3ff', '#46a4e6'], 2: ['#c7b3ff', '#9478ea'], 1: ['#a9b8e8', '#7488c9'] };
-export function moodFace(v) {
-  const [a, b] = FACE[v]; const [e, m] = LOOK[v];
-  const tear = v === 1 ? '<path d="M72 60q7 9 0 12-7-3 0-12z" fill="#2aa8ff"/>' : '';
-  return raw(`<svg class="face" viewBox="8 8 96 96" aria-hidden="true"><circle cx="56" cy="56" r="44" fill="${a}"/><path d="M92 31a44 44 0 0 1-61 61 46 46 0 0 0 61-61z" fill="${b}"/>${cheeks}${EYES[e]}${MOUTH[m]}${tear}</svg>`);
-}
+export const moodFace = (v) => html`<img class="face" src="${raw(toheUrl(`mat-${v}`))}" width="60" height="60" alt="" draggable="false">`;
+/** Chín nặn bột (ảnh chụp sẵn), đổi màu theo màu giao diện nhờ biến --chin-img trong css/effects.css. */
+export const chin = () => raw('<span class="chin" aria-hidden="true"></span>');
 
 /** look: 1–5, 'ben' (ngồi bên cạnh), 'ngu', 'chao'. Màu thân lấy theo "Màu của em". */
-export function chin(look = 4, { hat = false, cls = '' } = {}) {
+function chinVe(look = 4, { hat = false, cls = '' } = {}) {
   const [e, m] = LOOK[look] || LOOK[4];
   return raw(`<svg class="chin ${cls}" viewBox="0 0 124 162" aria-hidden="true">
     <ellipse cx="62" cy="155" rx="42" ry="6" fill="#21134f" opacity=".18"/>
@@ -107,7 +106,8 @@ export function yard({ head, kites, mine = -1, days = null, className = '9A3', l
   // Dây diều của tổ mình nối vào tay Chín; vị trí tay khác nhau giữa điện thoại và máy tính.
   const string = (q, i) => (i === mine ? line(q, 22.5, 90.5, 'own m') + line(q, 11.9, 88, 'own d') : line(q, 22 + i * (60 / Math.max(1, n - 1)), 100, ''));
   const petals = calmMode() || bloomOf(days) < 0.2 ? '' : html`<span class="ys-petals" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => html`<i style="--i:${i}"></i>`)}</span>`;
-  return html`<section class="yard ${cls}">
+  const data = JSON.stringify({ kites: kites.map((k, i) => ({ label: k.label, points: k.points, color: k.color, alt: alt[i] })), mine, bloom: bloomOf(days), className, look, hat, login: !sign });
+  return html`<section class="yard ${cls}" data-san="${data}">
     <div class="ys-sky" aria-hidden="true"><i class="ys-sun"></i><i class="ys-stars"></i>${raw(`<span class="ys-cloud a">${CLOUD}</span><span class="ys-cloud b">${CLOUD}</span><span class="ys-cloud c">${CLOUD}</span>`)}</div>
     <div class="ys-in"><div class="ys-head">${head}</div>
       <div class="ys-air">
@@ -117,7 +117,7 @@ export function yard({ head, kites, mine = -1, days = null, className = '9A3', l
         ${kites.map((k, i) => { const body = html`${k.points > 0 && k.points === top ? raw(CROWN) : ''}${raw(kite(k.color, k.label))}${k.points == null ? '' : html`<b class="kt-pts">${fmtPoints(k.points)}</b>`}`; const st = raw(`left:${pos[i].x.toFixed(1)}%;top:${pos[i].y.toFixed(1)}%;--i:${i}`);
           return k.href ? html`<a class="kite ${i === mine ? 'own' : ''}" style="${st}" href="${k.href}" aria-label="${k.name}: ${fmtPoints(k.points)} điểm tuần này">${body}${i === mine ? html`<small>Tổ em</small>` : ''}</a>` : html`<span class="kite" style="${st}" aria-hidden="true">${body}</span>`; })}
       </div></div>
-    <div class="ys-ground"><div class="ys-in"><button class="ys-chin" type="button" aria-label="Chín, linh vật của lớp">${chin(look, { hat })}</button>${say ? html`<p class="ys-say" role="status">${say}</p>` : ''}${ground}</div></div>
+    <div class="ys-ground"><div class="ys-in"><button class="ys-chin" type="button" aria-label="Chín, linh vật của lớp">${chinVe(look, { hat })}</button>${say ? html`<p class="ys-say" role="status">${say}</p>` : ''}${ground}</div></div>
   </section>`;
 }
 export const groupColor = (g) => SERIES[(g - 1) % SERIES.length];
@@ -127,12 +127,23 @@ const LINES = [
   'Điểm thấp hôm nay chỉ là điểm của hôm nay.', 'Tối nay cất điện thoại sớm 30 phút nha.', 'Cảm ơn một bạn đã giúp cậu tuần này đi!', 'Bài khó thì chia nhỏ ra, làm phần dễ nhất trước.',
   'Lớp 9 trôi nhanh lắm. Chụp thêm ảnh với nhau đi!', 'Tớ là số 9, nhưng không ai cần đứng nhất mọi thứ cả.'
 ];
+/** Dựng sân 3D trên phần hình phẳng. Chưa kịp dựng trong 2,5 giây thì cho xem hình phẳng trước. */
+let live = null;
+function rise(done = false) {
+  const el = live; if (!el?.isConnected || !use3d()) return;
+  const wait = setTimeout(() => el.classList.add('phang'), 2500); const data = { ...JSON.parse(el.dataset.san), ...(el.mat ? { look: el.mat } : {}), sky: skyNow() };
+  const probe = document.createElement('i'); el.append(probe); data.kites.forEach((k) => { probe.style.color = k.color; k.color = getComputedStyle(probe).color; }); probe.remove(); // var(--…) → màu thật cho bột
+  stage().then((m) => m?.showYard(el, data, { done })).catch((e) => { console.warn('3D', e); el.classList.remove('d3'); el.classList.add('phang'); }).finally(() => clearTimeout(wait));
+}
+['app:theme', 'app:mau', 'app:3d'].forEach((e) => window.addEventListener(e, () => rise(true)));
+
 /** Chạm vào Chín: nhảy lên và nói một câu. */
 export function bindYard(root) {
-  const b = root.querySelector('.ys-chin'); if (!b) return;
+  const y = root.querySelector('.yard'); const b = root.querySelector('.ys-chin'); if (!b) return; live = y; rise();
   let i = Math.floor(Math.random() * LINES.length);
   b.addEventListener('click', () => {
     const say = root.querySelector('.ys-say'); if (say) { say.textContent = LINES[i++ % LINES.length]; say.animate?.([{ transform: 'scale(.94)' }, { transform: 'none' }], { duration: calmMode() ? 0 : 180 }); }
+    y.dispatchEvent(new Event('chin-nhay'));
     if (!calmMode()) b.firstElementChild.animate([{ transform: 'none' }, { transform: 'translateY(-22px) rotate(-7deg)', offset: 0.35 }, { transform: 'translateY(0) scale(1.06,.92)', offset: 0.75 }, { transform: 'none' }], { duration: 480, easing: 'ease-out' });
   });
 }
@@ -141,5 +152,6 @@ export const chinFor = (mood) => ({ 5: [5, 'Vui thế! Chia cho tớ một nửa
 export function setChin(root, mood) {
   const x = chinFor(mood); if (!x) return;
   const b = root.querySelector('.ys-chin'); const s = root.querySelector('.ys-say');
-  if (b) b.innerHTML = String(chin(x[0])); if (s) s.textContent = x[1];
+  const y = root.querySelector('.yard'); if (y) { y.mat = x[0]; y.dispatchEvent(new CustomEvent('chin-mat', { detail: x[0] })); }
+  if (b) b.innerHTML = String(chinVe(x[0])); if (s) s.textContent = x[1];
 }
