@@ -1,0 +1,24 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Phòng nặn: dựng ảnh tò he</title>
+<!-- Trang phụ cho người phát triển: dựng mọi hình tò he thành ảnh img/tohe/*.webp (chạy tools/nan-anh.cjs). Web không dùng trang này. -->
+<style>body{margin:0;background:#cfe3ff;font:13px sans-serif}#o{display:flex;flex-wrap:wrap}figure{margin:4px;text-align:center}img{width:150px;height:150px}</style><div id="o"></div>
+<script type="module">
+  import { T, C } from '../js/modules/nan.js'; import { FIG, figure, makeChin, moodDough, dough, CHIN_COLOR } from '../js/modules/to-he.js'; import { lights } from '../js/modules/san-3d.js';
+  const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.toneMapping = T.NeutralToneMapping; r.outputColorSpace = T.SRGBColorSpace;
+  const scene = new T.Scene(); lights(scene, r, 'ngay', false); const cam = new T.PerspectiveCamera(24, 1, 0.1, 100);
+  /** Chụp rộng, cắt sát phần có hình rồi thu vào khung w × h. */
+  function snap(obj, { w = 192, h = 192, dist = 12, y = 0, ry = -0.34, rx = 0.12, q = 0.9 } = {}) {
+    const N = 1024; r.setPixelRatio(1); r.setSize(N, N, false); cam.aspect = 1; cam.position.set(0, y + 0.9, dist); cam.lookAt(0, y, 0); cam.updateProjectionMatrix(); const p = new T.Group(); p.rotation.set(rx, ry, 0); p.add(obj); scene.add(p); r.render(scene, cam); scene.remove(p);
+    const a = document.createElement('canvas'); a.width = a.height = N; const ax = a.getContext('2d', { willReadFrequently: true }); ax.drawImage(r.domElement, 0, 0); const D = ax.getImageData(0, 0, N, N).data; let x0 = N, x1 = 0, y0 = N, y1 = 0; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (D[(j * N + i) * 4 + 3] > 8) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); }
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = Math.min((w - 4) / bw, (h - 4) / bh); const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(a, x0, y0, bw, bh, (w - bw * k) / 2, (h - bh * k) / 2, bw * k, bh * k); return c.toDataURL('image/webp', q);
+  }
+  const NAME = (k) => (k === '/' ? 'trang-chu' : k.replace('/', '')); const out = {};
+  for (const [k, f] of Object.entries(FIG)) out[NAME(k)] = snap(figure(k, { shadow: false }).group);
+  for (const t of Object.keys(CHIN_COLOR)) { const c = makeChin(t, 'chao'); c.position.set(-0.16, -1.75, 0); out[`chin-${t}`] = snap(c, { w: 232, h: 296, dist: 13, ry: -0.2 }); }
+  for (const v of [1, 2, 3, 4, 5]) out[`mat-${v}`] = snap(moodDough(v).mesh({ shadow: false }), { w: 144, h: 144, ry: -0.12, rx: 0 });
+  { // dây bột xoắn ba màu, lặp ngang liền mạch
+    const d = dough(); const L = 1.2; d.twist([[-L * 2.5, 0, 0], [-L * 1.2, 0, 0], [0, 0, 0], [L * 1.2, 0, 0], [L * 2.5, 0, 0]], 0.3, [C.do, C.vang, C.xanhLa], { turns: 5, seg: 90 }); const m = d.mesh({ shadow: false }); scene.add(m);
+    const o = new T.PerspectiveCamera(4, L / 0.66, 0.1, 100); o.position.set(0, 0, 0.66 / 2 / Math.tan((2 * Math.PI) / 180)); o.lookAt(0, 0, 0); r.setSize(192 * 2, 106 * 2, false); r.render(scene, o); scene.remove(m); const c = document.createElement('canvas'); c.width = 192; c.height = 106; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(r.domElement, 0, 0, 192, 106); out['day-xoan'] = c.toDataURL('image/webp', 0.9);
+  }
+  for (const [k, u] of Object.entries(out)) { const f = document.createElement('figure'); f.innerHTML = `<img src="${u}" style="object-fit:contain"><figcaption>${k}</figcaption>`; document.getElementById('o').append(f); }
+  window.ANH = out; window.CALLS = r.info.render.triangles;
+</script>
