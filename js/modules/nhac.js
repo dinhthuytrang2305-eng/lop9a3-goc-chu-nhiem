@@ -8,7 +8,6 @@ const LISTS = {
     tracks: [
       { id: 'gymnopedie', name: 'Gymnopédie số 1', by: 'Erik Satie', len: '2:01' },
       { id: 'clair', name: 'Ánh trăng (Clair de lune)', by: 'Claude Debussy', len: '4:42' },
-      { id: 'bach', name: 'Khúc dạo đầu cung Đô trưởng', by: 'J. S. Bach', len: '2:24' },
       { id: 'arabesque', name: 'Arabesque số 1', by: 'Claude Debussy', len: '4:39' }
     ],
     lines: [
@@ -22,7 +21,6 @@ const LISTS = {
   dong_luc: {
     name: 'Truyền động lực', emoji: '🔥', sub: 'Giai điệu vui, nghe trước khi vào việc',
     tracks: [
-      { id: 'ode', name: 'Khúc hoan ca (Ode to Joy)', by: 'L. van Beethoven', len: '1:21' },
       { id: 'turca', name: 'Hành khúc Thổ Nhĩ Kỳ', by: 'W. A. Mozart', len: '2:05' },
       { id: 'entertainer', name: 'The Entertainer', by: 'Scott Joplin', len: '4:15' }
     ],
