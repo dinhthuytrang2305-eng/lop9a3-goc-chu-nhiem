@@ -42,7 +42,7 @@ Web quản lí lớp chủ nhiệm THCS dành cho **giáo viên chủ nhiệm (G
 | **Thống kê & minh chứng SKKN** | Biểu đồ theo tháng: điểm thi đua TB, số thư "Khi em cần" + thời gian phản hồi TB, tỉ lệ học sinh đọc thông báo, chỉ số cảm xúc lớp, tỉ lệ hoàn thành trắc nghiệm hướng nghiệp. So sánh **trước – sau** theo khoảng ngày chọn. Xuất CSV, in báo cáo. Trang **Giới thiệu sáng kiến** (tên, mục tiêu, biện pháp – GVCN tự nhập). |
 | **Dữ liệu** | Nhập/xuất CSV (UTF-8 có BOM, mở được bằng Excel) cho danh sách học sinh, điểm thi đua. **Tạo dữ liệu mẫu** (40 học sinh ảo, 4 tổ, 8 tuần thi đua…) và **Xóa dữ liệu mẫu**. Sao lưu / khôi phục toàn bộ bằng tệp JSON. |
 | **Góc âm nhạc** | Nút 🎵 trên đầu trang: 4 bài piano thư giãn, 3 bài truyền động lực, kèm lời nhắn ngắn. Chỉ phát khi bấm. Nhạc cổ điển dùng tự do, nguồn ghi ở `nhac/NGUON.md`. |
-| **Giao diện "Sân trường sống"** | Đầu trang chủ là sân trường 9A3: **mỗi tổ là một con diều**, tổ nhiều điểm tuần hơn thì bay cao hơn; **cây phượng nở dần** tới ngày thi vào 10; **trời đổi theo giờ thật** (sáng, trưa, chiều, tối). Bạn đồng hành **Chín** (con số 9 đeo khăn quàng đỏ) trò chuyện và đổi nét mặt theo cảm xúc em chọn. **"Màu của em"** 🎨: 9 tông màu, mỗi người tự chọn (lưu trên máy, không tốn dữ liệu Firebase). Điện thoại có thanh điều hướng dưới + menu "Thêm", máy tính có thanh bên trái; sáng/tối; **chế độ trình chiếu** (chữ to, ẩn thông tin riêng tư). |
+| **Giao diện 3D "Sân trường tò he"** | Đầu trang chủ và trang đăng nhập là sân trường 9A3 **nặn bằng bột tò he, đặt trên mẹt tre**, vuốt ngang để xoay: có cô giáo áo dài đỏ bưng bánh và các bạn áo xanh, áo vàng (hình nặn chung, không mô phỏng gương mặt ai); **mỗi tổ là một con diều cắm que tre**, tổ nhiều điểm tuần hơn thì bay cao hơn; **cây phượng nở dần** tới ngày thi vào 10; **trời đổi theo giờ thật** (sáng, trưa, chiều, tối). Bạn đồng hành **Chín** (con số 9 đeo khăn quàng đỏ) trò chuyện và đổi nét mặt theo cảm xúc em chọn. Mở mỗi trang có một hình tò he được "nặn" dần từ viên bột. Máy yếu tự chuyển về hình phẳng; có thể **tắt 3D** trong 🎨 "Màu của em". **"Màu của em"** 🎨: 9 tông màu, mỗi người tự chọn (lưu trên máy, không tốn dữ liệu Firebase). Điện thoại có thanh điều hướng dưới + menu "Thêm", máy tính có thanh bên trái; sáng/tối; **chế độ trình chiếu** (chữ to, ẩn thông tin riêng tư). |
 
 ---
 
@@ -51,6 +51,7 @@ Web quản lí lớp chủ nhiệm THCS dành cho **giáo viên chủ nhiệm (G
 ```
 index.html              Trang duy nhất (ứng dụng một trang, điều hướng bằng #/...)
 css/style.css           Giao diện
+img/tohe/               Ảnh chụp sẵn các hình tò he (menu, mặt cảm xúc, bạn Chín theo 9 màu)
 css/effects.css         Sân trường, màu từng khu vực, 9 tông màu, chuyển động (bản in không dùng tệp này)
 css/explore.css         Giao diện hộ chiếu nghề nghiệp, trạm sạc, Nếu là em, Khi em cần
 nhac/                   Nhạc thư giãn, truyền động lực (MP3) và ghi chú bản quyền
@@ -58,14 +59,19 @@ js/config.js            ⚠️ CẤU HÌNH – cô chỉ cần sửa file này
 js/firebase.js          Nạp Firebase (Auth + Firestore) từ CDN gstatic
 js/app.js               Khởi động, đăng nhập, khung giao diện, điều hướng
 js/modules/*.js         Mỗi chức năng một file (competition.js, letters.js, career.js, gallery.js…)
-  san-truong.js         Vẽ sân trường, diều, cây phượng, bạn Chín, mặt cảm xúc
-  nhan-dan.js           Bộ nhãn dán của menu và đầu trang
+  san-truong.js         Sân trường bản hình phẳng (dùng khi máy không chạy được 3D) và lời của Chín
+  ba-chieu.js           Bật/tắt 3D theo máy, gắn hình tò he vào đầu trang
+  san-3d.js             Sân khấu 3D: ánh sáng, sân trường trên mẹt tre, tương tác, tiết kiệm pin
+  to-he.js, nan.js      Các hình tò he và bộ "nặn bột"
+  nhan-dan.js           Biểu tượng của menu và đầu trang (ảnh trong img/tohe/)
   mau.js                9 tông màu "Màu của em"
   careers-data.js       Nội dung thẻ nghề, Thử một ngày, la bàn – sửa chữ ở đây
   subjects-data.js      Chọn môn lớp 10: câu hỏi, cách tính, ngành và tổ hợp – sửa chữ ở đây
   care-data.js          Nội dung trạm sạc, tình huống Nếu là em, tín hiệu, câu mở lời – sửa chữ ở đây
 firestore.rules         ⚠️ Quy tắc bảo mật – dán vào Firebase Console
 firebase.json           Cấu hình emulator (chỉ dùng khi chạy thử trên máy)
+js/vendor/              Thư viện three.js rút gọn (giấy phép MIT, kèm tệp LICENSE)
+tools/                  Dựng lại ảnh img/tohe/ khi sửa hình tò he (không cần cho GitHub Pages)
 tests/                  Bộ kiểm thử quy tắc bảo mật (không cần cho GitHub Pages)
 ```
 
@@ -332,5 +338,7 @@ Bộ kiểm thử (`tests/rules.test.mjs`) chạy trên emulator và kiểm tra 
 - Firebase Web SDK dạng module, nạp từ `https://www.gstatic.com/firebasejs/<phiên bản>/...` (xem `js/firebase.js`).
 - Tạo tài khoản học sinh bằng một **Firebase app phụ** (`initializeApp(config, 'secondary')`, lưu phiên trong bộ nhớ) để GVCN không bị đăng xuất.
 - Điều hướng bằng hash (`#/thi-dua?tab=xep-hang`), mỗi chức năng một module trong `js/modules/`, nạp khi cần.
-- Sân trường, Chín và nhãn dán là hình SVG vẽ bằng mã, không cần tải ảnh. Máy bật "giảm chuyển động" thì mọi thứ đứng yên.
+- Giao diện 3D dùng [three.js](https://threejs.org) (MIT, đặt sẵn trong `js/vendor/`, khoảng 150 KB khi tải), mọi hình đều nặn bằng mã, không dùng mô hình tải từ mạng. Thư viện chỉ được nạp khi máy có WebGL2 và không bật tiết kiệm dữ liệu.
+- 3D tự nhẹ đi khi máy chậm: giảm độ nét, rồi bỏ bóng đổ, rồi trở về hình phẳng SVG. Rời khỏi màn hình hoặc để yên 90 giây thì ngừng vẽ cho đỡ tốn pin. Máy bật "giảm chuyển động" thì mọi thứ đứng yên.
+- Sửa hình tò he trong `js/modules/to-he.js` xong thì chạy `node tools/nan-anh.cjs` để chụp lại ảnh menu.
 - Biểu đồ vẽ bằng SVG thuần (`js/modules/charts.js`), có bảng số liệu đi kèm.
